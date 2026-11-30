@@ -2,7 +2,7 @@
   (version "D")
   (design
     (source "agua.py")
-    (date "11/30/2026 10:23 AM")
+    (date "11/30/2026 10:26 AM")
     (tool "SKiDL (3.0.0)")
     (sheet
       (number 1)
@@ -1866,14 +1866,14 @@
       (ref "SW1")
       (value "BOOT")
       (description "Push button switch, generic, two pins")
-      (footprint "Button_Switch_SMD:SW_Push_1P1T_NO_CK_PTS125Sx43PSMTR")
+      (footprint "Button_Switch_SMD:SW_Push_1P1T_XKB_TS-1187A")
       (fields
         (field
-          (name "MPN") "C&K PTS125SM43PSMTR")
+          (name "MPN") "XKB TS-1187A-B-A-B")
         (field
           (name "Description") "Push button switch, generic, two pins")
         (field
-          (name "Footprint") "Button_Switch_SMD:SW_Push_1P1T_NO_CK_PTS125Sx43PSMTR")
+          (name "Footprint") "Button_Switch_SMD:SW_Push_1P1T_XKB_TS-1187A")
         (field
           (name "Datasheet"))
         (field
@@ -1892,14 +1892,14 @@
       (ref "SW2")
       (value "RESET")
       (description "Push button switch, generic, two pins")
-      (footprint "Button_Switch_SMD:SW_Push_1P1T_NO_CK_PTS125Sx43PSMTR")
+      (footprint "Button_Switch_SMD:SW_Push_1P1T_XKB_TS-1187A")
       (fields
         (field
-          (name "MPN") "C&K PTS125SM43PSMTR")
+          (name "MPN") "XKB TS-1187A-B-A-B")
         (field
           (name "Description") "Push button switch, generic, two pins")
         (field
-          (name "Footprint") "Button_Switch_SMD:SW_Push_1P1T_NO_CK_PTS125Sx43PSMTR")
+          (name "Footprint") "Button_Switch_SMD:SW_Push_1P1T_XKB_TS-1187A")
         (field
           (name "Datasheet"))
         (field

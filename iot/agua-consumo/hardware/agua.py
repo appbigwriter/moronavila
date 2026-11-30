@@ -57,7 +57,7 @@ FP_C0805 = "Capacitor_SMD:C_0805_2012Metric"
 FP_LED = "LED_SMD:LED_0603_1608Metric"
 FP_SOT23 = "Package_TO_SOT_SMD:SOT-23"
 FP_BORNE = "TerminalBlock_Phoenix:TerminalBlock_Phoenix_PT-1,5-2-3.5-H_1x02_P3.50mm_Horizontal"
-FP_BOTAO = "Button_Switch_SMD:SW_Push_1P1T_NO_CK_PTS125Sx43PSMTR"
+FP_BOTAO = "Button_Switch_SMD:SW_Push_1P1T_XKB_TS-1187A"
 FP_FURO = "MountingHole:MountingHole_3.2mm_M3"
 
 r_t = Part("Device", "R", dest=TEMPLATE, footprint=FP_R)
@@ -196,7 +196,7 @@ r_en[1, 2] += v33, en
 c_en = C("1uF")
 c_en[1, 2] += en, gnd
 sw_rst = Part("Switch", "SW_Push", ref="SW2", value="RESET", footprint=FP_BOTAO)
-sw_rst.fields["MPN"] = "C&K PTS125SM43PSMTR"
+sw_rst.fields["MPN"] = "XKB TS-1187A-B-A-B"
 sw_rst[1, 2] += en, gnd
 
 boot = Net("BOOT")      # GPIO9
@@ -204,7 +204,7 @@ u1[8] += boot
 r_boot = R("10k")
 r_boot[1, 2] += v33, boot
 sw_boot = Part("Switch", "SW_Push", ref="SW1", value="BOOT", footprint=FP_BOTAO)
-sw_boot.fields["MPN"] = "C&K PTS125SM43PSMTR"
+sw_boot.fields["MPN"] = "XKB TS-1187A-B-A-B"
 sw_boot[1, 2] += boot, gnd
 
 u1[13] += usb_dn   # IO18
