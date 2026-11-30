@@ -17,7 +17,8 @@
 --
 -- O QUE CRIA (so coisas da agua; nada nas tabelas comuns e alterado)
 --   - iot_agua_hidrometros: dados do hidrometro de cada ponto de agua
---     (litros por pulso, modelo, numero de serie, mostrador na instalacao).
+--     (pulsos por litro da estrela lida pelo sensor optico, data da
+--     calibracao, modelo, numero de serie, mostrador na instalacao).
 --   - iot_agua_leituras_manuais: leitura do mostrador mecanico lancada pelo
 --     administrador no fechamento do mes, para corrigir diferencas
 --     (ex.: placa sem bateria durante uma falta de energia longa).
@@ -69,7 +70,8 @@ BEGIN
     EXECUTE format($f$
         CREATE TABLE IF NOT EXISTS iot_agua_hidrometros (
             point_id              %1$s PRIMARY KEY REFERENCES iot_meter_points(id) ON DELETE CASCADE,
-            litros_por_pulso      numeric(10,3) NOT NULL DEFAULT 1 CHECK (litros_por_pulso > 0),
+            pulsos_por_litro      numeric(12,4) NOT NULL DEFAULT 10 CHECK (pulsos_por_litro > 0),
+            calibrado_em          timestamptz,            -- ultima calibracao com volume conhecido
             modelo                text,
             numero_serie          text,
             diametro              text DEFAULT '3/4"',

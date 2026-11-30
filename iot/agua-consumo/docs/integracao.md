@@ -33,8 +33,8 @@ O PubSubClient só publica com QoS 0. A perda de uma mensagem não perde consumo
   "bateria_fraca": false,
   "rssi": -61,
   "canais": [
-    {"canal": 1, "acumulado": 15342.000, "pulsos": 15342, "vazao_lpm": 0.00, "vazamento": false},
-    {"canal": 2, "acumulado": 8812.000, "pulsos": 8812, "vazao_lpm": 1.20, "vazamento": false}
+    {"canal": 1, "acumulado": 15342.000, "pulsos": 568073, "pulsos_por_litro": 37.027, "vazao_lpm": 0.00, "vazamento": false},
+    {"canal": 2, "acumulado": 8812.000, "pulsos": 88120, "pulsos_por_litro": 10.000, "vazao_lpm": 1.20, "vazamento": false}
   ]
 }
 ```
@@ -51,13 +51,14 @@ O PubSubClient só publica com QoS 0. A perda de uma mensagem não perde consumo
 {"tipo": "vazamento", "canal": 3, "intervalos_seguidos": 6, "intervalo_min": 10, "acumulado": 20155.000, "ts": "2026-12-01T01:00:00-03:00"}
 ```
 
-Regra: com hora certa, cada intervalo de 10 min com pelo menos 1 pulso conta como "com vazão". Seis intervalos seguidos (1 h) terminando dentro da janela 00:00–05:00 abrem o alerta. O primeiro intervalo sem pulso fecha o alerta; o fechamento aparece em `vazamento: false` na telemetria seguinte (não há mensagem própria de fechamento). Janela, intervalo e quantidade são configuráveis na página. Se o alerta abrir durante uma falta de energia, ele é enviado quando a energia voltar.
+Regra: com hora certa, cada intervalo de 10 min com pelo menos 3 pulsos (configurável, para um pulso solto de ruído óptico não contar) conta como "com vazão". Seis intervalos seguidos (1 h) terminando dentro da janela 00:00–05:00 abrem o alerta. O primeiro intervalo abaixo desse mínimo fecha o alerta; o fechamento aparece em `vazamento: false` na telemetria seguinte (não há mensagem própria de fechamento). Janela, intervalo e quantidade são configuráveis na página. Se o alerta abrir durante uma falta de energia, ele é enviado quando a energia voltar.
 
 ## Página local e API
 
 - `http://<ip-ou-nome>/` e `http://<ip-ou-nome>/api/leituras`, com HTTP Basic, usuário `admin` e a senha configurada (padrão `moronavila`, que a página pede para trocar).
-- `/api/leituras` devolve o mesmo JSON da telemetria mais `firmware`, `ultimo_envio`, `fila` e `litros_por_pulso` por canal.
+- `/api/leituras` devolve o mesmo JSON da telemetria mais `firmware`, `ultimo_envio`, `fila` e, por canal, `calibrando` (pulsos contados desde o início da calibração, só quando ela está aberta).
 - `POST /config` grava a configuração; `POST /reiniciar` reinicia.
+- `POST /calibrar` (`canal`, `acao` = `iniciar`, `concluir` ou `cancelar`, `litros`): calibração do canal. O instalador inicia, passa um volume conhecido pelo hidrômetro, informa os litros e conclui; a placa grava pulsos por litro = pulsos contados ÷ litros (mínimo de 20 pulsos). A água da calibração entra no total normalmente. O sistema deve copiar o fator para `iot_agua_hidrometros.pulsos_por_litro` e `calibrado_em` quando a telemetria chegar com um `pulsos_por_litro` diferente do gravado.
 - Primeiro uso, ou botão BOOT segurado por 3 s com a placa ligada: a placa abre o Wi-Fi `MoronaVila-medidor-XXXX` (senha = senha da página) com portal cativo em `http://192.168.4.1/`. Depois de 15 min sem configuração, volta ao modo normal se já tiver uma rede salva.
 
 ## Como o agente local grava no banco
