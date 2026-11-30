@@ -1,0 +1,100 @@
+"""Ponto de entrada: python -m agente.main"""
+from __future__ import annotations
+
+import logging
+import os
+import threading
+import time
+from datetime import datetime, timezone
+
+from .biblioteca import Biblioteca
+from .evento import montar_evento
+from .fila import Fila
+from .frigate_mqtt import deteccao_de_mensagem
+from .gravador import FrigateRostosAConfirmar, GravadorEmArquivos
+from .passagem import Rastreador
+from .sistema import Sistema
+
+log = logging.getLogger("agente")
+
+
+def _env(nome: str, padrao: str | None = None) -> str:
+    v = os.environ.get(nome, padrao)
+    if v is None:
+        raise SystemExit(f"Variável {nome} não definida (ver agente.exemplo.env)")
+    return v
+
+
+def main() -> None:
+    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
+    dados = _env("DADOS_DIR", "/dados")
+    sistema = Sistema(_env("SISTEMA_URL"), _env("SECURITY_AGENT_TOKEN"))
+    fila = Fila(f"{dados}/fila")
+    if os.environ.get("GRAVADOR", "frigate") == "arquivos":
+        gravador = GravadorEmArquivos(f"{dados}/rostos")
+    else:
+        gravador = FrigateRostosAConfirmar(
+            _env("FRIGATE_URL", "http://frigate:5000"),
+            _env("FRIGATE_ROSTOS_LISTAR", ""), _env("FRIGATE_ROSTOS_ADICIONAR", ""),
+            _env("FRIGATE_ROSTOS_REMOVER", ""))
+    biblioteca = Biblioteca(gravador, f"{dados}/biblioteca.json")
+    mapa = {_env(f"CAMERA_{c}", f"corredor_{c.lower()}"): c for c in ("C1", "C2", "C3", "C4")}
+
+    rastreador = Rastreador()
+    pessoas: dict = {}
+    trava = threading.Lock()
+
+    def sincronizar() -> None:
+        lista = sistema.pessoas()
+        biblioteca.sincronizar(lista, sistema.foto)
+        with trava:
+            pessoas.clear()
+            pessoas.update({p.nome_rosto: p for p in lista})
+
+    def emitir(passagens) -> None:
+        with trava:
+            for p in passagens:
+                ev = montar_evento(p, pessoas)
+                fila.adicionar(ev)
+                log.info("evento %s %s %s confirmado=%s", ev["classificacao"],
+                         ev["sentido"], ev["camera"], ev["confirmado"])
+
+    import paho.mqtt.client as mqtt
+
+    prefixo = _env("FRIGATE_MQTT_PREFIXO", "frigate")
+
+    def ao_receber(_c, _u, msg) -> None:
+        d = deteccao_de_mensagem(msg.payload, mapa)
+        if d is not None:
+            with trava:
+                passagens = rastreador.registrar(d)
+            emitir(passagens)
+
+    cli = mqtt.Client(mqtt.CallbackAPIVersion.VERSION2, client_id="agente-acesso-facial",
+                      clean_session=False)
+    cli.username_pw_set(_env("MQTT_USUARIO", ""), _env("MQTT_SENHA", ""))
+    cli.on_message = ao_receber
+    cli.on_connect = lambda c, *_: c.subscribe(f"{prefixo}/events", qos=1)
+    cli.connect_async(_env("MQTT_HOST", "mosquitto"), int(_env("MQTT_PORTA", "1883")))
+    cli.loop_start()
+
+    ultimo_sync = 0.0
+    intervalo = int(_env("SINCRONIZAR_A_CADA_S", "300"))
+    while True:
+        agora = time.time()
+        if agora - ultimo_sync >= intervalo:
+            try:
+                sincronizar()
+                ultimo_sync = agora
+            except Exception:
+                log.exception("sincronização falhou; tenta de novo em 30 s")
+                ultimo_sync = agora - intervalo + 30
+        with trava:
+            prontos = rastreador.descarregar(datetime.now(timezone.utc))
+        emitir(prontos)
+        fila.esvaziar(sistema.enviar_evento)
+        time.sleep(5)
+
+
+if __name__ == "__main__":
+    main()
