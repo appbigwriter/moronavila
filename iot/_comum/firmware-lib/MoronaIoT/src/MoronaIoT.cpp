@@ -10,7 +10,7 @@ void MoronaIoT::begin() {
   // ID estável derivado do MAC (últimos 3 bytes)
   uint64_t mac = ESP.getEfuseMac();
   char buf[8];
-  snprintf(buf, sizeof(buf), "%06X", (uint32_t)(mac >> 24) & 0xFFFFFF);
+  snprintf(buf, sizeof(buf), "%06lX", (unsigned long)((mac >> 24) & 0xFFFFFF));
   _id = buf;
 
   conectarWifi();
