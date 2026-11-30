@@ -2,7 +2,7 @@
   (version "D")
   (design
     (source "agua.py")
-    (date "11/30/2026 10:19 AM")
+    (date "11/30/2026 10:23 AM")
     (tool "SKiDL (3.0.0)")
     (sheet
       (number 1)
@@ -59,7 +59,7 @@
         (field
           (name "SKiDL Tag") "BT1")
         (field
-          (name "SKiDL Line") "agua.py:141"))
+          (name "SKiDL Line") "agua.py:149"))
       (libsource
         (lib "Device")
         (part "Battery_Cell"))
@@ -85,7 +85,7 @@
         (field
           (name "SKiDL Tag") "C1")
         (field
-          (name "SKiDL Line") "agua.py:66"))
+          (name "SKiDL Line") "agua.py:74"))
       (libsource
         (lib "Device")
         (part "C"))
@@ -111,7 +111,7 @@
         (field
           (name "SKiDL Tag") "C10")
         (field
-          (name "SKiDL Line") "agua.py:66"))
+          (name "SKiDL Line") "agua.py:74"))
       (libsource
         (lib "Device")
         (part "C"))
@@ -137,7 +137,7 @@
         (field
           (name "SKiDL Tag") "C11")
         (field
-          (name "SKiDL Line") "agua.py:66"))
+          (name "SKiDL Line") "agua.py:74"))
       (libsource
         (lib "Device")
         (part "C"))
@@ -163,7 +163,7 @@
         (field
           (name "SKiDL Tag") "C12")
         (field
-          (name "SKiDL Line") "agua.py:66"))
+          (name "SKiDL Line") "agua.py:74"))
       (libsource
         (lib "Device")
         (part "C"))
@@ -189,7 +189,7 @@
         (field
           (name "SKiDL Tag") "C13")
         (field
-          (name "SKiDL Line") "agua.py:66"))
+          (name "SKiDL Line") "agua.py:74"))
       (libsource
         (lib "Device")
         (part "C"))
@@ -215,7 +215,7 @@
         (field
           (name "SKiDL Tag") "C14")
         (field
-          (name "SKiDL Line") "agua.py:66"))
+          (name "SKiDL Line") "agua.py:74"))
       (libsource
         (lib "Device")
         (part "C"))
@@ -241,7 +241,7 @@
         (field
           (name "SKiDL Tag") "C15")
         (field
-          (name "SKiDL Line") "agua.py:66"))
+          (name "SKiDL Line") "agua.py:74"))
       (libsource
         (lib "Device")
         (part "C"))
@@ -267,7 +267,7 @@
         (field
           (name "SKiDL Tag") "C16")
         (field
-          (name "SKiDL Line") "agua.py:66"))
+          (name "SKiDL Line") "agua.py:74"))
       (libsource
         (lib "Device")
         (part "C"))
@@ -293,7 +293,7 @@
         (field
           (name "SKiDL Tag") "C17")
         (field
-          (name "SKiDL Line") "agua.py:66"))
+          (name "SKiDL Line") "agua.py:74"))
       (libsource
         (lib "Device")
         (part "C"))
@@ -319,7 +319,7 @@
         (field
           (name "SKiDL Tag") "C18")
         (field
-          (name "SKiDL Line") "agua.py:66"))
+          (name "SKiDL Line") "agua.py:74"))
       (libsource
         (lib "Device")
         (part "C"))
@@ -345,7 +345,7 @@
         (field
           (name "SKiDL Tag") "C19")
         (field
-          (name "SKiDL Line") "agua.py:66"))
+          (name "SKiDL Line") "agua.py:74"))
       (libsource
         (lib "Device")
         (part "C"))
@@ -371,7 +371,7 @@
         (field
           (name "SKiDL Tag") "C2")
         (field
-          (name "SKiDL Line") "agua.py:66"))
+          (name "SKiDL Line") "agua.py:74"))
       (libsource
         (lib "Device")
         (part "C"))
@@ -397,7 +397,7 @@
         (field
           (name "SKiDL Tag") "C3")
         (field
-          (name "SKiDL Line") "agua.py:66"))
+          (name "SKiDL Line") "agua.py:74"))
       (libsource
         (lib "Device")
         (part "C"))
@@ -423,7 +423,7 @@
         (field
           (name "SKiDL Tag") "C4")
         (field
-          (name "SKiDL Line") "agua.py:66"))
+          (name "SKiDL Line") "agua.py:74"))
       (libsource
         (lib "Device")
         (part "C"))
@@ -449,7 +449,7 @@
         (field
           (name "SKiDL Tag") "C5")
         (field
-          (name "SKiDL Line") "agua.py:66"))
+          (name "SKiDL Line") "agua.py:74"))
       (libsource
         (lib "Device")
         (part "C"))
@@ -475,7 +475,7 @@
         (field
           (name "SKiDL Tag") "C6")
         (field
-          (name "SKiDL Line") "agua.py:66"))
+          (name "SKiDL Line") "agua.py:74"))
       (libsource
         (lib "Device")
         (part "C"))
@@ -501,7 +501,7 @@
         (field
           (name "SKiDL Tag") "C7")
         (field
-          (name "SKiDL Line") "agua.py:66"))
+          (name "SKiDL Line") "agua.py:74"))
       (libsource
         (lib "Device")
         (part "C"))
@@ -527,7 +527,7 @@
         (field
           (name "SKiDL Tag") "C8")
         (field
-          (name "SKiDL Line") "agua.py:66"))
+          (name "SKiDL Line") "agua.py:74"))
       (libsource
         (lib "Device")
         (part "C"))
@@ -553,7 +553,7 @@
         (field
           (name "SKiDL Tag") "C9")
         (field
-          (name "SKiDL Line") "agua.py:66"))
+          (name "SKiDL Line") "agua.py:74"))
       (libsource
         (lib "Device")
         (part "C"))
@@ -579,7 +579,7 @@
         (field
           (name "SKiDL Tag") "D1")
         (field
-          (name "SKiDL Line") "agua.py:112"))
+          (name "SKiDL Line") "agua.py:120"))
       (libsource
         (lib "Diode")
         (part "SS14"))
@@ -605,7 +605,7 @@
         (field
           (name "SKiDL Tag") "H1")
         (field
-          (name "SKiDL Line") "agua.py:303"))
+          (name "SKiDL Line") "agua.py:311"))
       (libsource
         (lib "Mechanical")
         (part "MountingHole"))
@@ -631,7 +631,7 @@
         (field
           (name "SKiDL Tag") "H2")
         (field
-          (name "SKiDL Line") "agua.py:303"))
+          (name "SKiDL Line") "agua.py:311"))
       (libsource
         (lib "Mechanical")
         (part "MountingHole"))
@@ -657,7 +657,7 @@
         (field
           (name "SKiDL Tag") "H3")
         (field
-          (name "SKiDL Line") "agua.py:303"))
+          (name "SKiDL Line") "agua.py:311"))
       (libsource
         (lib "Mechanical")
         (part "MountingHole"))
@@ -683,7 +683,7 @@
         (field
           (name "SKiDL Tag") "H4")
         (field
-          (name "SKiDL Line") "agua.py:303"))
+          (name "SKiDL Line") "agua.py:311"))
       (libsource
         (lib "Mechanical")
         (part "MountingHole"))
@@ -709,7 +709,7 @@
         (field
           (name "SKiDL Tag") "J1")
         (field
-          (name "SKiDL Line") "agua.py:88"))
+          (name "SKiDL Line") "agua.py:96"))
       (libsource
         (lib "Connector")
         (part "Screw_Terminal_01x02"))
@@ -735,7 +735,7 @@
         (field
           (name "SKiDL Tag") "J10")
         (field
-          (name "SKiDL Line") "agua.py:283"))
+          (name "SKiDL Line") "agua.py:291"))
       (libsource
         (lib "Connector")
         (part "Screw_Terminal_01x02"))
@@ -761,7 +761,7 @@
         (field
           (name "SKiDL Tag") "J2")
         (field
-          (name "SKiDL Line") "agua.py:93"))
+          (name "SKiDL Line") "agua.py:101"))
       (libsource
         (lib "Connector")
         (part "USB_C_Receptacle_USB2.0_16P"))
@@ -787,7 +787,7 @@
         (field
           (name "SKiDL Tag") "J3")
         (field
-          (name "SKiDL Line") "agua.py:283"))
+          (name "SKiDL Line") "agua.py:291"))
       (libsource
         (lib "Connector")
         (part "Screw_Terminal_01x02"))
@@ -813,7 +813,7 @@
         (field
           (name "SKiDL Tag") "J4")
         (field
-          (name "SKiDL Line") "agua.py:283"))
+          (name "SKiDL Line") "agua.py:291"))
       (libsource
         (lib "Connector")
         (part "Screw_Terminal_01x02"))
@@ -839,7 +839,7 @@
         (field
           (name "SKiDL Tag") "J5")
         (field
-          (name "SKiDL Line") "agua.py:283"))
+          (name "SKiDL Line") "agua.py:291"))
       (libsource
         (lib "Connector")
         (part "Screw_Terminal_01x02"))
@@ -865,7 +865,7 @@
         (field
           (name "SKiDL Tag") "J6")
         (field
-          (name "SKiDL Line") "agua.py:283"))
+          (name "SKiDL Line") "agua.py:291"))
       (libsource
         (lib "Connector")
         (part "Screw_Terminal_01x02"))
@@ -891,7 +891,7 @@
         (field
           (name "SKiDL Tag") "J7")
         (field
-          (name "SKiDL Line") "agua.py:283"))
+          (name "SKiDL Line") "agua.py:291"))
       (libsource
         (lib "Connector")
         (part "Screw_Terminal_01x02"))
@@ -917,7 +917,7 @@
         (field
           (name "SKiDL Tag") "J8")
         (field
-          (name "SKiDL Line") "agua.py:283"))
+          (name "SKiDL Line") "agua.py:291"))
       (libsource
         (lib "Connector")
         (part "Screw_Terminal_01x02"))
@@ -943,7 +943,7 @@
         (field
           (name "SKiDL Tag") "J9")
         (field
-          (name "SKiDL Line") "agua.py:283"))
+          (name "SKiDL Line") "agua.py:291"))
       (libsource
         (lib "Connector")
         (part "Screw_Terminal_01x02"))
@@ -969,7 +969,7 @@
         (field
           (name "SKiDL Tag") "LED1")
         (field
-          (name "SKiDL Line") "agua.py:214"))
+          (name "SKiDL Line") "agua.py:222"))
       (libsource
         (lib "Device")
         (part "LED"))
@@ -995,7 +995,7 @@
         (field
           (name "SKiDL Tag") "LED2")
         (field
-          (name "SKiDL Line") "agua.py:136"))
+          (name "SKiDL Line") "agua.py:144"))
       (libsource
         (lib "Device")
         (part "LED"))
@@ -1021,7 +1021,7 @@
         (field
           (name "SKiDL Tag") "Q1")
         (field
-          (name "SKiDL Line") "agua.py:150"))
+          (name "SKiDL Line") "agua.py:158"))
       (libsource
         (lib "Transistor_FET")
         (part "DMG2301L"))
@@ -1047,7 +1047,7 @@
         (field
           (name "SKiDL Tag") "Q2")
         (field
-          (name "SKiDL Line") "agua.py:227"))
+          (name "SKiDL Line") "agua.py:235"))
       (libsource
         (lib "Transistor_FET")
         (part "2N7002"))
@@ -1073,7 +1073,7 @@
         (field
           (name "SKiDL Tag") "Q3")
         (field
-          (name "SKiDL Line") "agua.py:233"))
+          (name "SKiDL Line") "agua.py:241"))
       (libsource
         (lib "Transistor_FET")
         (part "DMG2301L"))
@@ -1099,7 +1099,7 @@
         (field
           (name "SKiDL Tag") "R1")
         (field
-          (name "SKiDL Line") "agua.py:60"))
+          (name "SKiDL Line") "agua.py:68"))
       (libsource
         (lib "Device")
         (part "R"))
@@ -1125,7 +1125,7 @@
         (field
           (name "SKiDL Tag") "R10")
         (field
-          (name "SKiDL Line") "agua.py:60"))
+          (name "SKiDL Line") "agua.py:68"))
       (libsource
         (lib "Device")
         (part "R"))
@@ -1151,7 +1151,7 @@
         (field
           (name "SKiDL Tag") "R11")
         (field
-          (name "SKiDL Line") "agua.py:60"))
+          (name "SKiDL Line") "agua.py:68"))
       (libsource
         (lib "Device")
         (part "R"))
@@ -1177,7 +1177,7 @@
         (field
           (name "SKiDL Tag") "R12")
         (field
-          (name "SKiDL Line") "agua.py:60"))
+          (name "SKiDL Line") "agua.py:68"))
       (libsource
         (lib "Device")
         (part "R"))
@@ -1203,7 +1203,7 @@
         (field
           (name "SKiDL Tag") "R13")
         (field
-          (name "SKiDL Line") "agua.py:60"))
+          (name "SKiDL Line") "agua.py:68"))
       (libsource
         (lib "Device")
         (part "R"))
@@ -1229,7 +1229,7 @@
         (field
           (name "SKiDL Tag") "R14")
         (field
-          (name "SKiDL Line") "agua.py:60"))
+          (name "SKiDL Line") "agua.py:68"))
       (libsource
         (lib "Device")
         (part "R"))
@@ -1255,7 +1255,7 @@
         (field
           (name "SKiDL Tag") "R15")
         (field
-          (name "SKiDL Line") "agua.py:60"))
+          (name "SKiDL Line") "agua.py:68"))
       (libsource
         (lib "Device")
         (part "R"))
@@ -1281,7 +1281,7 @@
         (field
           (name "SKiDL Tag") "R16")
         (field
-          (name "SKiDL Line") "agua.py:60"))
+          (name "SKiDL Line") "agua.py:68"))
       (libsource
         (lib "Device")
         (part "R"))
@@ -1307,7 +1307,7 @@
         (field
           (name "SKiDL Tag") "R17")
         (field
-          (name "SKiDL Line") "agua.py:60"))
+          (name "SKiDL Line") "agua.py:68"))
       (libsource
         (lib "Device")
         (part "R"))
@@ -1333,7 +1333,7 @@
         (field
           (name "SKiDL Tag") "R18")
         (field
-          (name "SKiDL Line") "agua.py:60"))
+          (name "SKiDL Line") "agua.py:68"))
       (libsource
         (lib "Device")
         (part "R"))
@@ -1359,7 +1359,7 @@
         (field
           (name "SKiDL Tag") "R19")
         (field
-          (name "SKiDL Line") "agua.py:60"))
+          (name "SKiDL Line") "agua.py:68"))
       (libsource
         (lib "Device")
         (part "R"))
@@ -1385,7 +1385,7 @@
         (field
           (name "SKiDL Tag") "R2")
         (field
-          (name "SKiDL Line") "agua.py:60"))
+          (name "SKiDL Line") "agua.py:68"))
       (libsource
         (lib "Device")
         (part "R"))
@@ -1411,7 +1411,7 @@
         (field
           (name "SKiDL Tag") "R20")
         (field
-          (name "SKiDL Line") "agua.py:60"))
+          (name "SKiDL Line") "agua.py:68"))
       (libsource
         (lib "Device")
         (part "R"))
@@ -1437,7 +1437,7 @@
         (field
           (name "SKiDL Tag") "R21")
         (field
-          (name "SKiDL Line") "agua.py:60"))
+          (name "SKiDL Line") "agua.py:68"))
       (libsource
         (lib "Device")
         (part "R"))
@@ -1463,7 +1463,7 @@
         (field
           (name "SKiDL Tag") "R22")
         (field
-          (name "SKiDL Line") "agua.py:60"))
+          (name "SKiDL Line") "agua.py:68"))
       (libsource
         (lib "Device")
         (part "R"))
@@ -1489,7 +1489,7 @@
         (field
           (name "SKiDL Tag") "R23")
         (field
-          (name "SKiDL Line") "agua.py:60"))
+          (name "SKiDL Line") "agua.py:68"))
       (libsource
         (lib "Device")
         (part "R"))
@@ -1515,7 +1515,7 @@
         (field
           (name "SKiDL Tag") "R24")
         (field
-          (name "SKiDL Line") "agua.py:60"))
+          (name "SKiDL Line") "agua.py:68"))
       (libsource
         (lib "Device")
         (part "R"))
@@ -1541,7 +1541,7 @@
         (field
           (name "SKiDL Tag") "R25")
         (field
-          (name "SKiDL Line") "agua.py:60"))
+          (name "SKiDL Line") "agua.py:68"))
       (libsource
         (lib "Device")
         (part "R"))
@@ -1567,7 +1567,7 @@
         (field
           (name "SKiDL Tag") "R26")
         (field
-          (name "SKiDL Line") "agua.py:60"))
+          (name "SKiDL Line") "agua.py:68"))
       (libsource
         (lib "Device")
         (part "R"))
@@ -1593,7 +1593,7 @@
         (field
           (name "SKiDL Tag") "R27")
         (field
-          (name "SKiDL Line") "agua.py:60"))
+          (name "SKiDL Line") "agua.py:68"))
       (libsource
         (lib "Device")
         (part "R"))
@@ -1619,7 +1619,7 @@
         (field
           (name "SKiDL Tag") "R28")
         (field
-          (name "SKiDL Line") "agua.py:60"))
+          (name "SKiDL Line") "agua.py:68"))
       (libsource
         (lib "Device")
         (part "R"))
@@ -1645,7 +1645,7 @@
         (field
           (name "SKiDL Tag") "R29")
         (field
-          (name "SKiDL Line") "agua.py:60"))
+          (name "SKiDL Line") "agua.py:68"))
       (libsource
         (lib "Device")
         (part "R"))
@@ -1671,7 +1671,7 @@
         (field
           (name "SKiDL Tag") "R3")
         (field
-          (name "SKiDL Line") "agua.py:60"))
+          (name "SKiDL Line") "agua.py:68"))
       (libsource
         (lib "Device")
         (part "R"))
@@ -1697,7 +1697,7 @@
         (field
           (name "SKiDL Tag") "R30")
         (field
-          (name "SKiDL Line") "agua.py:60"))
+          (name "SKiDL Line") "agua.py:68"))
       (libsource
         (lib "Device")
         (part "R"))
@@ -1723,7 +1723,7 @@
         (field
           (name "SKiDL Tag") "R4")
         (field
-          (name "SKiDL Line") "agua.py:60"))
+          (name "SKiDL Line") "agua.py:68"))
       (libsource
         (lib "Device")
         (part "R"))
@@ -1749,7 +1749,7 @@
         (field
           (name "SKiDL Tag") "R5")
         (field
-          (name "SKiDL Line") "agua.py:60"))
+          (name "SKiDL Line") "agua.py:68"))
       (libsource
         (lib "Device")
         (part "R"))
@@ -1775,7 +1775,7 @@
         (field
           (name "SKiDL Tag") "R6")
         (field
-          (name "SKiDL Line") "agua.py:60"))
+          (name "SKiDL Line") "agua.py:68"))
       (libsource
         (lib "Device")
         (part "R"))
@@ -1801,7 +1801,7 @@
         (field
           (name "SKiDL Tag") "R7")
         (field
-          (name "SKiDL Line") "agua.py:60"))
+          (name "SKiDL Line") "agua.py:68"))
       (libsource
         (lib "Device")
         (part "R"))
@@ -1827,7 +1827,7 @@
         (field
           (name "SKiDL Tag") "R8")
         (field
-          (name "SKiDL Line") "agua.py:60"))
+          (name "SKiDL Line") "agua.py:68"))
       (libsource
         (lib "Device")
         (part "R"))
@@ -1853,7 +1853,7 @@
         (field
           (name "SKiDL Tag") "R9")
         (field
-          (name "SKiDL Line") "agua.py:60"))
+          (name "SKiDL Line") "agua.py:68"))
       (libsource
         (lib "Device")
         (part "R"))
@@ -1879,7 +1879,7 @@
         (field
           (name "SKiDL Tag") "SW1")
         (field
-          (name "SKiDL Line") "agua.py:198"))
+          (name "SKiDL Line") "agua.py:206"))
       (libsource
         (lib "Switch")
         (part "SW_Push"))
@@ -1905,7 +1905,7 @@
         (field
           (name "SKiDL Tag") "SW2")
         (field
-          (name "SKiDL Line") "agua.py:190"))
+          (name "SKiDL Line") "agua.py:198"))
       (libsource
         (lib "Switch")
         (part "SW_Push"))
@@ -1931,7 +1931,7 @@
         (field
           (name "SKiDL Tag") "U1")
         (field
-          (name "SKiDL Line") "agua.py:174"))
+          (name "SKiDL Line") "agua.py:182"))
       (libsource
         (lib "RF_Module")
         (part "ESP32-C3-WROOM-02U"))
@@ -1957,7 +1957,7 @@
         (field
           (name "SKiDL Tag") "U3")
         (field
-          (name "SKiDL Line") "agua.py:161"))
+          (name "SKiDL Line") "agua.py:169"))
       (libsource
         (lib "Regulator_Linear")
         (part "AP2112K-3.3"))
@@ -1983,7 +1983,7 @@
         (field
           (name "SKiDL Tag") "U4")
         (field
-          (name "SKiDL Line") "agua.py:121"))
+          (name "SKiDL Line") "agua.py:129"))
       (libsource
         (lib "Battery_Management")
         (part "MCP73831-2-OT"))
@@ -2009,7 +2009,7 @@
         (field
           (name "SKiDL Tag") "U5")
         (field
-          (name "SKiDL Line") "agua.py:254"))
+          (name "SKiDL Line") "agua.py:262"))
       (libsource
         (lib "74xx")
         (part "74HC14"))
@@ -2035,7 +2035,7 @@
         (field
           (name "SKiDL Tag") "U6")
         (field
-          (name "SKiDL Line") "agua.py:255"))
+          (name "SKiDL Line") "agua.py:263"))
       (libsource
         (lib "74xx")
         (part "74HC14"))
@@ -2061,7 +2061,7 @@
         (field
           (name "SKiDL Tag") "U7")
         (field
-          (name "SKiDL Line") "agua.py:269"))
+          (name "SKiDL Line") "agua.py:277"))
       (libsource
         (lib "Power_Protection")
         (part "PESD3V3L4UW"))
@@ -2087,7 +2087,7 @@
         (field
           (name "SKiDL Tag") "U8")
         (field
-          (name "SKiDL Line") "agua.py:271"))
+          (name "SKiDL Line") "agua.py:279"))
       (libsource
         (lib "Power_Protection")
         (part "PESD3V3L4UW"))

@@ -6,6 +6,11 @@ Gera a netlist KiCad 10 (agua.net) a partir de docs/projeto-placa.md.
 Rodar a partir desta pasta:   py agua.py           (netlist)
                               py agua.py --sch     (tenta gerar o .kicad_sch)
 
+ATENCAO: o --sch (schematizer 0.2.0) gera um esquematico com curtos entre
++5V, +3V3 e GND e entre HM3_EXT e HM7_EXT (conferido exportando a netlist
+do .kicad_sch com o kicad-cli e comparando com agua.net). Nao usar esse
+esquematico; a fonte de verdade e este arquivo e agua.net.
+
 Desvios em relacao a projeto-placa.md (detalhes em docs/pendencias.md):
   - Q1 DMG2305UX nao existe na biblioteca do KiCad 10: usado o simbolo
     Transistor_FET:DMG2301L (mesmo fabricante, P-MOS SOT-23, G=1 S=2 D=3),
@@ -21,6 +26,7 @@ Desvios em relacao a projeto-placa.md (detalhes em docs/pendencias.md):
 """
 
 import os
+import builtins
 import sys
 
 KICAD = r"C:\Users\OEM\AppData\Local\Programs\KiCad\10.0\share\kicad"
@@ -31,6 +37,7 @@ from skidl import (  # noqa: E402
     ERC,
 
     KICAD10,
+
     POWER,
     Net,
     Part,
@@ -41,6 +48,7 @@ from skidl import (  # noqa: E402
 )
 
 set_default_tool(KICAD10)
+NC = builtins.NC  # rede "nao conectado" do circuito padrao
 
 # Encapsulamentos usados mais de uma vez
 FP_R = "Resistor_SMD:R_0603_1608Metric"
@@ -106,8 +114,8 @@ for cc in (cc1, cc2):
     r[1] += cc
     r[2] += gnd
 # SBU1/SBU2 sem uso
-j2["A8"].do_erc = False  # noqa
-j2["B8"].do_erc = False  # noqa
+j2["A8"] += NC
+j2["B8"] += NC
 
 d1 = Part("Diode", "SS14", ref="D1", value="SS14", footprint="Diode_SMD:D_SMA")
 d1.fields["MPN"] = "SS14"
@@ -264,7 +272,7 @@ SCHMITT = [(u5, p) for p in PORTAS] + [(u6, p) for p in PORTAS[:2]]
 # portas sem uso do U6: entrada no GND, saida aberta
 for ent, sai in PORTAS[2:]:
     u6[ent] += gnd
-    u6[sai].do_erc = False  # noqa
+    u6[sai] += NC
 
 u7 = Part("Power_Protection", "PESD3V3L4UW", ref="U7", value="PESD3V3L4UW",
           footprint="Package_TO_SOT_SMD:SOT-665")
@@ -305,11 +313,13 @@ for i in range(1, 5):
 
 if __name__ == "__main__":
     aqui = os.path.dirname(os.path.abspath(__file__))
-    import builtins
+
     for p in builtins.default_circuit.parts:
         p.tag = p.ref   # etiqueta fixa: netlist reprodutivel entre execucoes
     ERC()
-    generate_netlist(file_=os.path.join(aqui, "agua.net"))
-    if "--sch" in sys.argv:
+    if "--sch" not in sys.argv:
+        generate_netlist(file_=os.path.join(aqui, "agua.net"))
+    else:
         generate_schematic(filepath=os.path.join(aqui, "esquematico"), top_name="agua",
-                           title="Medidor de agua MoronaVila rev. A")
+                           title="Medidor de agua MoronaVila rev. A",
+                           auto_stub=True, use_push_pull=False, allow_routing_failure=True)
