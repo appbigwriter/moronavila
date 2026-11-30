@@ -1,21 +1,18 @@
-# Controle de entrada com reconhecimento facial
+# Registro de entrada e saída por reconhecimento facial
 
-Liberar a fechadura para moradores/hóspedes cadastrados e registrar cada acesso no sistema.
+Câmeras IP PoE comuns ao longo do corredor de acesso (jardim e lateral da casa), com reconhecimento facial no servidor local de segurança. Registram quem entra e quem sai, residente ou visitante, e confirmam a identidade com duas câmeras por sentido. Não abrem a porta: a fechadura continua com a tag dos residentes.
 
-| Item | Definição inicial |
+| Item | Definição |
 |---|---|
-| Placa | `esp32-s3-devkitc-1` |
-| Alimentação | 12 VDC (fechadura) com regulador para a placa; nobreak recomendado. |
-| Sensores | Câmera OV2640/OV5640 (ESP32-S3-CAM), sensor de porta aberta (reed), botão de saída. |
-| Atuadores | Relé ou MOSFET da fechadura eletroímã/solenoide, buzzer. |
-| Tópico MQTT | `moronavila/acesso-facial/<id>/telemetria` |
+| Hardware | 4 câmeras IP PoE externas 4 MP (2 por sentido); sem placa própria |
+| Alimentação | PoE pelo switch do rack, no banco de baterias / no-break do rack |
+| Reconhecimento | gravador (Frigate) no servidor local de segurança |
+| Integração | agente local → `POST /api/seguranca/eventos` (PRD) |
 
-## Pastas
+Requisitos: [docs/requisitos.md](docs/requisitos.md). A versão anterior, com placas ESP32-S3 próprias, foi descartada e está em `docs/descartado/`.
 
-- `docs/`: requisitos, diagrama de blocos, notas de teste e `datasheets/` (preferir links em `datasheets/LINKS.md` a PDFs pesados).
-- `hardware/`: projeto KiCad (esquemático e PCB). `hardware/fabricacao/` guarda Gerber, BOM e arquivo de posicionamento de cada revisão.
-- `firmware/`: projeto PlatformIO. `diagram.json` (quando existir) é a simulação no Wokwi.
+As pastas `firmware/` e `hardware/` deste projeto não são mais usadas; ficam até o usuário decidir apagá-las.
 
 ## Cuidados
 
-O ESP32 só captura a imagem; o reconhecimento roda em servico-reconhecimento/ (Python em Docker) ou num terminal comercial com API. Biometria é dado sensível (LGPD): exige consentimento, prazo de retenção e exclusão.
+Biometria é dado sensível (LGPD). Aviso de câmera no corredor e prazo curto para imagens de pessoas não identificadas.

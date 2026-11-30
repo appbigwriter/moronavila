@@ -1,6 +1,6 @@
 # Biblioteca KiCad compartilhada
 
-- `moronavila.kicad_sym`: símbolos próprios (PZEM-004T, JSN-SR04T, módulos ESP32 que não estão na biblioteca padrão).
+- `moronavila.kicad_sym`: símbolos próprios (carregador CN3722 do mini nobreak e outros que não estão na biblioteca padrão; o PZEM-016 e o XKC-Y25 ficam fora da placa, ligados por borne).
 - `moronavila.pretty/`: footprints próprios.
 - `3d/`: modelos 3D.
 

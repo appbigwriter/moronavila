@@ -1,0 +1,120 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 600" font-family="Segoe UI, Arial, sans-serif" font-size="13">
+  <rect width="960" height="600" fill="#ffffff"/>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#444"/>
+    </marker>
+    <marker id="p" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#c0392b"/>
+    </marker>
+  </defs>
+
+  <text x="24" y="34" font-size="18" font-weight="600" fill="#222">Acesso facial: diagrama de blocos (placa entrada = placa saída)</text>
+  <text x="24" y="56" fill="#666">Rev. 0 · 30/11/2026 · vermelho = energia, cinza = sinal</text>
+
+  <!-- zona isolada PoE -->
+  <rect x="20" y="80" width="250" height="250" rx="8" fill="#fdf2f0" stroke="#e6b0a8" stroke-dasharray="6 4"/>
+  <text x="32" y="100" fill="#a5443a" font-size="12">Lado do cabo (isolado, ≥ 2 mm)</text>
+
+  <!-- blocos -->
+  <g fill="#f4f6f8" stroke="#555" stroke-width="1.2">
+    <rect x="40" y="120" width="120" height="70" rx="6"/>
+    <rect x="40" y="230" width="210" height="80" rx="6"/>
+    <rect x="320" y="230" width="140" height="80" rx="6"/>
+    <rect x="320" y="370" width="140" height="70" rx="6"/>
+    <rect x="510" y="230" width="140" height="80" rx="6"/>
+    <rect x="510" y="110" width="140" height="70" rx="6"/>
+    <rect x="320" y="110" width="140" height="70" rx="6"/>
+    <rect x="510" y="380" width="140" height="70" rx="6"/>
+    <rect x="720" y="90" width="200" height="70" rx="6"/>
+    <rect x="720" y="190" width="200" height="60" rx="6"/>
+    <rect x="720" y="280" width="200" height="60" rx="6"/>
+    <rect x="720" y="370" width="200" height="60" rx="6"/>
+    <rect x="720" y="460" width="200" height="60" rx="6"/>
+  </g>
+  <rect x="510" y="230" width="140" height="80" rx="6" fill="#e8f1fb" stroke="#2c6fb7" stroke-width="1.6"/>
+
+  <g fill="#222" text-anchor="middle">
+    <text x="100" y="150" font-weight="600">RJ45</text>
+    <text x="100" y="168" fill="#555" font-size="12">c/ magnéticos</text>
+
+    <text x="145" y="260" font-weight="600">Módulo PoE 802.3af</text>
+    <text x="145" y="278" fill="#555" font-size="12">Ag9905M · isolado</text>
+    <text x="145" y="295" fill="#555" font-size="12">5 V / até 1,8 A</text>
+
+    <text x="390" y="260" font-weight="600">OR-ing 5 V</text>
+    <text x="390" y="278" fill="#555" font-size="12">diodo ideal</text>
+    <text x="390" y="295" fill="#555" font-size="12">PTC + TVS</text>
+
+    <text x="390" y="400" font-weight="600">USB-C</text>
+    <text x="390" y="418" fill="#555" font-size="12">gravação / bancada</text>
+
+    <text x="580" y="262" font-weight="600" fill="#1d4f86">ESP32-S3</text>
+    <text x="580" y="280" fill="#1d4f86" font-size="12">WROOM-1-N16R8</text>
+    <text x="580" y="297" fill="#1d4f86" font-size="12">Wi-Fi de reserva</text>
+
+    <text x="580" y="140" font-weight="600">W5500</text>
+    <text x="580" y="158" fill="#555" font-size="12">Ethernet · cristal 25 MHz</text>
+
+    <text x="390" y="140" font-weight="600">Reguladores</text>
+    <text x="390" y="158" fill="#555" font-size="12">3,3 V 1 A · 2,8 V · 1,5 V</text>
+
+    <text x="580" y="410" font-weight="600">Botão serviço</text>
+    <text x="580" y="428" fill="#555" font-size="12">+ BOOT / RESET</text>
+
+    <text x="820" y="118" font-weight="600">Câmera OV5640</text>
+    <text x="820" y="136" fill="#555" font-size="12">FPC 24 pinos · DVP</text>
+    <text x="820" y="152" fill="#555" font-size="12">lente ~120° · 2,8 V e 1,5 V</text>
+
+    <text x="820" y="216" font-weight="600">Radar HLK-LD2410C</text>
+    <text x="820" y="234" fill="#555" font-size="12">presença e distância</text>
+
+    <text x="820" y="306" font-weight="600">Buzzer piezo</text>
+    <text x="820" y="324" fill="#555" font-size="12">via transistor</text>
+
+    <text x="820" y="396" font-weight="600">LED RGB WS2812</text>
+    <text x="820" y="414" fill="#555" font-size="12">verde / âmbar / vermelho</text>
+
+    <text x="820" y="486" font-weight="600">Conector de expansão</text>
+    <text x="820" y="504" fill="#555" font-size="12">I²C + 2 GPIO (reserva)</text>
+  </g>
+
+  <!-- energia -->
+  <g stroke="#c0392b" stroke-width="2" fill="none">
+    <path d="M100,190 V230" marker-end="url(#p)"/>
+    <path d="M250,270 H320" marker-end="url(#p)"/>
+    <path d="M390,370 V310" marker-end="url(#p)"/>
+    <path d="M390,230 V180" marker-end="url(#p)"/>
+    <path d="M460,145 H490 V250 H510" marker-end="url(#p)"/>
+  </g>
+  <text x="258" y="262" fill="#c0392b" font-size="12">5 V</text>
+  <text x="398" y="206" fill="#c0392b" font-size="12">5 V</text>
+  <text x="466" y="200" fill="#c0392b" font-size="12">3,3 V</text>
+
+  <!-- sinais -->
+  <g stroke="#444" stroke-width="1.4" fill="none">
+    <path d="M160,140 H260 V60 H580 V110" marker-end="url(#a)"/>
+    <path d="M580,180 V230" marker-start="url(#a)" marker-end="url(#a)"/>
+    <path d="M460,405 H485 V295 H510" marker-end="url(#a)"/>
+    <path d="M650,245 H690 V125 H720" marker-start="url(#a)" marker-end="url(#a)"/>
+    <path d="M650,260 H700 V220 H720" marker-start="url(#a)" marker-end="url(#a)"/>
+    <path d="M650,275 H705 V310 H720" marker-end="url(#a)"/>
+    <path d="M650,290 H695 V400 H720" marker-end="url(#a)"/>
+    <path d="M650,300 H685 V490 H720" marker-start="url(#a)" marker-end="url(#a)"/>
+    <path d="M580,310 V380" marker-start="url(#a)"/>
+  </g>
+  <g fill="#444" font-size="11">
+    <text x="330" y="74">par Ethernet (10/100)</text>
+    <text x="588" y="210">SPI</text>
+    <text x="470" y="360">USB D+/D−</text>
+    <text x="694" y="176">DVP + SCCB</text>
+    <text x="662" y="214">UART</text>
+    <text x="662" y="324">PWM</text>
+    <text x="662" y="394">1 fio</text>
+    <text x="640" y="484">I²C</text>
+  </g>
+
+  <!-- fora da placa -->
+  <rect x="20" y="540" width="920" height="44" rx="6" fill="#fafafa" stroke="#ccc"/>
+  <text x="34" y="567" fill="#444">Fora da placa: switch PoE+ (VLAN 40, banco de baterias) → servico-reconhecimento no servidor local → agente local → POST /api/seguranca/eventos → sistema</text>
+</svg>

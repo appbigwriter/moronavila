@@ -1,6 +1,6 @@
 # Requisitos: Controlador de irrigação do jardim
 
-Status: rascunho
+Status: adiado (30/11/2026). O jardim está sendo refeito; os requisitos serão definidos depois do novo plano do jardim.
 
 ## Objetivo
 Acionar setores de irrigação por agenda e por umidade do solo, com comando manual pelo sistema.

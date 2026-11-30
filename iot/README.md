@@ -1,15 +1,15 @@
 # MoronaVila IoT
 
-Dispositivos eletrônicos integrados ao sistema de gestão MoronaVila. Todos usam ESP32, falam MQTT com o broker em `infra/mosquitto/` e têm as leituras gravadas no Supabase pelo serviço de ingestão do sistema.
+Dispositivos eletrônicos integrados ao sistema de gestão MoronaVila. Todos usam ESP32, ficam na VLAN 40 da rede da casa e falam MQTT com o broker do servidor local de segurança; o agente local repassa as leituras ao sistema na VPS. Antes de mexer em qualquer projeto, ler `CONSOLIDACAO-REDE-SISTEMA.md`, que junta estes projetos com o projeto da rede e o PRD do sistema.
 
 | Pasta | Dispositivo | Placa |
 |---|---|---|
-| `energia/` | Medidor de consumo de energia | ESP32-C3 |
-| `agua-consumo/` | Medidor de consumo de água | ESP32-C3 |
-| `caixas-nivel/` | Gestor de nível das caixas d'água | ESP32-C3 |
+| `energia/` | Medidor de consumo de energia | ESP32-C3-WROOM-02U |
+| `agua-consumo/` | Medidor de consumo de água | ESP32-C3-WROOM-02U |
+| `caixas-nivel/` | Gestor de nível das caixas d'água | ESP32-S3-MINI-1U (controlador de bombas) |
 | `irrigacao/` | Controlador de irrigação do jardim | ESP32 |
-| `acesso-facial/` | Controle de entrada com reconhecimento facial | ESP32-S3 + câmera |
-| `nobreak-ap/` | Mini nobreak para os access points | ESP32-C3 (monitoramento) |
+| `acesso-facial/` | Registro de entrada e saída por reconhecimento facial | câmeras IP PoE + servidor local (sem placa própria) |
+| `nobreak-ap/` | Mini nobreak para APs, switches e câmeras externas | ESP32-C3-WROOM-02 (monitoramento) |
 
 Cada projeto tem a mesma estrutura:
 

@@ -4,7 +4,7 @@ Medir o nível de cada caixa, avisar nível baixo/transbordo e, opcionalmente, l
 
 | Item | Definição inicial |
 |---|---|
-| Placa | `esp32-c3-devkitm-1` |
+| Placa | Controlador de bombas ESP32-S3-MINI-1U, montado em cima (B4) e embaixo (B1, B2, B3) |
 | Alimentação | 5 V de fonte externa; cabo até o sensor pode ter vários metros. |
 | Sensores | Ultrassônico à prova d'água JSN-SR04T ou transdutor de pressão submersível 4-20 mA (com ADS1115 + resistor shunt). |
 | Atuadores | Opcional: relé/contator da bomba de recalque. |

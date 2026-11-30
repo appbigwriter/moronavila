@@ -1,21 +1,23 @@
 # Medidor de consumo de água
 
-Contar litros consumidos por ponto (hidrômetro ou ramal) e detectar vazamento por fluxo contínuo fora de horário.
+Conta os litros de cada quarto e da unidade "Áreas compartilhadas" para a fatura mensal da unidade, em nome do residente principal. Também avisa quando a água corre sem parar fora de horário.
 
 | Item | Definição inicial |
 |---|---|
-| Placa | `esp32-c3-devkitm-1` |
-| Alimentação | 5 V de fonte externa; avaliar bateria + deep sleep se o ponto não tiver tomada. |
-| Sensores | Hidrômetro com saída de pulso (reed) ou sensor de vazão Hall YF-B10 (3/4"). |
-| Atuadores | Opcional: válvula solenoide de corte em caso de vazamento. |
+| Placa | ESP32-C3-WROOM-02U, 1 a 8 canais (`esp32-c3-devkitm-1` no firmware) |
+| Alimentação | 5 V (USB-C ou borne) com bateria 18650 de reserva |
+| Sensores | Hidrômetro 3/4" com saída de pulso (reed), 1 pulso por litro |
+| Primeira fase | 12 quartos + áreas compartilhadas |
 | Tópico MQTT | `moronavila/agua-consumo/<id>/telemetria` |
+
+Documentos: [requisitos](docs/requisitos.md), [projeto da placa](docs/projeto-placa.md) e a parte comum com a energia em [../_comum/medicao-por-unidade.md](../_comum/medicao-por-unidade.md).
 
 ## Pastas
 
-- `docs/`: requisitos, diagrama de blocos, notas de teste e `datasheets/` (preferir links em `datasheets/LINKS.md` a PDFs pesados).
+- `docs/`: requisitos, projeto da placa, notas de teste e `datasheets/` (preferir links em `datasheets/LINKS.md` a PDFs pesados).
 - `hardware/`: projeto KiCad (esquemático e PCB). `hardware/fabricacao/` guarda Gerber, BOM e arquivo de posicionamento de cada revisão.
-- `firmware/`: projeto PlatformIO. `diagram.json` (quando existir) é a simulação no Wokwi.
+- `firmware/`: projeto PlatformIO.
 
 ## Cuidados
 
-Pulso do sensor Hall é 5 V: usar divisor ou optoacoplador antes do GPIO (3,3 V). Gravar o contador em NVS para não perder em queda de energia.
+Sem energia elétrica a água continua saindo da caixa por gravidade. Por isso a placa tem bateria de reserva e continua contando pulsos durante a queda.

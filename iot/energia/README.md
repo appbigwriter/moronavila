@@ -4,9 +4,9 @@ Medir tensão, corrente, potência e kWh por circuito/unidade e enviar ao sistem
 
 | Item | Definição inicial |
 |---|---|
-| Placa | `esp32-c3-devkitm-1` |
+| Placa | ESP32-C3-WROOM-02U (`esp32-c3-devkitm-1` no firmware) |
 | Alimentação | Fonte isolada 5 V (HLK-PM01 ou similar) a partir da rede 127/220 V. |
-| Sensores | PZEM-004T v3 (UART, com TC de núcleo aberto 100 A). |
+| Sensores | PZEM-016 (RS485 Modbus, TC de núcleo aberto 100 A), 1 a 8 por placa |
 | Atuadores | Nenhum. |
 | Tópico MQTT | `moronavila/energia/<id>/telemetria` |
 
