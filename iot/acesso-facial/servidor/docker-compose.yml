@@ -1,0 +1,57 @@
+# Servidor local de segurança: Frigate (gravador + reconhecimento facial) e agente.
+#
+# O broker MQTT (Mosquitto) é o de iot/infra/mosquitto, no mesmo servidor. Aqui
+# ele entra como rede externa; ajuste o nome da rede (A CONFIRMAR) ou, para
+# testar isolado, suba um Mosquitto à parte e use `host.docker.internal`.
+#
+# Uso:
+#   cp frigate.env.exemplo frigate.env        # preencher IPs e senhas reais (arquivo fora do git)
+#   cp ../agente/agente.exemplo.env ../agente/agente.env
+#   cp frigate.config.exemplo.yml config/config.yml
+#   docker compose up -d
+#
+# CONFIRMAR NA VERSÃO INSTALADA DO FRIGATE antes de ligar em produção:
+#   - a tag da imagem (abaixo está uma tag móvel; fixar a versão testada);
+#   - que a versão tem reconhecimento facial (face_recognition) e qual o
+#     requisito de hardware / tamanho de modelo;
+#   - a API de rostos (usada pelo adaptador do agente) em http://<servidor>:5000/api/docs.
+
+services:
+  frigate:
+    image: ghcr.io/blakeblackshear/frigate:stable   # A CONFIRMAR: fixar a versão (ex.: 0.16.x)
+    container_name: frigate
+    restart: unless-stopped
+    privileged: false
+    shm_size: "512mb"            # ajustar pelo cálculo da documentação (4 câmeras 4 MP)
+    env_file: frigate.env        # FRIGATE_RTSP_USUARIO, FRIGATE_RTSP_SENHA, FRIGATE_IP_C1..C4, FRIGATE_MQTT_*
+    volumes:
+      - ./config:/config
+      - /etc/localtime:/etc/localtime:ro
+      - ${FRIGATE_GRAVACOES:-./gravacoes}:/media/frigate     # apontar para o HD de 4 TB
+      - type: tmpfs
+        target: /tmp/cache
+        tmpfs:
+          size: 1000000000
+    devices:
+      - /dev/dri/renderD128:/dev/dri/renderD128   # aceleração Intel (QSV/OpenVINO); A CONFIRMAR no servidor
+    ports:
+      - "127.0.0.1:5000:5000"    # interface e API só no próprio servidor; acesso externo via proxy autenticado
+    networks: [iot]
+
+  agente:
+    build: ../agente
+    container_name: agente-acesso-facial
+    restart: unless-stopped
+    env_file: ../agente/agente.env
+    volumes:
+      - agente-dados:/dados
+    depends_on: [frigate]
+    networks: [iot]
+
+volumes:
+  agente-dados:
+
+networks:
+  iot:
+    name: moronavila_iot         # A CONFIRMAR: a mesma rede onde está o Mosquitto
+    external: true

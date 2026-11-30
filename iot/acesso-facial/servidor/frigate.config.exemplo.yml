@@ -1,0 +1,87 @@
+# Configuração de exemplo do Frigate para as 4 câmeras do corredor.
+# Copiar para config/config.yml no servidor. Nenhum valor real aqui: IPs e
+# senha vêm de variáveis {FRIGATE_*} (arquivo frigate.env, fora do git).
+#
+# CONFIRMAR NA VERSÃO INSTALADA (a documentação do Frigate muda entre versões):
+#   [1] nomes e opções de `face_recognition` e se exigem outro bloco;
+#   [2] tipo de detector e dispositivo (openvino/GPU Intel vs. CPU);
+#   [3] caminho RTSP do modelo de câmera escolhido (cada fabricante tem o seu);
+#   [4] o que o Frigate publica no MQTT quando reconhece um rosto
+#       (o agente espera `<prefixo>/events` com `sub_label`; ver
+#       agente/agente/frigate_mqtt.py);
+#   [5] formato recomendado de foto para cadastrar rostos.
+
+mqtt:
+  enabled: true
+  host: mosquitto                 # A CONFIRMAR: nome do broker na rede Docker
+  port: 1883
+  user: "{FRIGATE_MQTT_USUARIO}"
+  password: "{FRIGATE_MQTT_SENHA}"
+  topic_prefix: frigate
+
+# [2] Detector. Servidor Intel: OpenVINO. Se não houver GPU/NPU compatível, trocar por CPU.
+detectors:
+  ov:
+    type: openvino
+    device: GPU
+
+# [1] Reconhecimento facial (versões recentes do Frigate). A biblioteca de
+# rostos é alimentada pelo agente local; os nomes são "residente_<id>" e "visitante_<id>".
+face_recognition:
+  enabled: true
+  # model_size: small             # [1] small roda em CPU; large exige GPU. Confirmar.
+
+# Só pessoas interessam no corredor.
+objects:
+  track:
+    - person
+
+# Gravação: só quando há pessoa (economiza o HD de 4 TB). Prazos: A DEFINIR com o usuário (LGPD).
+record:
+  enabled: true
+  retain:
+    days: 7
+    mode: motion
+snapshots:
+  enabled: true                   # imagem do evento (usada nos alertas de não identificado)
+  retain:
+    default: 7                    # prazo sugerido em docs/requisitos.md; A DEFINIR
+
+# Câmeras. Nomes fixos: o agente mapeia corredor_c1..c4 para C1..C4.
+#   C1: logo depois do portão, virada para a casa   (saída, confirmação)
+#   C2: meio do corredor, jardim, virada ao portão  (entrada, 1ª identificação)
+#   C3: meio do corredor, lateral, virada à casa    (saída, 1ª identificação)
+#   C4: perto da porta, virada ao portão            (entrada, confirmação)
+# [3] O caminho depois da porta 554 depende do fabricante (ex.: /stream1).
+cameras:
+  corredor_c1:
+    ffmpeg:
+      inputs:
+        - path: rtsp://{FRIGATE_RTSP_USUARIO}:{FRIGATE_RTSP_SENHA}@{FRIGATE_IP_C1}:554/CAMINHO_DO_FABRICANTE
+          roles: [detect, record]
+    detect:
+      enabled: true
+    # Para reconhecer rostos a 2-4 m, a resolução de detecção pode precisar ser
+    # maior que o padrão. Se houver stream secundário, usar o principal para
+    # `detect`. [1][3] Confirmar na documentação da versão instalada.
+  corredor_c2:
+    ffmpeg:
+      inputs:
+        - path: rtsp://{FRIGATE_RTSP_USUARIO}:{FRIGATE_RTSP_SENHA}@{FRIGATE_IP_C2}:554/CAMINHO_DO_FABRICANTE
+          roles: [detect, record]
+    detect:
+      enabled: true
+  corredor_c3:
+    ffmpeg:
+      inputs:
+        - path: rtsp://{FRIGATE_RTSP_USUARIO}:{FRIGATE_RTSP_SENHA}@{FRIGATE_IP_C3}:554/CAMINHO_DO_FABRICANTE
+          roles: [detect, record]
+    detect:
+      enabled: true
+  corredor_c4:
+    ffmpeg:
+      inputs:
+        - path: rtsp://{FRIGATE_RTSP_USUARIO}:{FRIGATE_RTSP_SENHA}@{FRIGATE_IP_C4}:554/CAMINHO_DO_FABRICANTE
+          roles: [detect, record]
+    detect:
+      enabled: true
