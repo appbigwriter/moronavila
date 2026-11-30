@@ -2,7 +2,7 @@
   (version "D")
   (design
     (source "agua.py")
-    (date "11/30/2026 10:26 AM")
+    (date "11/30/2026 10:31 AM")
     (tool "SKiDL (3.0.0)")
     (sheet
       (number 1)
@@ -59,7 +59,7 @@
         (field
           (name "SKiDL Tag") "BT1")
         (field
-          (name "SKiDL Line") "agua.py:149"))
+          (name "SKiDL Line") "agua.py:150"))
       (libsource
         (lib "Device")
         (part "Battery_Cell"))
@@ -75,7 +75,7 @@
       (footprint "Capacitor_SMD:C_0805_2012Metric")
       (fields
         (field
-          (name "MPN") "C_080 4.7uF")
+          (name "MPN") "0805 4.7uF >=10V X5R/X7R")
         (field
           (name "Description") "Unpolarized capacitor")
         (field
@@ -101,7 +101,7 @@
       (footprint "Capacitor_SMD:C_0603_1608Metric")
       (fields
         (field
-          (name "MPN") "C_060 100nF")
+          (name "MPN") "0603 100nF >=10V X5R/X7R")
         (field
           (name "Description") "Unpolarized capacitor")
         (field
@@ -127,7 +127,7 @@
       (footprint "Capacitor_SMD:C_0603_1608Metric")
       (fields
         (field
-          (name "MPN") "C_060 100nF")
+          (name "MPN") "0603 100nF >=10V X5R/X7R")
         (field
           (name "Description") "Unpolarized capacitor")
         (field
@@ -153,7 +153,7 @@
       (footprint "Capacitor_SMD:C_0603_1608Metric")
       (fields
         (field
-          (name "MPN") "C_060 100nF")
+          (name "MPN") "0603 100nF >=10V X5R/X7R")
         (field
           (name "Description") "Unpolarized capacitor")
         (field
@@ -179,7 +179,7 @@
       (footprint "Capacitor_SMD:C_0603_1608Metric")
       (fields
         (field
-          (name "MPN") "C_060 100nF")
+          (name "MPN") "0603 100nF >=10V X5R/X7R")
         (field
           (name "Description") "Unpolarized capacitor")
         (field
@@ -205,7 +205,7 @@
       (footprint "Capacitor_SMD:C_0603_1608Metric")
       (fields
         (field
-          (name "MPN") "C_060 100nF")
+          (name "MPN") "0603 100nF >=10V X5R/X7R")
         (field
           (name "Description") "Unpolarized capacitor")
         (field
@@ -231,7 +231,7 @@
       (footprint "Capacitor_SMD:C_0603_1608Metric")
       (fields
         (field
-          (name "MPN") "C_060 100nF")
+          (name "MPN") "0603 100nF >=10V X5R/X7R")
         (field
           (name "Description") "Unpolarized capacitor")
         (field
@@ -257,7 +257,7 @@
       (footprint "Capacitor_SMD:C_0603_1608Metric")
       (fields
         (field
-          (name "MPN") "C_060 100nF")
+          (name "MPN") "0603 100nF >=10V X5R/X7R")
         (field
           (name "Description") "Unpolarized capacitor")
         (field
@@ -283,7 +283,7 @@
       (footprint "Capacitor_SMD:C_0603_1608Metric")
       (fields
         (field
-          (name "MPN") "C_060 100nF")
+          (name "MPN") "0603 100nF >=10V X5R/X7R")
         (field
           (name "Description") "Unpolarized capacitor")
         (field
@@ -309,7 +309,7 @@
       (footprint "Capacitor_SMD:C_0603_1608Metric")
       (fields
         (field
-          (name "MPN") "C_060 100nF")
+          (name "MPN") "0603 100nF >=10V X5R/X7R")
         (field
           (name "Description") "Unpolarized capacitor")
         (field
@@ -335,7 +335,7 @@
       (footprint "Capacitor_SMD:C_0603_1608Metric")
       (fields
         (field
-          (name "MPN") "C_060 100nF")
+          (name "MPN") "0603 100nF >=10V X5R/X7R")
         (field
           (name "Description") "Unpolarized capacitor")
         (field
@@ -361,7 +361,7 @@
       (footprint "Capacitor_SMD:C_0805_2012Metric")
       (fields
         (field
-          (name "MPN") "C_080 4.7uF")
+          (name "MPN") "0805 4.7uF >=10V X5R/X7R")
         (field
           (name "Description") "Unpolarized capacitor")
         (field
@@ -387,7 +387,7 @@
       (footprint "Capacitor_SMD:C_0805_2012Metric")
       (fields
         (field
-          (name "MPN") "C_080 10uF")
+          (name "MPN") "0805 10uF >=10V X5R/X7R")
         (field
           (name "Description") "Unpolarized capacitor")
         (field
@@ -413,7 +413,7 @@
       (footprint "Capacitor_SMD:C_0603_1608Metric")
       (fields
         (field
-          (name "MPN") "C_060 1uF")
+          (name "MPN") "0603 1uF >=10V X5R/X7R")
         (field
           (name "Description") "Unpolarized capacitor")
         (field
@@ -439,7 +439,7 @@
       (footprint "Capacitor_SMD:C_0805_2012Metric")
       (fields
         (field
-          (name "MPN") "C_080 10uF")
+          (name "MPN") "0805 10uF >=10V X5R/X7R")
         (field
           (name "Description") "Unpolarized capacitor")
         (field
@@ -465,7 +465,7 @@
       (footprint "Capacitor_SMD:C_0805_2012Metric")
       (fields
         (field
-          (name "MPN") "C_080 10uF")
+          (name "MPN") "0805 10uF >=10V X5R/X7R")
         (field
           (name "Description") "Unpolarized capacitor")
         (field
@@ -491,7 +491,7 @@
       (footprint "Capacitor_SMD:C_0603_1608Metric")
       (fields
         (field
-          (name "MPN") "C_060 100nF")
+          (name "MPN") "0603 100nF >=10V X5R/X7R")
         (field
           (name "Description") "Unpolarized capacitor")
         (field
@@ -517,7 +517,7 @@
       (footprint "Capacitor_SMD:C_0603_1608Metric")
       (fields
         (field
-          (name "MPN") "C_060 1uF")
+          (name "MPN") "0603 1uF >=10V X5R/X7R")
         (field
           (name "Description") "Unpolarized capacitor")
         (field
@@ -543,7 +543,7 @@
       (footprint "Capacitor_SMD:C_0603_1608Metric")
       (fields
         (field
-          (name "MPN") "C_060 100nF")
+          (name "MPN") "0603 100nF >=10V X5R/X7R")
         (field
           (name "Description") "Unpolarized capacitor")
         (field
@@ -579,7 +579,7 @@
         (field
           (name "SKiDL Tag") "D1")
         (field
-          (name "SKiDL Line") "agua.py:120"))
+          (name "SKiDL Line") "agua.py:121"))
       (libsource
         (lib "Diode")
         (part "SS14"))
@@ -605,7 +605,7 @@
         (field
           (name "SKiDL Tag") "H1")
         (field
-          (name "SKiDL Line") "agua.py:311"))
+          (name "SKiDL Line") "agua.py:312"))
       (libsource
         (lib "Mechanical")
         (part "MountingHole"))
@@ -631,7 +631,7 @@
         (field
           (name "SKiDL Tag") "H2")
         (field
-          (name "SKiDL Line") "agua.py:311"))
+          (name "SKiDL Line") "agua.py:312"))
       (libsource
         (lib "Mechanical")
         (part "MountingHole"))
@@ -657,7 +657,7 @@
         (field
           (name "SKiDL Tag") "H3")
         (field
-          (name "SKiDL Line") "agua.py:311"))
+          (name "SKiDL Line") "agua.py:312"))
       (libsource
         (lib "Mechanical")
         (part "MountingHole"))
@@ -683,7 +683,7 @@
         (field
           (name "SKiDL Tag") "H4")
         (field
-          (name "SKiDL Line") "agua.py:311"))
+          (name "SKiDL Line") "agua.py:312"))
       (libsource
         (lib "Mechanical")
         (part "MountingHole"))
@@ -709,7 +709,7 @@
         (field
           (name "SKiDL Tag") "J1")
         (field
-          (name "SKiDL Line") "agua.py:96"))
+          (name "SKiDL Line") "agua.py:97"))
       (libsource
         (lib "Connector")
         (part "Screw_Terminal_01x02"))
@@ -735,7 +735,7 @@
         (field
           (name "SKiDL Tag") "J10")
         (field
-          (name "SKiDL Line") "agua.py:291"))
+          (name "SKiDL Line") "agua.py:292"))
       (libsource
         (lib "Connector")
         (part "Screw_Terminal_01x02"))
@@ -761,7 +761,7 @@
         (field
           (name "SKiDL Tag") "J2")
         (field
-          (name "SKiDL Line") "agua.py:101"))
+          (name "SKiDL Line") "agua.py:102"))
       (libsource
         (lib "Connector")
         (part "USB_C_Receptacle_USB2.0_16P"))
@@ -787,7 +787,7 @@
         (field
           (name "SKiDL Tag") "J3")
         (field
-          (name "SKiDL Line") "agua.py:291"))
+          (name "SKiDL Line") "agua.py:292"))
       (libsource
         (lib "Connector")
         (part "Screw_Terminal_01x02"))
@@ -813,7 +813,7 @@
         (field
           (name "SKiDL Tag") "J4")
         (field
-          (name "SKiDL Line") "agua.py:291"))
+          (name "SKiDL Line") "agua.py:292"))
       (libsource
         (lib "Connector")
         (part "Screw_Terminal_01x02"))
@@ -839,7 +839,7 @@
         (field
           (name "SKiDL Tag") "J5")
         (field
-          (name "SKiDL Line") "agua.py:291"))
+          (name "SKiDL Line") "agua.py:292"))
       (libsource
         (lib "Connector")
         (part "Screw_Terminal_01x02"))
@@ -865,7 +865,7 @@
         (field
           (name "SKiDL Tag") "J6")
         (field
-          (name "SKiDL Line") "agua.py:291"))
+          (name "SKiDL Line") "agua.py:292"))
       (libsource
         (lib "Connector")
         (part "Screw_Terminal_01x02"))
@@ -891,7 +891,7 @@
         (field
           (name "SKiDL Tag") "J7")
         (field
-          (name "SKiDL Line") "agua.py:291"))
+          (name "SKiDL Line") "agua.py:292"))
       (libsource
         (lib "Connector")
         (part "Screw_Terminal_01x02"))
@@ -917,7 +917,7 @@
         (field
           (name "SKiDL Tag") "J8")
         (field
-          (name "SKiDL Line") "agua.py:291"))
+          (name "SKiDL Line") "agua.py:292"))
       (libsource
         (lib "Connector")
         (part "Screw_Terminal_01x02"))
@@ -943,7 +943,7 @@
         (field
           (name "SKiDL Tag") "J9")
         (field
-          (name "SKiDL Line") "agua.py:291"))
+          (name "SKiDL Line") "agua.py:292"))
       (libsource
         (lib "Connector")
         (part "Screw_Terminal_01x02"))
@@ -969,7 +969,7 @@
         (field
           (name "SKiDL Tag") "LED1")
         (field
-          (name "SKiDL Line") "agua.py:222"))
+          (name "SKiDL Line") "agua.py:223"))
       (libsource
         (lib "Device")
         (part "LED"))
@@ -995,7 +995,7 @@
         (field
           (name "SKiDL Tag") "LED2")
         (field
-          (name "SKiDL Line") "agua.py:144"))
+          (name "SKiDL Line") "agua.py:145"))
       (libsource
         (lib "Device")
         (part "LED"))
@@ -1021,7 +1021,7 @@
         (field
           (name "SKiDL Tag") "Q1")
         (field
-          (name "SKiDL Line") "agua.py:158"))
+          (name "SKiDL Line") "agua.py:159"))
       (libsource
         (lib "Transistor_FET")
         (part "DMG2301L"))
@@ -1047,7 +1047,7 @@
         (field
           (name "SKiDL Tag") "Q2")
         (field
-          (name "SKiDL Line") "agua.py:235"))
+          (name "SKiDL Line") "agua.py:236"))
       (libsource
         (lib "Transistor_FET")
         (part "2N7002"))
@@ -1073,7 +1073,7 @@
         (field
           (name "SKiDL Tag") "Q3")
         (field
-          (name "SKiDL Line") "agua.py:241"))
+          (name "SKiDL Line") "agua.py:242"))
       (libsource
         (lib "Transistor_FET")
         (part "DMG2301L"))
@@ -1879,7 +1879,7 @@
         (field
           (name "SKiDL Tag") "SW1")
         (field
-          (name "SKiDL Line") "agua.py:206"))
+          (name "SKiDL Line") "agua.py:207"))
       (libsource
         (lib "Switch")
         (part "SW_Push"))
@@ -1905,7 +1905,7 @@
         (field
           (name "SKiDL Tag") "SW2")
         (field
-          (name "SKiDL Line") "agua.py:198"))
+          (name "SKiDL Line") "agua.py:199"))
       (libsource
         (lib "Switch")
         (part "SW_Push"))
@@ -1931,7 +1931,7 @@
         (field
           (name "SKiDL Tag") "U1")
         (field
-          (name "SKiDL Line") "agua.py:182"))
+          (name "SKiDL Line") "agua.py:183"))
       (libsource
         (lib "RF_Module")
         (part "ESP32-C3-WROOM-02U"))
@@ -1957,7 +1957,7 @@
         (field
           (name "SKiDL Tag") "U3")
         (field
-          (name "SKiDL Line") "agua.py:169"))
+          (name "SKiDL Line") "agua.py:170"))
       (libsource
         (lib "Regulator_Linear")
         (part "AP2112K-3.3"))
@@ -1983,7 +1983,7 @@
         (field
           (name "SKiDL Tag") "U4")
         (field
-          (name "SKiDL Line") "agua.py:129"))
+          (name "SKiDL Line") "agua.py:130"))
       (libsource
         (lib "Battery_Management")
         (part "MCP73831-2-OT"))
@@ -2009,7 +2009,7 @@
         (field
           (name "SKiDL Tag") "U5")
         (field
-          (name "SKiDL Line") "agua.py:262"))
+          (name "SKiDL Line") "agua.py:263"))
       (libsource
         (lib "74xx")
         (part "74HC14"))
@@ -2035,7 +2035,7 @@
         (field
           (name "SKiDL Tag") "U6")
         (field
-          (name "SKiDL Line") "agua.py:263"))
+          (name "SKiDL Line") "agua.py:264"))
       (libsource
         (lib "74xx")
         (part "74HC14"))
@@ -2061,7 +2061,7 @@
         (field
           (name "SKiDL Tag") "U7")
         (field
-          (name "SKiDL Line") "agua.py:277"))
+          (name "SKiDL Line") "agua.py:278"))
       (libsource
         (lib "Power_Protection")
         (part "PESD3V3L4UW"))
@@ -2087,7 +2087,7 @@
         (field
           (name "SKiDL Tag") "U8")
         (field
-          (name "SKiDL Line") "agua.py:279"))
+          (name "SKiDL Line") "agua.py:280"))
       (libsource
         (lib "Power_Protection")
         (part "PESD3V3L4UW"))

@@ -72,7 +72,8 @@ def R(valor, mpn=""):
 
 def C(valor, fp=FP_C, mpn=""):
     p = c_t(value=valor, footprint=fp)
-    p.fields["MPN"] = mpn or f"{fp.split(':')[1][:5]} {valor}"
+    tam = "0805" if fp == FP_C0805 else "0603"
+    p.fields["MPN"] = mpn or f"{tam} {valor} >=10V X5R/X7R"
     return p
 
 

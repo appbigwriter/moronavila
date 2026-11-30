@@ -1,0 +1,3 @@
+NAO ROTEADO - NAO FABRICAR.
+Placa sem trilhas (so posicionamento e zonas de GND). Gerado apenas para
+conferir contorno, furos e serigrafia. Ver docs/relatorio-rev-a.md.
