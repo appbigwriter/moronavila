@@ -1,0 +1,5 @@
+ERC WARNING: Merging two named nets (VBAT and CHG_SRN) into VBAT.
+ERC WARNING: Pin conflict on net INA_ALERT, OPEN-COLLECTOR pin 3/~{Alert} of INA226/U5 <==> BIDIRECTIONAL pin 6/IO7 of ESP32-C3-WROOM-02/U1 (OPEN-COLLECTOR connected to BIDIRECTIONAL)
+ERC INFO: 2 warnings found while running ERC.
+ERC INFO: 0 errors found while running ERC.
+
