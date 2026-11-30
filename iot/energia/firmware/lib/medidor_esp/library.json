@@ -1,0 +1,7 @@
+{
+  "name": "medidor_esp",
+  "version": "0.1.0",
+  "description": "Medidor de energia MoronaVila: NVS, LittleFS, RS485 dos PZEM-016, pagina local e configuracao por AP",
+  "frameworks": "arduino",
+  "platforms": "espressif32"
+}

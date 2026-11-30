@@ -1,0 +1,7 @@
+{
+  "name": "medidor_logica",
+  "version": "0.1.0",
+  "description": "Logica pura do medidor de energia: quadros Modbus do PZEM-016, total acumulado, fila de 7 dias, hora e mapa de canais",
+  "frameworks": "*",
+  "platforms": "*"
+}
