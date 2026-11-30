@@ -1,0 +1,22 @@
+(version 1)
+
+# Isolação entre a rede (127/220 V) e a lógica: 6 mm (projeto-placa.md, seção 5).
+(rule "rede_x_logica"
+  (constraint clearance (min 6mm))
+  (condition "A.NetName == 'AC_L' || A.NetName == 'AC_L_FUS' || A.NetName == 'AC_N'"))
+
+# Entre os condutores da própria rede: 2 mm (passo de 5 mm dos bornes, fusível e HLK-PM01).
+(rule "rede_entre_si"
+  (constraint clearance (min 2mm))
+  (condition "(A.NetName == 'AC_L' || A.NetName == 'AC_L_FUS' || A.NetName == 'AC_N') && (B.NetName == 'AC_L' || B.NetName == 'AC_L_FUS' || B.NetName == 'AC_N')"))
+
+# Distância furo-cobre: 0,25 mm em tudo, menos o USB-C (o footprint HCTL da biblioteca
+# do KiCad tem 0,185 mm entre o furo NPTH de guia e os pads A1/B12).
+(rule "furo_cobre"
+  (constraint hole_clearance (min 0.25mm))
+  (condition "!A.memberOfFootprint('J2') && !B.memberOfFootprint('J2')"))
+
+# Cobre da rede longe da borda da placa e do recorte
+(rule "rede_borda"
+  (constraint edge_clearance (min 2mm))
+  (condition "A.NetName == 'AC_L' || A.NetName == 'AC_L_FUS' || A.NetName == 'AC_N'"))

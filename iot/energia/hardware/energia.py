@@ -121,6 +121,8 @@ j2["A8"] += NC
 j2["B8"] += NC
 r_cc1 = R("5.1k")
 r_cc2 = R("5.1k")
+j2["A5"] += Net("USB_CC1")
+j2["B5"] += Net("USB_CC2")
 r_cc1[1, 2] += j2["A5"], GND
 r_cc2[1, 2] += j2["B5"], GND
 
@@ -190,6 +192,7 @@ for pino, cor, ref in ((15, "verde", "LED1"), (3, "vermelho", "LED2")):
     led = Part("Device", "LED", ref=ref, value=cor, footprint=FP_LED)
     r[1] += u1[pino]
     r[2] += led["A"]
+    led["A"] += Net(ref + "_A")
     led["K"] += GND
 
 # I2C de expansão, pull-up 4,7k
@@ -247,10 +250,8 @@ j3[1] += RS_A
 j3[2] += RS_B
 j3[3] += GND
 
-# ---------------------------------------------------------------- furos de fixação (M3)
-for i in range(1, 5 if "--sch" not in sys.argv else 1):
-    Part("Mechanical", "MountingHole", ref=f"H{i}",
-         footprint="MountingHole:MountingHole_3.2mm_M3")
+# Sem furos de fixação: a placa de 60 x 45 mm vai em caixa de trilho DIN com guias
+# (ver docs/pendencias.md).
 
 
 # Tags fixas (= referência) para a netlist não mudar a cada execução

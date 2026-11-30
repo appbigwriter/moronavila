@@ -2,7 +2,7 @@
   (version "D")
   (design
     (source "energia.py")
-    (date "11/30/2026 10:18 AM")
+    (date "11/30/2026 10:29 AM")
     (tool "SKiDL (3.0.0)")
     (sheet
       (number 1)
@@ -273,7 +273,7 @@
         (field
           (name "SKiDL Tag") "D3")
         (field
-          (name "SKiDL Line") "energia.py:241"))
+          (name "SKiDL Line") "energia.py:244"))
       (libsource
         (lib "Diode")
         (part "SMAJ6.5CA"))
@@ -297,7 +297,7 @@
         (field
           (name "SKiDL Tag") "D4")
         (field
-          (name "SKiDL Line") "energia.py:241"))
+          (name "SKiDL Line") "energia.py:244"))
       (libsource
         (lib "Diode")
         (part "SMAJ6.5CA"))
@@ -393,7 +393,7 @@
         (field
           (name "SKiDL Tag") "J3")
         (field
-          (name "SKiDL Line") "energia.py:244"))
+          (name "SKiDL Line") "energia.py:247"))
       (libsource
         (lib "Connector")
         (part "Screw_Terminal_01x03"))
@@ -417,7 +417,7 @@
         (field
           (name "SKiDL Tag") "J4")
         (field
-          (name "SKiDL Line") "energia.py:200"))
+          (name "SKiDL Line") "energia.py:203"))
       (libsource
         (lib "Connector_Generic_MountingPin")
         (part "Conn_01x04_MountingPin"))
@@ -441,7 +441,7 @@
         (field
           (name "SKiDL Tag") "JP1")
         (field
-          (name "SKiDL Line") "energia.py:233"))
+          (name "SKiDL Line") "energia.py:236"))
       (libsource
         (lib "Jumper")
         (part "SolderJumper_2_Open"))
@@ -465,7 +465,7 @@
         (field
           (name "SKiDL Tag") "LED1")
         (field
-          (name "SKiDL Line") "energia.py:190"))
+          (name "SKiDL Line") "energia.py:192"))
       (libsource
         (lib "Device")
         (part "LED"))
@@ -489,7 +489,7 @@
         (field
           (name "SKiDL Tag") "LED2")
         (field
-          (name "SKiDL Line") "energia.py:190"))
+          (name "SKiDL Line") "energia.py:192"))
       (libsource
         (lib "Device")
         (part "LED"))
@@ -945,7 +945,7 @@
         (field
           (name "SKiDL Tag") "SW1")
         (field
-          (name "SKiDL Line") "energia.py:179"))
+          (name "SKiDL Line") "energia.py:181"))
       (libsource
         (lib "Switch")
         (part "SW_Push"))
@@ -969,7 +969,7 @@
         (field
           (name "SKiDL Tag") "SW2")
         (field
-          (name "SKiDL Line") "energia.py:173"))
+          (name "SKiDL Line") "energia.py:175"))
       (libsource
         (lib "Switch")
         (part "SW_Push"))
@@ -993,7 +993,7 @@
         (field
           (name "SKiDL Tag") "U1")
         (field
-          (name "SKiDL Line") "energia.py:140"))
+          (name "SKiDL Line") "energia.py:142"))
       (libsource
         (lib "RF_Module")
         (part "ESP32-C3-WROOM-02U"))
@@ -1017,7 +1017,7 @@
         (field
           (name "SKiDL Tag") "U2")
         (field
-          (name "SKiDL Line") "energia.py:128"))
+          (name "SKiDL Line") "energia.py:130"))
       (libsource
         (lib "Regulator_Linear")
         (part "AP2112K-3.3"))
@@ -1041,7 +1041,7 @@
         (field
           (name "SKiDL Tag") "U3")
         (field
-          (name "SKiDL Line") "energia.py:209"))
+          (name "SKiDL Line") "energia.py:212"))
       (libsource
         (lib "Interface_UART")
         (part "SP3485EN"))
@@ -1401,6 +1401,30 @@
         (pintype "BIDIRECTIONAL")))
     (net
       (code 12)
+      (name "LED1_A")
+      (class "Default")
+      (node
+        (ref "LED1")
+        (pin "2")
+        (pintype "PASSIVE"))
+      (node
+        (ref "R9")
+        (pin "2")
+        (pintype "PASSIVE")))
+    (net
+      (code 13)
+      (name "LED2_A")
+      (class "Default")
+      (node
+        (ref "LED2")
+        (pin "2")
+        (pintype "PASSIVE"))
+      (node
+        (ref "R10")
+        (pin "2")
+        (pintype "PASSIVE")))
+    (net
+      (code 14)
       (name "LED_ERR")
       (class "Default")
       (node
@@ -1412,7 +1436,7 @@
         (pin "3")
         (pintype "BIDIRECTIONAL")))
     (net
-      (code 13)
+      (code 15)
       (name "LED_OK")
       (class "Default")
       (node
@@ -1424,55 +1448,7 @@
         (pin "15")
         (pintype "BIDIRECTIONAL")))
     (net
-      (code 14)
-      (name "N$1")
-      (class "Default")
-      (node
-        (ref "J2")
-        (pin "A5")
-        (pintype "BIDIRECTIONAL"))
-      (node
-        (ref "R3")
-        (pin "1")
-        (pintype "PASSIVE")))
-    (net
-      (code 15)
-      (name "N$2")
-      (class "Default")
-      (node
-        (ref "J2")
-        (pin "B5")
-        (pintype "BIDIRECTIONAL"))
-      (node
-        (ref "R4")
-        (pin "1")
-        (pintype "PASSIVE")))
-    (net
       (code 16)
-      (name "N$3")
-      (class "Default")
-      (node
-        (ref "LED1")
-        (pin "2")
-        (pintype "PASSIVE"))
-      (node
-        (ref "R9")
-        (pin "2")
-        (pintype "PASSIVE")))
-    (net
-      (code 17)
-      (name "N$4")
-      (class "Default")
-      (node
-        (ref "LED2")
-        (pin "2")
-        (pintype "PASSIVE"))
-      (node
-        (ref "R10")
-        (pin "2")
-        (pintype "PASSIVE")))
-    (net
-      (code 18)
       (name "REDE_PRESENTE")
       (class "Default")
       (node
@@ -1488,7 +1464,7 @@
         (pin "10")
         (pintype "BIDIRECTIONAL")))
     (net
-      (code 19)
+      (code 17)
       (name "RS485_A")
       (class "Default")
       (node
@@ -1512,7 +1488,7 @@
         (pin "6")
         (pintype "BIDIRECTIONAL")))
     (net
-      (code 20)
+      (code 18)
       (name "RS485_B")
       (class "Default")
       (node
@@ -1536,7 +1512,7 @@
         (pin "7")
         (pintype "BIDIRECTIONAL")))
     (net
-      (code 21)
+      (code 19)
       (name "RS485_DE_RE")
       (class "Default")
       (node
@@ -1556,7 +1532,7 @@
         (pin "3")
         (pintype "INPUT")))
     (net
-      (code 22)
+      (code 20)
       (name "RS485_DI")
       (class "Default")
       (node
@@ -1568,7 +1544,7 @@
         (pin "4")
         (pintype "INPUT")))
     (net
-      (code 23)
+      (code 21)
       (name "RS485_RO")
       (class "Default")
       (node
@@ -1580,7 +1556,7 @@
         (pin "1")
         (pintype "OUTPUT")))
     (net
-      (code 24)
+      (code 22)
       (name "RS485_TERM")
       (class "Default")
       (node
@@ -1592,7 +1568,7 @@
         (pin "2")
         (pintype "PASSIVE")))
     (net
-      (code 25)
+      (code 23)
       (name "STRAP_IO2")
       (class "Default")
       (node
@@ -1604,7 +1580,7 @@
         (pin "16")
         (pintype "BIDIRECTIONAL")))
     (net
-      (code 26)
+      (code 24)
       (name "STRAP_IO8")
       (class "Default")
       (node
@@ -1615,6 +1591,30 @@
         (ref "U1")
         (pin "7")
         (pintype "BIDIRECTIONAL")))
+    (net
+      (code 25)
+      (name "USB_CC1")
+      (class "Default")
+      (node
+        (ref "J2")
+        (pin "A5")
+        (pintype "BIDIRECTIONAL"))
+      (node
+        (ref "R3")
+        (pin "1")
+        (pintype "PASSIVE")))
+    (net
+      (code 26)
+      (name "USB_CC2")
+      (class "Default")
+      (node
+        (ref "J2")
+        (pin "B5")
+        (pintype "BIDIRECTIONAL"))
+      (node
+        (ref "R4")
+        (pin "1")
+        (pintype "PASSIVE")))
     (net
       (code 27)
       (name "USB_D+")
