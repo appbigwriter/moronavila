@@ -1,0 +1,7 @@
+*.log
+*.erc
+*_sklib.py
+__pycache__/
+*-backups/
+fp-info-cache
+*.kicad_prl
