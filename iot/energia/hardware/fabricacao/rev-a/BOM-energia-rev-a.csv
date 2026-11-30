@@ -5,7 +5,7 @@ Comment,Designator,Footprint,LCSC Part #,Qtd,Observacao
 SS14,"D1,D2",D_SMA,C2480,2,
 SMAJ6.5CA,"D3,D4",D_SMA,,2,codigo LCSC a conferir
 500mA T 250V (TR5),F1,Fuse_Littelfuse_372_D8.50mm,,1,"THT, soldar a mao; codigo LCSC a conferir"
-L N 127/220V,J1,"TerminalBlock_Phoenix_MKDS-1,5-2-5.08_1x02_P5.08mm_Horizontal",,1,"THT, soldar a mao; codigo LCSC a conferir"
+N L 127/220V,J1,"TerminalBlock_Phoenix_MKDS-1,5-2-5.08_1x02_P5.08mm_Horizontal",,1,"THT, soldar a mao; codigo LCSC a conferir"
 USB-C,J2,USB_C_Receptacle_HCTL_HC-TYPE-C-16P-01A,,1,codigo LCSC a conferir
 RS485 A B GND,J3,"TerminalBlock_Phoenix_PT-1,5-3-3.5-H_1x03_P3.50mm_Horizontal",,1,"THT, soldar a mao; codigo LCSC a conferir"
 I2C,J4,JST_SH_SM04B-SRSS-TB_1x04-1MP_P1.00mm_Horizontal,C160404,1,

@@ -70,10 +70,12 @@ for rede in (L_F, N_AC, V5, VBUS):
         Part("power", "PWR_FLAG")[1] += rede
 
 # ---------------------------------------------------------------- área da rede (AC)
-j1 = Part("Connector", "Screw_Terminal_01x02", ref="J1", value="L N 127/220V",
+j1 = Part("Connector", "Screw_Terminal_01x02", ref="J1", value="N L 127/220V",
           footprint="TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-1,5-2-5.08_1x02_P5.08mm_Horizontal")
-j1[1] += L_IN
-j1[2] += N_AC
+# pino 1 = N, pino 2 = L: com o borne girado 180° na placa, a fase fica à esquerda (junto
+# do fusível) e o neutro à direita (junto do varistor), e as duas não se cruzam.
+j1[1] += N_AC
+j1[2] += L_IN
 
 # Fusível rádio TR5 (fusível de PCB, previsto em projeto-placa.md); 500 mA lento.
 f1 = Part("Device", "Fuse", ref="F1", value="500mA T 250V (TR5)",

@@ -7383,7 +7383,7 @@
         (font
           (size 1.27 1.27))
         (justify left)))
-    (property "Value" "L N 127/220V"
+    (property "Value" "N L 127/220V"
       (at 228.6 100.33000000000001 0)
       (effects
         (font
@@ -7424,7 +7424,7 @@
       (width 0)
       (type default))
     (uuid a0c1f375-de2c-562b-b6ab-c9e6c57fec59))
-  (label "AC_L"
+  (label "AC_N"
     (at 220.98 97.79 180)
     (fields_autoplaced yes)
     (effects
@@ -7440,7 +7440,7 @@
       (width 0)
       (type default))
     (uuid 4b294ab5-48c0-5708-8227-200071c7bb8d))
-  (label "AC_N"
+  (label "AC_L"
     (at 220.98 100.33 180)
     (fields_autoplaced yes)
     (effects
