@@ -8,4 +8,4 @@ Gerados de `../../../energia.kicad_pcb` depois do roteamento (Freerouting + o ne
 Antes de pedir à fábrica (decisão do usuário):
 1. Abrir a placa no KiCad e revisar o roteamento à vista, principalmente a alimentação (+5V, +3V3), o USB e o RS485.
 2. Conferir os códigos LCSC que estão em branco na BOM (`../BOM-energia-rev-a.csv`) e a rotação das peças na pré-visualização da JLCPCB.
-3. Ver `../../../../docs/pendencias.md`.
+3. Ver `../../../../../docs/pendencias.md`.
