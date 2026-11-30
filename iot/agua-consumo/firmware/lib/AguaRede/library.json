@@ -1,0 +1,11 @@
+{
+  "name": "AguaRede",
+  "version": "0.1.0",
+  "description": "Configuracao em NVS, fila em LittleFS e pagina local do medidor de agua MoronaVila",
+  "frameworks": "arduino",
+  "platforms": "espressif32",
+  "dependencies": {
+    "AguaLogica": "*",
+    "bblanchon/ArduinoJson": "^7"
+  }
+}

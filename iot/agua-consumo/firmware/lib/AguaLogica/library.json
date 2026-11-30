@@ -1,0 +1,7 @@
+{
+  "name": "AguaLogica",
+  "version": "0.1.0",
+  "description": "Logica pura do medidor de agua MoronaVila (debounce, acumulado, vazamento, bateria)",
+  "frameworks": "*",
+  "platforms": "*"
+}
