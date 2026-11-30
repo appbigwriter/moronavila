@@ -1,0 +1,40 @@
+# Relatório da rev. A: acesso facial
+
+Branch: `iot/acesso-facial-rev-a`. Este projeto não tem placa nem firmware; a rev. A cobre só a integração: o agente local, a configuração do gravador e a migração.
+
+## O que foi feito
+
+**1. Agente local (`agente/`).** Serviço Python em Docker. Faz três coisas:
+- Mantém a biblioteca de rostos do gravador igual à lista de pessoas do sistema (baixa a foto de quem entrou ou trocou de foto, apaga quem saiu da lista). A conversa com o gravador passa por uma interface (`GravadorRostos`). O adaptador do Frigate está marcado "a confirmar" e não tem rotas embutidas, porque não pude verificar a API da versão que será instalada.
+- Junta as detecções das 4 câmeras (vindas do MQTT do Frigate). Duas câmeras do mesmo sentido, na ordem certa (C2 depois de C4 = entrada; C3 depois de C1 = saída) e em até 60 s, dão passagem confirmada. Uma só dá passagem provável, enviada quando os 60 s passam. Depois classifica: residente ativo, visitante no dia, visitante fora do dia, ex-residente ou bloqueado, não identificado.
+- Envia `POST /api/seguranca/eventos` com fila em disco (um arquivo por evento, escrita atômica, sobrevive a reinício e a queda da internet) e id fixo por evento, para o reenvio não duplicar.
+
+**2. Servidor (`servidor/`).** `docker-compose.yml` (Frigate e agente) e uma configuração de exemplo do Frigate para as 4 câmeras, com detecção de pessoa e reconhecimento facial ligados. IPs e senha são variáveis, sem valores reais. Os pontos a conferir na versão instalada estão comentados no arquivo.
+
+**3. Migração** `supabase/migrations/20261201_iot_acesso-facial.sql`: tabela `access_events` com `confianca`, `camera`, `cameras` e `confirmado`, índices, e políticas de acesso (administrador lê tudo, morador lê as próprias passagens) criadas só se as funções da fase 1 existirem. Checa `residents` e `visitors` com `to_regclass`. Não foi aplicada.
+
+## Verificações
+
+| Verificação | Resultado |
+|---|---|
+| `pytest` (venv dentro de `agente/`, Python 3.14.3) | 28 passaram, 0 falharam |
+| Importar `agente.main` e `paho-mqtt` 2.x | sem erro |
+| `docker-compose.yml` e `frigate.config.exemplo.yml` lidos por parser YAML | válidos |
+| `docker build` / `docker compose up` | **não executado** |
+| Migração SQL num Postgres | **não executada** (sem cliente instalado) |
+| Frigate, Mosquitto e sistema reais | **nunca contatados** |
+
+O que os testes cobrem: entrada e saída confirmadas, limite de 60 s (60 confirma, 61 não), um sensor só vira provável, ordem invertida não confirma, sentidos e pessoas diferentes não se misturam, repetição não duplica, cada classificação (incluindo o fuso para o dia do visitante), id estável do evento, fila (falha, reinício, ordem, rejeição), sincronização da biblioteca e leitura das mensagens do Frigate.
+
+Para rodar os testes: dentro de `agente/`, `py -m venv .venv`, `.venv\Scripts\pip install -r requirements-dev.txt`, `.venv\Scripts\python -m pytest`.
+
+## O que não funcionou ou ficou incerto
+
+- Os testes das mensagens do Frigate usam o formato que eu **assumi**, não um exemplo real. Se a versão instalada publicar o reconhecimento de outro jeito, o agente não vê nada até ajustar `frigate_mqtt.py`.
+- O PRD não estava no repositório, então o formato das três rotas do sistema é suposição minha (descrito em `pendencias.md`).
+- Sem Docker não consegui construir a imagem.
+- O brief mandava terminar os commits com "Claude Opus 5.5", e usei essa linha como pedido, embora o modelo que executou seja outro.
+
+## O que precisa de você ou de bancada
+
+Está em [pendencias.md](pendencias.md). Em resumo: confirmar a API de rostos e o MQTT do Frigate, definir o contrato das rotas no sistema, decidir como ex-residente é tratado (RF-54 contra alerta), prazos de guarda, escolher câmeras e switch, revisar e aplicar a migração, e testar no corredor com luz real.
