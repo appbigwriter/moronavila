@@ -12,3 +12,11 @@ coverage/
 .agent/antigravity-awesome-skills/
 *.mp4
 **/*.mp4
+
+# IoT (PlatformIO / KiCad)
+iot/**/.pio/
+iot/**/credenciais.h
+iot/**/*-backups/
+iot/**/fp-info-cache
+iot/**/*.lck
+iot/**/datasheets/*.pdf

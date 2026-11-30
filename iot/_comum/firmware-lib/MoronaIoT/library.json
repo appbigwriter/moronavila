@@ -1,0 +1,11 @@
+{
+  "name": "MoronaIoT",
+  "version": "0.1.0",
+  "description": "Wi-Fi, MQTT e convenção de tópicos dos dispositivos MoronaVila",
+  "frameworks": "arduino",
+  "platforms": "espressif32",
+  "dependencies": {
+    "knolleary/PubSubClient": "^2.8",
+    "bblanchon/ArduinoJson": "^7"
+  }
+}

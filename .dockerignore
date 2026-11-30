@@ -15,3 +15,6 @@ sql_finance_migration.sql
 schemaatual.sql
 debug_white_screen*
 blank_screen*
+
+# Firmware e hardware não entram na imagem do sistema
+iot
