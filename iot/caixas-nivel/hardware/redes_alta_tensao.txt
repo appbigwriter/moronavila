@@ -1,0 +1,16 @@
+# Redes de alta tensao (rede eletrica). Usadas pelo script da PCB para a classe HV.
+AC_L_IN
+AC_L
+AC_N
+K1_COM
+K1_NA
+K2_COM
+K2_NF
+K3_COM
+K3_NA
+K4_COM
+K4_NF
+K5_COM
+K5_NA
+K6_COM
+K6_NF
