@@ -1,6 +1,18 @@
 # Relatório da revisão A: medidor de energia
 
-Execução autônoma em 30/11/2026, branch `iot/energia-rev-a` (sem push). Placa concentradora com ESP32-C3-WROOM-02U, RS485 para 1 a 8 PZEM-016 e fonte HLK-PM01 na rede. Pendências numeradas em [pendencias.md](pendencias.md).
+Execução autônoma em 30/11/2026, branch `iot/energia-rev-a` (sem push). Pendências em [pendencias.md](pendencias.md): seção A para o disjuntor Aitek, itens numerados 1 a 28 para a placa própria e o banco.
+
+## Mudança de rumo: disjuntor Aitek Alpha-705
+
+No fim do dia o usuário decidiu medir com disjuntores inteligentes prontos, o Aitek Alpha-705 (63 A, trilho DIN, Wi-Fi, app Tuya), um por circuito. O que mudou:
+
+- A placa própria (etapas 1 a 5 abaixo) foi movida, sem alteração, para `../alternativa-placa-propria/`. Ela volta a valer se o Alpha-705 não servir: precisão ruim, leitura local impossível ou chuveiro em 220 V bifásico (o Alpha-705 só aceita fase + neutro). Os caminhos `hardware/` e `firmware/` citados abaixo ficam dentro dessa pasta.
+- `requisitos.md` e `../README.md` foram reescritos para o Alpha-705: um por circuito (de 13 a 27 aparelhos), ligação fase + neutro, proteções ajustadas no app para 127 V antes de ligar a carga, Wi-Fi dentro do quadro, corte remoto proibido para suspender residente.
+- Novo serviço `../integracao-tuya/` (Python, para o servidor local): lê cada disjuntor pela rede local com `tinytuya`, soma o total por canal com as mesmas regras de reset da placa e da migração, guarda a fila em disco (7 dias por medidor) e publica no mesmo contrato MQTT. Só lê. Os DPs do Alpha-705 não são conhecidos: ficaram em branco no `config.exemplo.toml`, marcados "a confirmar com o aparelho", e o serviço não inicia sem eles.
+- `rede-tuya.md`: os aparelhos precisam da nuvem Tuya para parear e gerar a chave local, e a VLAN 40 não tem internet. Proposta: liberar a internet só para os disjuntores por algumas horas, parear, extrair as chaves com o `tinytuya wizard` e bloquear de novo. Decisão do usuário.
+- A migração comum de medição (etapa 6) continua valendo como está.
+
+Antes de comprar os demais aparelhos, testar 1 na bancada (pendência A1).
 
 ## Resumo das verificações
 
@@ -12,6 +24,7 @@ Execução autônoma em 30/11/2026, branch `iot/energia-rev-a` (sem push). Placa
 | Isolação de 6 mm | cobre da rede termina em x = 17,7 mm; trilhas da lógica começam em x = 24,9 mm; GND a partir de x = 24 mm |
 | `pio run` (esp32-c3) | compila, sem nenhum aviso; RAM 12 %, flash 83 % |
 | `pio test -e native` | **não rodou**: não há g++ no Windows. Lógica e testes compilam sem aviso (`-Wall -Wextra`) no g++ do RISC-V, só sintaxe |
+| `pytest` do serviço Tuya | 22 testes passaram (respostas do aparelho simuladas, com DPs fictícios); venv em `../integracao-tuya/.venv` |
 | Migração SQL | não aplicada no Supabase. Testada num Postgres 16 descartável em Docker local: roda duas vezes sem erro e o cenário de fechamento deu os valores esperados |
 
 ## Etapa 1: circuito em SKiDL
@@ -42,7 +55,7 @@ Em `firmware/`. Lógica pura em `lib/medidor_logica` (quadros Modbus e conversã
 
 Teste no Postgres descartável (novembro/2026): quarto com 150,030 kWh (leitura interpolada nas duas pontas, não estimado); quarto com troca de placa no meio do mês, 60 kWh; áreas compartilhadas sem leitura depois da meia-noite, 300 kWh estimado, rateado em 200 e 100 kWh entre um quarto ocupado o mês todo e outro ocupado a partir do dia 16.
 
-## O que precisa de bancada
+## O que precisa de bancada (placa própria)
 
 - Gravar o firmware numa placa ESP32-C3 e conferir AP, página, `/api/leituras` e MQTT com o broker da casa.
 - Ligar um PZEM-016 e conferir o mapa de registros e a troca de endereço (pendências 1 e 2).
@@ -51,4 +64,4 @@ Teste no Postgres descartável (novembro/2026): quarto com 150,030 kWh (leitura 
 
 ## O que precisa de decisão do usuário
 
-Pendências 3, 4, 11, 12, 16, 17, 21, 22 e 23, e a instalação de um g++ para rodar os testes `native` (14).
+Disjuntor Aitek: pendências A1 (teste de bancada), A2 (DPs), A3 (rede e chaves locais) e A6 (levantamento dos circuitos). Banco: 21, 22 e 23. Placa própria, se voltar a ser usada: 3, 4, 11, 12, 14, 16 e 17.
