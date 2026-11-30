@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import { Home, LogIn, UserPlus, Mail, Lock, User, Phone, ArrowRight, Heart, Sparkles, CheckCircle2, AlertCircle, HelpCircle, ArrowLeft, RefreshCw } from 'lucide-react';
 import { signIn, signUpResident, resetPassword } from '../lib/database';
-import { supabase } from '../lib/supabase';
 
 export function Login({
     onLogin,
@@ -72,88 +71,12 @@ export function Login({
             }
             throw new Error(data?.error || data?.message || 'Erro no backend ao consultar cadastro.');
         } catch (backendErr: any) {
-            console.warn('Backend lookup falhou, usando busca direta Supabase no navegador:', backendErr?.message);
-            try {
-                // Fallback direto pelo navegador (garante localização no Supabase mesmo se o backend falhar)
-                const { data: exactMatches, error: sbErr } = await supabase
-                    .from('residents')
-                    .select('id, name, email, status, habilitado')
-                    .ilike('email', cleanEmail)
-                    .limit(1);
-
-                if (sbErr) throw sbErr;
-
-                let resident = exactMatches?.[0] || null;
-                if (!resident) {
-                    const { data: fuzzyMatches } = await supabase
-                        .from('residents')
-                        .select('id, name, email, status, habilitado')
-                        .ilike('email', `%${cleanEmail}%`)
-                        .limit(5);
-                    resident = (fuzzyMatches || []).find(
-                        (r: any) => String(r?.email || '').trim().toLowerCase() === cleanEmail
-                    ) || null;
-                }
-
-                if (!resident) {
-                    setLookupResult({
-                        success: false,
-                        found: false,
-                        message: 'Nenhum cadastro encontrado com este e-mail. Por favor, verifique se digitou corretamente ou realize seu cadastro inicial.'
-                    });
-                    return;
-                }
-
-                const isApproved = resident.status === 'Ativo' && resident.habilitado !== false;
-
-                // Dispara envio de e-mail via endpoint leve SMTP que não depende do Supabase no servidor
-                let emailSent = false;
-                let emailError = '';
-                try {
-                    const emailRes = await fetch('/api/send-notification-email', {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify({
-                            type: isApproved ? 'approval' : 'confirmation',
-                            email: resident.email,
-                            name: resident.name
-                        })
-                    });
-                    const emailData = await emailRes.json();
-                    emailSent = !!emailData.success;
-                    emailError = emailData.error || '';
-                } catch (mailErr: any) {
-                    emailError = mailErr?.message || 'Falha de comunicação SMTP';
-                }
-
-                if (isApproved) {
-                    setLookupResult({
-                        success: true,
-                        found: true,
-                        approved: true,
-                        status: resident.status,
-                        message: emailSent
-                            ? 'Seu cadastro foi localizado e já está aprovado! Reenviamos suas orientações e link de acesso para o seu e-mail.'
-                            : `Seu cadastro foi localizado e já está aprovado! Você já pode acessar seu Dashboard na tela de login. (Aviso envio SMTP: ${emailError || 'indisponível'})`
-                    });
-                } else {
-                    setLookupResult({
-                        success: true,
-                        found: true,
-                        approved: false,
-                        status: resident.status || 'Candidato',
-                        message: emailSent
-                            ? 'Seu cadastro foi localizado! Ele está em fase de análise e aprovação pela administração. Reenviamos o e-mail de confirmação para você.'
-                            : `Seu cadastro foi localizado e está em análise pela administração. (Aviso envio SMTP: ${emailError || 'indisponível'})`
-                    });
-                }
-            } catch (fallbackErr: any) {
-                setLookupResult({
-                    success: false,
-                    found: false,
-                    message: fallbackErr?.message || backendErr?.message || 'Erro ao localizar cadastro. Tente novamente mais tarde.'
-                });
-            }
+            // Sem consulta direta pelo navegador: o banco nao expoe cadastros a visitantes.
+            setLookupResult({
+                success: false,
+                found: false,
+                message: backendErr?.message || 'Erro ao localizar cadastro. Tente novamente mais tarde.'
+            });
         } finally {
             setLookupLoading(false);
         }
@@ -188,25 +111,8 @@ export function Login({
             } else {
                 const { user } = await signUpResident(email, password, name, phone);
                 if (user) {
-                    let emailNotice = '';
-                    try {
-                        const mailRes = await fetch('/api/send-notification-email', {
-                            method: 'POST',
-                            headers: { 'Content-Type': 'application/json' },
-                            body: JSON.stringify({
-                                type: 'confirmation',
-                                email: email.trim().toLowerCase(),
-                                name: name.trim()
-                            })
-                        });
-                        const mailData = await mailRes.json();
-                        if (mailData?.emailSent) {
-                            emailNotice = ' Enviamos um e-mail de confirmação para você.';
-                        }
-                    } catch {
-                        // mantém fluxo mesmo se notificação de e-mail falhar
-                    }
-                    setSuccessMessage(`Cadastro recebido!${emailNotice} Aguarde a liberação da administração antes do primeiro acesso.`);
+                    // O e-mail de confirmacao sai do proprio servidor, no cadastro
+                    setSuccessMessage(`Cadastro recebido! Aguarde a liberação da administração antes do primeiro acesso.`);
                     setIsLogin(true);
                     setPassword('');
                 }
@@ -633,7 +539,7 @@ export function Login({
                                         <div className="relative group">
                                             <Lock size={18} className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-500 group-focus-within:text-rose-500 transition-colors" />
                                             <input
-                                                type="password" required minLength={6}
+                                                type="password" required minLength={8}
                                                 autoComplete={isLogin ? "current-password" : "new-password"}
                                                 value={password} onChange={(e) => setPassword(e.target.value)}
                                                 className="w-full bg-slate-900/60 border border-slate-800 rounded-2xl py-4 pl-12 pr-4 text-sm text-white focus:outline-none focus:ring-2 focus:ring-rose-500/10 focus:border-rose-500/50 transition-all placeholder:text-slate-700"

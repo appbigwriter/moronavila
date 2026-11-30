@@ -33,11 +33,15 @@ const __dirname = path.dirname(__filename);
 
 // Supabase Admin Client com fallbacks reais e seguros
 const FALLBACK_SUPABASE_URL = 'https://supabase-control-tower-api.fbr.news';
-const FALLBACK_SERVICE_ROLE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoic2VydmljZV9yb2xlIiwiaXNzIjoic3VwYWJhc2UiLCJpYXQiOjE3ODk5OTA4NzYsImV4cCI6MTk0NzY3MDg3Nn0.PfG5J9CrRA-R1smzXMQBoEA-rbNNLx671XxUocNuqlg';
-const FALLBACK_DATABASE_URL = 'postgresql://postgres.supabase-vps2:ffff332788fcc1ae8a484930fd1e3272@76.13.168.223:15432/postgres';
 
 const supabaseUrl = process.env.VITE_SUPABASE_URL || process.env.SUPABASE_URL || FALLBACK_SUPABASE_URL;
-const supabaseKey = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.VITE_SUPABASE_ANON_KEY || process.env.SUPABASE_ANON_KEY || FALLBACK_SERVICE_ROLE_KEY;
+// O servidor precisa da service_role: com o RLS da fase 1, a chave anonima
+// nao enxerga os cadastros. Nunca coloque a chave no codigo; use o .env.
+const supabaseKey = process.env.SUPABASE_SERVICE_ROLE_KEY || '';
+if (!supabaseKey) {
+    console.error('ERRO: defina SUPABASE_SERVICE_ROLE_KEY no ambiente do servidor.');
+    process.exit(1);
+}
 const rawServerSchema = process.env.VITE_SUPABASE_SCHEMA || process.env.CONTROL_TOWER_SCHEMA_NAME || 'public';
 const supabaseSchema = (rawServerSchema === 'custom_moronavila' || !rawServerSchema) ? 'public' : rawServerSchema;
 
@@ -46,7 +50,7 @@ const supabase = createClient(supabaseUrl, supabaseKey, serverClientOptions);
 
 // Pool PostgreSQL direto como fallback robusto caso o HTTP/Fetch PostgREST falhe dentro do container
 const pgPool = new Pool({
-    connectionString: process.env.DATABASE_URL || FALLBACK_DATABASE_URL,
+    connectionString: process.env.DATABASE_URL,
     ssl: false,
     connectionTimeoutMillis: 5000,
     idleTimeoutMillis: 15000
@@ -55,17 +59,6 @@ pgPool.on('error', (err) => {
     console.warn('⚠️ Aviso no pool PostgreSQL principal:', err.message);
 });
 
-const pgFallbackPool = new Pool({
-    connectionString: FALLBACK_DATABASE_URL,
-    ssl: false,
-    connectionTimeoutMillis: 5000,
-    idleTimeoutMillis: 15000
-});
-pgFallbackPool.on('error', (err) => {
-    console.warn('⚠️ Aviso no pool PostgreSQL fallback:', err.message);
-});
-
-let pgPrimaryAuthFailed = false;
 let supabaseHttpBlocked = false;
 
 async function runWithTimeout<T>(promise: Promise<T>, ms: number, label = 'operação'): Promise<T> {
@@ -92,23 +85,10 @@ async function runPgQueryWithClient<T>(pool: pg.Pool, fn: (client: pg.PoolClient
 }
 
 async function withPgClient<T>(fn: (client: pg.PoolClient) => Promise<T>): Promise<T> {
-    const hasCustomPrimary = Boolean(process.env.DATABASE_URL && process.env.DATABASE_URL.trim() !== FALLBACK_DATABASE_URL);
-    if (pgPrimaryAuthFailed && hasCustomPrimary) {
-        return runPgQueryWithClient(pgFallbackPool, fn);
+    if (!process.env.DATABASE_URL) {
+        throw new Error('DATABASE_URL nao configurada');
     }
-    try {
-        return await runPgQueryWithClient(pgPool, fn);
-    } catch (primaryErr: any) {
-        if (hasCustomPrimary) {
-            const errMsg = String(primaryErr?.message || '').toLowerCase();
-            if (errMsg.includes('password authentication failed') || errMsg.includes('econnrefused') || errMsg.includes('enotfound')) {
-                pgPrimaryAuthFailed = true;
-            }
-            console.warn('⚠️ PG principal falhou (' + primaryErr.message + '), tentando FALLBACK_DATABASE_URL...');
-            return await runPgQueryWithClient(pgFallbackPool, fn);
-        }
-        throw primaryErr;
-    }
+    return runPgQueryWithClient(pgPool, fn);
 }
 
 async function findResidentByEmail(rawEmail: string): Promise<{ resident: any | null; source: string; error?: string }> {
@@ -143,7 +123,7 @@ async function findResidentByEmail(rawEmail: string): Promise<{ resident: any | 
                 if (authRes.rows.length > 0) {
                     const au = authRes.rows[0];
                     const metaName = au.raw_user_meta_data?.name || cleanEmail.split('@')[0];
-                    const isAdminAuth = ['sergio@fbr.news', 'lenapscastro@gmail.com', 'sergiomvj@gmail.com'].includes(cleanEmail) || cleanEmail.endsWith('@fbr.news');
+                    const isAdminAuth = false;
                     return {
                         resident: {
                             id: au.id,
@@ -194,33 +174,6 @@ async function findResidentByEmail(rawEmail: string): Promise<{ resident: any | 
         }
     }
 
-    // 3. Fallback explícito para URL pública caso seja diferente da configurada
-    if (supabaseUrl !== FALLBACK_SUPABASE_URL) {
-        try {
-            const directClient = createClient(FALLBACK_SUPABASE_URL, FALLBACK_SERVICE_ROLE_KEY, serverClientOptions);
-            const { data, error } = await runWithTimeout(
-                Promise.resolve(
-                    directClient
-                        .from('residents')
-                        .select('*')
-                        .ilike('email', cleanEmail)
-                        .limit(1)
-                ),
-                4000,
-                'supabase-fallback-https'
-            );
-
-            if (!error && data && data.length > 0) {
-                return { resident: data[0], source: 'supabase-fallback-https' };
-            }
-            if (!error) {
-                return { resident: null, source: 'supabase-not-found' };
-            }
-        } catch (err: any) {
-            console.warn('⚠️ Exceção fetch Supabase fallback HTTPS:', err?.message);
-        }
-    }
-
     return { resident: null, source: 'error', error: 'Não foi possível consultar o cadastro no servidor.' };
 }
 
@@ -229,7 +182,7 @@ const SMTP_HOST = process.env.SMTP_HOST || 'mail.facebrasil.com';
 const SMTP_PORT = Number(process.env.SMTP_PORT) || 465;
 const SMTP_SECURE = (process.env.SMTP_SECURE || 'true').toLowerCase() === 'true';
 const SMTP_USER = process.env.SMTP_USER || 'appsextou@facebrasil.com';
-const SMTP_PASS = process.env.SMTP_PASS || 'liberdade2026';
+const SMTP_PASS = process.env.SMTP_PASS || '';
 
 const smtpTransporter = nodemailer.createTransport({
     host: SMTP_HOST,
@@ -421,13 +374,51 @@ const SOFTPHONE_DOOR_LABEL = process.env.VITE_SOFTPHONE_DOOR_LABEL || 'Abrir por
 const SOFTPHONE_DOOR_DTMF = process.env.VITE_SOFTPHONE_DOOR_DTMF || '9';
 const SOFTPHONE_DOOR_RELAY_URL = process.env.SOFTPHONE_DOOR_RELAY_URL || '';
 
+app.set('trust proxy', Number(process.env.TRUST_PROXY_HOPS ?? 1));
 app.use(express.json({ limit: '25mb' }));
+
+// Autenticacao por token do Supabase (Authorization: Bearer <access_token>)
+const exigeLogin: express.RequestHandler = (req, res, next) => {
+    requireAuthenticatedResident(req as AuthenticatedRequest, res, next).catch(next);
+};
+const exigeAdmin: express.RequestHandler = (req, res, next) => {
+    requireAdminRole(req as AuthenticatedRequest, res, next);
+};
+// Limite por IP para as rotas publicas (cadastro, envio de documento, consulta)
+function limitePorIp(nome: string, limite: number, janelaMs: number): express.RequestHandler {
+    return (req, res, next) => {
+        if (!consumeRateLimit(`${nome}:${getClientIp(req)}`, limite, janelaMs)) {
+            return res.status(429).json({ success: false, error: 'Muitas tentativas. Aguarde alguns minutos.' });
+        }
+        next();
+    };
+}
+const SENHA_MINIMA = 8;
+
+// Apaga o login recem-criado quando o cadastro nao chega a ser gravado,
+// para a pessoa poder tentar de novo com o mesmo e-mail.
+async function desfazLogin(authUserId: string | null) {
+    if (!authUserId) return;
+    try {
+        await supabase.auth.admin.deleteUser(authUserId);
+    } catch (err: any) {
+        console.warn('Aviso ao desfazer login de cadastro incompleto:', err?.message);
+    }
+}
 app.use(express.urlencoded({ extended: true, limit: '25mb' }));
 
 // --- ENDPOINT DE UPLOAD DE DOCUMENTOS DE RESIDENTES (SUPABASE STORAGE) ---
-app.post('/api/upload-document', async (req, res) => {
+app.post('/api/upload-document', limitePorIp('upload', 10, 15 * 60 * 1000), async (req, res) => {
     try {
-        const { fileBase64, fileName, contentType = 'image/jpeg', folder = 'documents' } = req.body || {};
+        const { fileBase64, fileName, contentType = 'image/jpeg' } = req.body || {};
+        const folder = 'documents';
+        const tiposAceitos = ['image/jpeg', 'image/png', 'image/webp', 'image/heic', 'application/pdf'];
+        if (!tiposAceitos.includes(String(contentType))) {
+            return res.status(400).json({ success: false, error: 'Envie uma foto (JPG, PNG, WEBP, HEIC) ou PDF.' });
+        }
+        if (typeof fileBase64 === 'string' && fileBase64.length > 11 * 1024 * 1024) {
+            return res.status(413).json({ success: false, error: 'Arquivo maior que 8 MB.' });
+        }
         if (!fileBase64 || !fileName) {
             return res.status(400).json({ success: false, error: 'Arquivo (base64) e nome do arquivo são obrigatórios.' });
         }
@@ -469,7 +460,7 @@ app.post('/api/upload-document', async (req, res) => {
 });
 
 // --- ENDPOINT DE CADASTRO OFICIAL DE RESIDENTE / CANDIDATO ---
-app.post('/api/register-candidate', async (req, res) => {
+app.post('/api/register-candidate', limitePorIp('cadastro', 5, 60 * 60 * 1000), async (req, res) => {
     try {
         const {
             name, email, phone, cpf, rg, birth_date,
@@ -490,9 +481,24 @@ app.post('/api/register-candidate', async (req, res) => {
 
         const cleanEmail = email.trim().toLowerCase();
 
-        // 1. Criar ou atualizar credencial no Supabase Auth para acesso ao Dashboard (timeout curto de 3.5s)
+        if (!password || String(password).trim().length < SENHA_MINIMA) {
+            return res.status(400).json({ success: false, error: `A senha precisa ter pelo menos ${SENHA_MINIMA} caracteres.` });
+        }
+
+        // Ja existe cadastro ou login com este e-mail: nao altera nada.
+        // (Antes, a rota trocava a senha e rebaixava o cadastro existente,
+        // o que permitia tomar a conta de qualquer morador ou administrador.)
+        const jaExiste = await findResidentByEmail(cleanEmail);
+        if (jaExiste.resident) {
+            return res.status(409).json({
+                success: false,
+                error: 'Ja existe um cadastro com este e-mail. Entre pelo login ou use "Esqueci minha senha".'
+            });
+        }
+
+        // 1. Criar credencial no Supabase Auth para acesso ao Dashboard (timeout curto de 3.5s)
         let authUserId: string | null = null;
-        if (password && password.trim().length >= 6 && !supabaseHttpBlocked) {
+        if (!supabaseHttpBlocked) {
             try {
                 const { data: authCreated, error: authCreateError } = await runWithTimeout(
                     supabase.auth.admin.createUser({
@@ -509,26 +515,10 @@ app.post('/api/register-candidate', async (req, res) => {
                     authUserId = authCreated.user.id;
                     console.log(`✅ Usuário criado no Supabase Auth: ${cleanEmail} (${authUserId})`);
                 } else if (authCreateError) {
-                    console.log('ℹ️ Usuário já existente ou retorno ao criar Auth:', authCreateError.message);
-                    const { data: userList } = await runWithTimeout(
-                        supabase.auth.admin.listUsers(),
-                        3500,
-                        'auth.admin.listUsers'
-                    );
-                    const existingAuthUser = (userList?.users as any[])?.find((u: any) => u.email?.toLowerCase() === cleanEmail);
-                    if (existingAuthUser) {
-                        authUserId = existingAuthUser.id;
-                        await runWithTimeout(
-                            supabase.auth.admin.updateUserById(existingAuthUser.id, {
-                                password: password.trim(),
-                                email_confirm: true,
-                                user_metadata: { name: name.trim(), phone: phone.trim() }
-                            }),
-                            3500,
-                            'auth.admin.updateUserById'
-                        );
-                        console.log(`✅ Senha atualizada no Supabase Auth para ${cleanEmail}`);
-                    }
+                    return res.status(409).json({
+                        success: false,
+                        error: 'Ja existe um login com este e-mail. Entre pelo login ou use "Esqueci minha senha".'
+                    });
                 }
             } catch (authErr: any) {
                 if (String(authErr?.message || '').toLowerCase().includes('fetch failed') || String(authErr?.message || '').toLowerCase().includes('timeout')) {
@@ -588,29 +578,7 @@ app.post('/api/register-candidate', async (req, res) => {
                     [cleanEmail]
                 );
                 if (existingPg.rows.length > 0) {
-                    const upd = await client.query(
-                        `UPDATE custom_moronavila.residents SET
-                            name = $1, phone = $2, cpf = $3, rg = $4, birth_date = $5,
-                            origin_address = $6, family_address = $7, emergency_contact_name = $8,
-                            emergency_contact_phone = $9, occupation = $10, company = $11,
-                            university = $12, course = $13, instagram = $14, document_number = $15,
-                            entry_date = $16, status = 'Candidato', role = 'Morador',
-                            habilitado = false, motivo_bloqueio = $17,
-                            auth_id = COALESCE($18, auth_id)
-                        WHERE id = $19 RETURNING *`,
-                        [
-                            residentPayload.name, residentPayload.phone, residentPayload.cpf,
-                            residentPayload.rg, residentPayload.birth_date, residentPayload.origin_address,
-                            residentPayload.family_address, residentPayload.emergency_contact_name,
-                            residentPayload.emergency_contact_phone, residentPayload.occupation,
-                            residentPayload.company, residentPayload.university, residentPayload.course,
-                            residentPayload.instagram, residentPayload.document_number,
-                            residentPayload.entry_date, residentPayload.motivo_bloqueio,
-                            authUserId, existingPg.rows[0].id
-                        ]
-                    );
-                    data = upd.rows[0];
-                    error = null;
+                    throw Object.assign(new Error('Ja existe um cadastro com este e-mail.'), { conflict: true });
                 } else {
                     const ins = await client.query(
                         `INSERT INTO custom_moronavila.residents (
@@ -639,6 +607,10 @@ app.post('/api/register-candidate', async (req, res) => {
                 }
             });
         } catch (pgErr: any) {
+            if (pgErr?.conflict) {
+                await desfazLogin(authUserId);
+                return res.status(409).json({ success: false, error: pgErr.message });
+            }
             console.warn('⚠️ PG direto falhou em /api/register-candidate, tentando Supabase HTTP:', pgErr.message);
             error = pgErr;
         }
@@ -660,14 +632,7 @@ app.post('/api/register-candidate', async (req, res) => {
                 const existingId = Array.isArray(existingResident) ? existingResident[0]?.id : (existingResident as any)?.id;
 
                 if (existingId) {
-                    const updateRes = await supabase
-                        .from('residents')
-                        .update(residentPayload)
-                        .eq('id', existingId)
-                        .select()
-                        .single();
-                    data = updateRes.data;
-                    error = updateRes.error;
+                    return res.status(409).json({ success: false, error: 'Ja existe um cadastro com este e-mail.' });
                 } else {
                     const insertRes = await supabase
                         .from('residents')
@@ -678,13 +643,24 @@ app.post('/api/register-candidate', async (req, res) => {
                     error = insertRes.error;
                 }
                 if (error) {
+                    await desfazLogin(authUserId);
                     return res.status(500).json({ success: false, error: error.message });
                 }
             } catch (sbCatchErr: any) {
                 console.error('❌ Erro no Supabase fallback em /api/register-candidate:', sbCatchErr?.message);
+                await desfazLogin(authUserId);
                 return res.status(500).json({ success: false, error: sbCatchErr?.message || error?.message || 'Erro ao salvar cadastro.' });
             }
         }
+
+        if (!data?.id) {
+            await desfazLogin(authUserId);
+            return res.status(500).json({ success: false, error: 'Erro ao salvar cadastro.' });
+        }
+
+        const aceite = data?.id
+            ? await registrarAceite(data.id, req.body?.rules_version, req)
+            : { ok: false, error: 'cadastro sem id' };
 
         // Envia e-mail de confirmação do cadastro e aguarda confirmação SMTP
         const mailResult = await sendRegistrationConfirmationEmail(cleanEmail, name.trim());
@@ -693,6 +669,8 @@ app.post('/api/register-candidate', async (req, res) => {
             success: true,
             resident: data,
             auth_id: authUserId || data?.auth_id || null,
+            rulesAccepted: aceite.ok,
+            rulesError: aceite.ok ? undefined : aceite.error,
             emailSent: mailResult.sent,
             emailError: mailResult.error
         });
@@ -704,25 +682,31 @@ app.post('/api/register-candidate', async (req, res) => {
 
 // --- ENDPOINT SEGURO PARA VINCULAR AUTH_ID AO CANDIDATO RECÉM-CRIADO ---
 app.post('/api/link-auth-id', async (req, res) => {
+    // Vincula o login (token) ao cadastro com o mesmo e-mail, se ainda nao
+    // houver vinculo. O id e o e-mail vem do token, nunca do corpo.
     try {
-        const { residentId, email, authId } = req.body || {};
-        if (!email || !authId) {
-            return res.status(400).json({ success: false, error: 'email e authId são obrigatórios.' });
-        }
-        const cleanEmail = String(email).trim().toLowerCase();
-        await withPgClient(async (client) => {
-            if (residentId) {
-                await client.query(
-                    'UPDATE custom_moronavila.residents SET auth_id = COALESCE(auth_id, $1) WHERE id = $2 AND LOWER(TRIM(email)) = $3',
-                    [authId, residentId, cleanEmail]
-                );
-            } else {
-                await client.query(
-                    'UPDATE custom_moronavila.residents SET auth_id = COALESCE(auth_id, $1) WHERE LOWER(TRIM(email)) = $2',
-                    [authId, cleanEmail]
-                );
-            }
-        });
+        const header = req.headers.authorization || '';
+        const token = header.startsWith('Bearer ') ? header.slice(7).trim() : '';
+        if (!token) return res.status(401).json({ success: false, error: 'Autenticacao obrigatoria.' });
+        const { data: authData, error: authError } = await supabase.auth.getUser(token);
+        const user = authData?.user;
+        if (authError || !user?.email) return res.status(401).json({ success: false, error: 'Sessao invalida.' });
+        if (!user.email_confirmed_at) return res.status(403).json({ success: false, error: 'Confirme o e-mail antes.' });
+        const { data: alvo, error: findError } = await supabase
+            .from('residents')
+            .select('id')
+            .is('auth_id', null)
+            .neq('role', 'Administrador')
+            .eq('email', user.email.trim().toLowerCase())
+            .limit(2);
+        if (findError) throw findError;
+        if (!alvo || alvo.length !== 1) return res.json({ success: false, error: 'Nenhum cadastro unico para vincular.' });
+        const { error } = await supabase
+            .from('residents')
+            .update({ auth_id: user.id })
+            .eq('id', alvo[0].id)
+            .is('auth_id', null);
+        if (error) throw error;
         return res.json({ success: true });
     } catch (err: any) {
         console.warn('⚠️ Aviso /api/link-auth-id:', err?.message);
@@ -731,7 +715,7 @@ app.post('/api/link-auth-id', async (req, res) => {
 });
 
 // --- ENDPOINT DE APROVAÇÃO DE CANDIDATO & DISPARO DE E-MAIL DE ACESSO ---
-app.post('/api/send-approval-email', async (req, res) => {
+app.post('/api/send-approval-email', exigeLogin, exigeAdmin, async (req, res) => {
     try {
         const { residentId, email, name } = req.body || {};
         if (!email && !residentId) {
@@ -811,7 +795,7 @@ app.post('/api/send-approval-email', async (req, res) => {
 });
 
 // --- ENDPOINT DIRETO PARA DISPARO DE E-MAIL (SEM DEPENDER DE DB NO BACKEND) ---
-app.post('/api/send-notification-email', async (req, res) => {
+app.post('/api/send-notification-email', exigeLogin, exigeAdmin, async (req, res) => {
     try {
         const { type, email, name } = req.body || {};
         if (!email || !email.trim()) {
@@ -840,7 +824,7 @@ app.post('/api/send-notification-email', async (req, res) => {
 });
 
 // --- ENDPOINT PARA LOCALIZAR CADASTRO E REENVIAR ACESSO (GUIA NOVO RESIDENTE) ---
-app.post('/api/resend-access-email', async (req, res) => {
+app.post('/api/resend-access-email', limitePorIp('reenvio', 5, 15 * 60 * 1000), async (req, res) => {
     try {
         const { email } = req.body || {};
         if (!email || !email.trim()) {
@@ -908,10 +892,10 @@ app.post('/api/resend-access-email', async (req, res) => {
 });
 
 // --- DIAGNÓSTICO SEGURO DE CONEXÃO (SUPABASE / POSTGRES / SMTP) ---
-app.get('/api/diagnostics', async (_req, res) => {
+app.get('/api/diagnostics', exigeLogin, exigeAdmin, async (_req, res) => {
     const diag: Record<string, any> = {
         timestamp: new Date().toISOString(),
-        supabaseUrlConfigured: supabaseUrl,
+        supabaseUrlConfigured: Boolean(supabaseUrl),
         supabaseSchema,
         smtpHost: SMTP_HOST,
         smtpPort: SMTP_PORT,
@@ -981,11 +965,9 @@ type AuthenticatedRequest = express.Request & {
 
 const requestBuckets = new Map<string, { count: number; resetAt: number }>();
 
+// req.ip respeita "trust proxy" (TRUST_PROXY_HOPS, padrao 1 = o proxy do
+// Easypanel). Ler X-Forwarded-For direto deixaria o cliente inventar o IP.
 function getClientIp(req: express.Request): string {
-    const forwarded = req.headers['x-forwarded-for'];
-    if (typeof forwarded === 'string' && forwarded.trim()) {
-        return forwarded.split(',')[0].trim();
-    }
     return req.ip || req.socket.remoteAddress || 'unknown';
 }
 
@@ -1564,149 +1546,67 @@ app.post('/api/softphone/door/open', async (req, res) => {
     });
 });
 
-// FunÃ§Ã£o para obter o MAC a partir do IP (Windows)obter o MAC a partir do IP (Windows)
-async function getMacFromIp(ip: string): Promise<string | null> {
-    try {
-        // Para localhost em Windows, o ARP nÃ£o funciona da mesma forma, mas na rede sim.
-        if (ip === '::1' || ip === '127.0.0.1') return 'Dispositivo Local (Servidor)';
+// A pagina /mac (deteccao de MAC por ARP) foi removida na fase 1: o
+// roteador OpenWrt e quem identifica os aparelhos da rede.
 
-        const { stdout } = await execPromise(`arp -a ${ip}`);
-        const lines = stdout.split('\n');
-        for (const line of lines) {
-            if (line.includes(ip)) {
-                const parts = line.trim().split(/\s+/);
-                // O MAC costuma ser a segunda ou terceira coluna dependendo do SO/VersÃ£o
-                const macMatch = parts.find(p => /([0-9a-fA-F]{2}[:-]){5}([0-9a-fA-F]{2})/.test(p));
-                return macMatch || 'NÃ£o encontrado';
-            }
-        }
-        return 'NÃ£o mapeado no ARP';
-    } catch (error) {
-        console.error('Erro ao buscar MAC:', error);
-        return 'Erro na detecÃ§Ã£o';
+// --- REGULAMENTO VERSIONADO (PRD M8) ---
+
+async function regulamentoVigente(): Promise<{ version: string; title: string; content: string; content_hash: string } | null> {
+    const { data, error } = await supabase
+        .from('rules')
+        .select('version, title, content, content_hash')
+        .eq('is_current', true)
+        .maybeSingle();
+    if (error) {
+        console.warn('Aviso ao ler regulamento vigente:', error.message);
+        return null;
     }
+    return data;
 }
 
-app.get('/mac', async (req, res) => {
-    const ip = req.ip?.replace('::ffff:', '') || '0.0.0.0';
-    const mac = await getMacFromIp(ip);
-    const safeIp = escapeHtml(ip);
-    const safeMac = escapeHtml(mac || 'Nao identificado');
+// Grava o aceite com o hash do texto vigente, IP e navegador.
+// So aceita a versao que esta vigente no momento.
+async function registrarAceite(residentId: string, versao: unknown, req: express.Request): Promise<{ ok: boolean; error?: string }> {
+    const vigente = await regulamentoVigente();
+    if (!vigente) return { ok: false, error: 'Nenhuma versao do regulamento publicada.' };
+    if (String(versao || '') !== vigente.version) {
+        return { ok: false, error: `Versao aceita (${versao || 'nenhuma'}) diferente da vigente (${vigente.version}).` };
+    }
+    const { error } = await supabase.from('rule_acceptances').upsert({
+        resident_id: residentId,
+        rules_version: vigente.version,
+        content_hash: vigente.content_hash,
+        ip: getClientIp(req),
+        user_agent: String(req.headers['user-agent'] || '').slice(0, 300)
+    }, { onConflict: 'resident_id,rules_version', ignoreDuplicates: true });
+    return error ? { ok: false, error: error.message } : { ok: true };
+}
 
-    res.setHeader('Cache-Control', 'no-store');
-    res.setHeader('X-Content-Type-Options', 'nosniff');
+app.get('/api/rules/current', async (_req, res) => {
+    const vigente = await regulamentoVigente();
+    if (!vigente) return res.status(404).json({ success: false, error: 'Nenhuma versao publicada.' });
+    res.setHeader('Cache-Control', 'public, max-age=300');
+    return res.json({ success: true, ...vigente });
+});
 
-    const html = `
-<!DOCTYPE html>
-<html lang="pt-br">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>MoronaVila - Detector de MAC</title>
-    <style>
-        :root {
-            --primary: #c084fc;
-            --secondary: #22c55e;
-            --bg: #0f172a;
-        }
-        body {
-            margin: 0;
-            font-family: 'Inter', system-ui, -apple-system, sans-serif;
-            background: radial-gradient(circle at top right, #1e293b, #0f172a);
-            color: white;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            min-height: 100vh;
-            overflow: hidden;
-        }
-        .container {
-            background: rgba(255, 255, 255, 0.05);
-            backdrop-filter: blur(20px);
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            padding: 2.5rem;
-            border-radius: 2rem;
-            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
-            max-width: 400px;
-            width: 90%;
-            text-align: center;
-            position: relative;
-        }
-        .logo {
-            font-size: 1.5rem;
-            font-weight: 800;
-            background: linear-gradient(to right, #22c55e, #c084fc);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            margin-bottom: 2rem;
-            letter-spacing: -1px;
-        }
-        .mac-box {
-            background: rgba(0, 0, 0, 0.3);
-            padding: 1.5rem;
-            border-radius: 1.25rem;
-            margin: 1.5rem 0;
-            border: 2px solid rgba(192, 132, 252, 0.3);
-            font-family: 'JetBrains Mono', monospace;
-            font-size: 1.25rem;
-            color: #c084fc;
-            text-transform: uppercase;
-            box-shadow: 0 0 20px rgba(192, 132, 252, 0.1);
-        }
-        .label {
-            color: #94a3b8;
-            font-size: 0.875rem;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-        }
-        .btn {
-            background: #22c55e;
-            color: white;
-            border: none;
-            padding: 1rem 2rem;
-            border-radius: 1rem;
-            font-weight: 600;
-            cursor: pointer;
-            width: 100%;
-            margin-top: 1rem;
-            transition: all 0.3s ease;
-        }
-        .btn:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 10px 15px -3px rgba(34, 197, 94, 0.3);
-        }
-        .info {
-            font-size: 0.75rem;
-            color: #64748b;
-            margin-top: 1.5rem;
-            line-height: 1.5;
-        }
-    </style>
-</head>
-<body>
-    <div class="container">
-        <div class="logo">MoronaVila</div>
-        <div class="label">Identificamos seu dispositivo</div>
-        <div class="mac-box">${safeMac}</div>
-        <div class="label">Seu IP na rede: ${safeIp}</div>
-        <button class="btn" onclick="copyMac()">Copiar MAC Address</button>
-        <p class="info">
-            Este cÃ³digo Ã© necessÃ¡rio para liberar o acesso Ã  internet na MoronaVila. 
-            Copie e cole no seu perfil no aplicativo principal.
-        </p>
-    </div>
+app.get('/api/rules/status', exigeLogin, async (req, res) => {
+    const resident = (req as AuthenticatedRequest).authResident;
+    const vigente = await regulamentoVigente();
+    if (!vigente) return res.json({ success: true, current: null, accepted: true });
+    const { data } = await supabase
+        .from('rule_acceptances')
+        .select('accepted_at')
+        .eq('resident_id', resident.id)
+        .eq('rules_version', vigente.version)
+        .maybeSingle();
+    return res.json({ success: true, current: vigente.version, accepted: Boolean(data), acceptedAt: data?.accepted_at || null });
+});
 
-    <script>
-        function copyMac() {
-            const mac = ${JSON.stringify(mac || 'Nao identificado')};
-            navigator.clipboard.writeText(mac);
-            alert("MAC Address copiado!");
-        }
-    </script>
-</body>
-</html>
-  `;
-    res.send(html);
+app.post('/api/rules/accept', exigeLogin, async (req, res) => {
+    const resident = (req as AuthenticatedRequest).authResident;
+    const result = await registrarAceite(resident.id, req.body?.version, req);
+    if (!result.ok) return res.status(400).json({ success: false, error: result.error });
+    return res.json({ success: true });
 });
 
 // --- ENDPOINTS DE PAGAMENTO PIX ---
@@ -1848,12 +1748,12 @@ app.post('/api/payments/webhook', async (req, res) => {
     res.status(200).send('OK');
 });
 
-// --- UTILITÃRIOS ---
+// --- UTILITÁRIOS ---
 
 async function sendWhatsAppNotification(name: string, phone: string) {
     const AISENSY_KEY = process.env.AISENSY_API_KEY;
     if (!AISENSY_KEY) {
-        console.warn('AISENSY_API_KEY nÃ£o configurada no .env.local');
+        console.warn('AISENSY_API_KEY não configurada no .env.local');
         return;
     }
 
@@ -1866,7 +1766,7 @@ async function sendWhatsAppNotification(name: string, phone: string) {
                 campaignName: 'lead_capture', // Placeholder: Alterar para o nome real da campanha no AiSensy
                 destination: phone,
                 userName: name,
-                templateParams: [name], // Exemplo: ["OlÃ¡ {{1}}, recebemos seu interesse..."]
+                templateParams: [name], // Exemplo: ["Olá {{1}}, recebemos seu interesse..."]
                 source: 'LandingPage'
             })
         });
@@ -1907,10 +1807,10 @@ app.post('/api/chat', async (req, res) => {
         return res.status(400).json({ error: 'Mensagem muito longa.' });
     }
 
-    // Se for a primeira mensagem, envia notificaÃ§Ã£o de WhatsApp (Lead)
+    // Se for a primeira mensagem, envia notificação de WhatsApp (Lead)
     if (safeHistory.length === 0 && safeName && safePhone) {
-        // NotificaÃ§Ã£o via WhatsApp desativada devido Ã s limitaÃ§Ãµes do plano gratuito da AiSensy (API Outbound bloqueada).
-        // O contato agora Ã© iniciado pelo usuÃ¡rio via botÃ£o no frontend.
+        // Notificação via WhatsApp desativada devido às limitações do plano gratuito da AiSensy (API Outbound bloqueada).
+        // O contato agora é iniciado pelo usuário via botão no frontend.
         console.log(`Novo lead capturado no chat: ${safeName} (${safePhone})`);
     }
 
@@ -1986,7 +1886,7 @@ ${Date.now() <= new Date('2026-11-10T23:59:59-03:00').getTime() ? `            -
     }
 });
 
-// --- SERVIR FRONTEND ESTÃTICO EM PRODUÃ‡ÃƒO ---
+// --- SERVIR FRONTEND ESTÁTICO EM PRODUÇÃO ---
 
 // Servir arquivos da pasta dist
 

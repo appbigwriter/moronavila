@@ -7,6 +7,7 @@ import {
 } from 'lucide-react';
 import { Resident, UserRole } from '../types';
 import { deleteResident, fetchCurrentResident, signUpAdmin, signUpResident, updateResident } from '../lib/database';
+import { apiFetch } from '../lib/localApi';
 
 interface ResidentsViewProps {
     residents: Resident[];
@@ -243,7 +244,7 @@ export function ResidentsView({ residents, isAdmin, currentUser, onRefresh, init
             // Dispara e-mail com os dados de acesso para o morador aprovado
             let emailSent = false;
             try {
-                const res = await fetch('/api/send-approval-email', {
+                const res = await apiFetch('/api/send-approval-email', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({
@@ -260,7 +261,7 @@ export function ResidentsView({ residents, isAdmin, currentUser, onRefresh, init
 
             if (!emailSent) {
                 try {
-                    const fallbackRes = await fetch('/api/send-notification-email', {
+                    const fallbackRes = await apiFetch('/api/send-notification-email', {
                         method: 'POST',
                         headers: { 'Content-Type': 'application/json' },
                         body: JSON.stringify({

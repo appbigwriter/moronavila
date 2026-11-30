@@ -72,8 +72,8 @@ export function ProfileModal({ currentUser, onClose, onUpdate }: ProfileModalPro
 
             // Atualizar senha se fornecida
             if (newPassword) {
-                if (newPassword.length < 6) {
-                    setMessage({ text: 'A senha deve ter pelo menos 6 caracteres.', type: 'error' });
+                if (newPassword.length < 8) {
+                    setMessage({ text: 'A senha deve ter pelo menos 8 caracteres.', type: 'error' });
                     setIsSubmitting(false);
                     return;
                 }

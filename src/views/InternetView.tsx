@@ -40,7 +40,7 @@ export function InternetView({ residents, devices, currentUser, onUpdate }: Inte
 
     const [isSubmitting, setIsSubmitting] = useState(false);
 
-    // Para ediÃ§Ã£o admin
+    // Para edição admin
     const [editingDevice, setEditingDevice] = useState<string | null>(null);
 
     const eligibleResidents = residents.filter(r => r.role === UserRole.RESIDENT && r.habilitado !== false);
@@ -186,7 +186,7 @@ export function InternetView({ residents, devices, currentUser, onUpdate }: Inte
         {
             label: 'Ramal configurado',
             ok: Boolean(currentUser.softphone_extension),
-            action: 'PeÃ§a para a administracao definir seu ramal do softphone.',
+            action: 'Peça para a administracao definir seu ramal do softphone.',
         },
         {
             label: 'Internet ativa',
@@ -229,6 +229,32 @@ export function InternetView({ residents, devices, currentUser, onUpdate }: Inte
 
         link.href = url;
         link.download = `softphone-rollout-${dateStamp}.csv`;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        URL.revokeObjectURL(url);
+    };
+
+    // Lista de aparelhos para conferencia ou importacao no roteador
+    const handleExportDevices = () => {
+        const header = ['morador', 'quarto', 'tipo', 'mac', 'situacao', 'cadastrado_em'];
+        const rows = devices.map(device => {
+            const resident = residents.find(r => r.id === device.resident_id);
+            return [
+                resident?.name || '',
+                resident?.bed_identifier || '',
+                device.device_type || '',
+                device.mac_address || '',
+                device.status || '',
+                device.created_at ? String(device.created_at).slice(0, 10) : '',
+            ].map(value => `"${String(value).replace(/"/g, '""')}"`).join(',');
+        });
+        // BOM para o Excel abrir os acentos corretamente
+        const blob = new Blob([String.fromCharCode(0xfeff) + [header.join(','), ...rows].join(String.fromCharCode(10))], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = `aparelhos-${new Date().toISOString().slice(0, 10)}.csv`;
         document.body.appendChild(link);
         link.click();
         document.body.removeChild(link);
@@ -334,10 +360,10 @@ export function InternetView({ residents, devices, currentUser, onUpdate }: Inte
                     <div className="w-16 h-16 bg-blue-50 text-blue-500 rounded-2xl flex items-center justify-center mx-auto mb-4">
                         <Wifi size={32} />
                     </div>
-                    <h2 className="text-2xl font-bold text-slate-900 mb-2">Acesso Ã  Internet</h2>
+                    <h2 className="text-2xl font-bold text-slate-900 mb-2">Acesso à Internet</h2>
                     <p className="text-slate-600 mb-6 max-w-lg mx-auto">
-                        Seu acesso Ã  internet Ã© renovado automaticamente a cada pagamento mensal confirmado.
-                        VocÃª pode cadastrar atÃ© 2 dispositivos na rede interna.
+                        Seu acesso à internet é renovado automaticamente a cada pagamento mensal confirmado.
+                        Você pode cadastrar até 2 dispositivos na rede interna.
                     </p>
 
                     {currentUser.habilitado === false && (
@@ -354,7 +380,7 @@ export function InternetView({ residents, devices, currentUser, onUpdate }: Inte
                         </div>
                     )}
 
-                    {/* Ãrea de Dispositivos */}
+                    {/* Área de Dispositivos */}
                     <div className="text-left bg-slate-50 p-6 rounded-2xl border border-slate-200">
                         <div className="flex items-center justify-between mb-4">
                             <h3 className="font-bold text-slate-900 text-lg">Meus Dispositivos ({myDevices.length}/2)</h3>
@@ -477,34 +503,34 @@ export function InternetView({ residents, devices, currentUser, onUpdate }: Inte
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                             <div className="space-y-3">
                                 <div className="p-3 bg-white rounded-xl border border-slate-100">
-                                    <p className="text-xs font-bold text-indigo-600 mb-1">ðŸ“± Android</p>
+                                    <p className="text-xs font-bold text-indigo-600 mb-1">📱 Android</p>
                                     <p className="text-[11px] text-slate-600 leading-relaxed">
-                                        1. Abra as <strong>ConfiguraÃ§Ãµes</strong>.<br />
-                                        2. VÃ¡ em <strong>Sobre o telefone</strong> ou <strong>Rede e Internet</strong>.<br />
+                                        1. Abra as <strong>Configurações</strong>.<br />
+                                        2. Vá em <strong>Sobre o telefone</strong> ou <strong>Rede e Internet</strong>.<br />
                                         3. Toque em <strong>Status</strong> ou <strong>Ver mais</strong>.<br />
-                                        4. Procure por <strong>EndereÃ§o MAC Wi-Fi</strong>.
+                                        4. Procure por <strong>Endereço MAC Wi-Fi</strong>.
                                     </p>
                                 </div>
                                 <div className="p-3 bg-white rounded-xl border border-slate-100">
-                                    <p className="text-xs font-bold text-indigo-600 mb-1">ðŸŽ iOS (iPhone/iPad)</p>
+                                    <p className="text-xs font-bold text-indigo-600 mb-1">iOS (iPhone/iPad)</p>
                                     <p className="text-[11px] text-slate-600 leading-relaxed">
-                                        1. VÃ¡ em <strong>Ajustes</strong>.<br />
+                                        1. Vá em <strong>Ajustes</strong>.<br />
                                         2. Toque em <strong>Geral</strong> e depois em <strong>Sobre</strong>.<br />
-                                        3. O cÃ³digo estÃ¡ em <strong>EndereÃ§o Wi-Fi</strong>.
+                                        3. O código está em <strong>Endereço Wi-Fi</strong>.
                                     </p>
                                 </div>
                             </div>
                             <div className="space-y-3">
                                 <div className="p-3 bg-white rounded-xl border border-slate-100">
-                                    <p className="text-xs font-bold text-indigo-600 mb-1">ðŸ–¥ï¸ Windows</p>
+                                    <p className="text-xs font-bold text-indigo-600 mb-1">Windows</p>
                                     <p className="text-[11px] text-slate-600 leading-relaxed">
                                         1. Clique em <strong>Iniciar</strong> e digite <strong>cmd</strong>.<br />
                                         2. Digite <code>getmac</code> ou <code>ipconfig /all</code>.<br />
-                                        3. O <strong>EndereÃ§o FÃ­sico</strong> Ã© o seu MAC.
+                                        3. O <strong>Endereço Físico</strong> é o seu MAC.
                                     </p>
                                 </div>
                                 <div className="p-3 bg-white rounded-xl border border-slate-100">
-                                    <p className="text-xs font-bold text-indigo-600 mb-1">ðŸ§ Linux</p>
+                                    <p className="text-xs font-bold text-indigo-600 mb-1">Linux</p>
                                     <p className="text-[11px] text-slate-600 leading-relaxed">
                                         1. Abra o <strong>Terminal</strong>.<br />
                                         2. Digite <code>ip link show</code> ou <code>ifconfig</code>.<br />
@@ -514,27 +540,10 @@ export function InternetView({ residents, devices, currentUser, onUpdate }: Inte
                             </div>
                         </div>
                         <p className="mt-4 text-[10px] text-slate-400 italic">
-                            * O MAC Address Ã© um cÃ³digo Ãºnico composto por 12 caracteres hexadecimais (ex: 00:1A:2B:3C:4D:5E).
+                            * O MAC Address é um código único composto por 12 caracteres hexadecimais (ex: 00:1A:2B:3C:4D:5E).
                         </p>
                     </div>
 
-                    <div className="mt-8 pt-6 border-t border-slate-100">
-                        <div className="bg-gradient-to-br from-indigo-600 to-purple-700 p-6 rounded-2xl text-white shadow-lg shadow-indigo-200 text-left relative overflow-hidden">
-                            <div className="relative z-10">
-                                <h4 className="font-bold text-lg mb-1">Quer facilitar?</h4>
-                                <p className="text-white/80 text-sm mb-4">Use nosso detector automÃ¡tico para descobrir o seu MAC Address agora mesmo.</p>
-                                <button
-                                    onClick={() => window.open(`http://${window.location.hostname}:4000`, '_blank')}
-                                    className="bg-white text-indigo-700 px-6 py-2.5 rounded-xl font-bold text-sm hover:bg-opacity-90 transition shadow-sm"
-                                >
-                                    Abrir Detector de MAC
-                                </button>
-                            </div>
-                            <div className="absolute -right-6 -bottom-6 opacity-20 transform rotate-12">
-                                <Wifi size={120} />
-                            </div>
-                        </div>
-                    </div>
                 </div>
             </div>
         );
@@ -563,7 +572,7 @@ export function InternetView({ residents, devices, currentUser, onUpdate }: Inte
                         <h3 className="font-bold text-slate-900">Dispositivos Ativos</h3>
                     </div>
                     <h4 className="text-3xl font-bold text-slate-900 mb-2">{activeDevices.length}</h4>
-                    <p className="text-xs text-slate-500">Conectados Ã  rede interna</p>
+                    <p className="text-xs text-slate-500">Conectados à rede interna</p>
                 </div>
 
                 <div className="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm">
@@ -574,7 +583,7 @@ export function InternetView({ residents, devices, currentUser, onUpdate }: Inte
                         <h3 className="font-bold text-slate-900">Dispositivos Pendentes</h3>
                     </div>
                     <h4 className="text-3xl font-bold text-slate-900 mb-2">{pendingDevices.length}</h4>
-                    <p className="text-xs text-slate-500">Aguardando aprovaÃ§Ã£o</p>
+                    <p className="text-xs text-slate-500">Aguardando aprovação</p>
                 </div>
 
                 <div className="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm">
@@ -585,7 +594,7 @@ export function InternetView({ residents, devices, currentUser, onUpdate }: Inte
                         <h3 className="font-bold text-slate-900">Moradores Ativos</h3>
                     </div>
                     <h4 className="text-3xl font-bold text-slate-900 mb-2">{activeUsers.length}</h4>
-                    <p className="text-xs text-slate-500">Com plano de internet vÃ¡lido</p>
+                    <p className="text-xs text-slate-500">Com plano de internet válido</p>
                 </div>
             </div>
 
@@ -594,9 +603,9 @@ export function InternetView({ residents, devices, currentUser, onUpdate }: Inte
                     <div>
                         <h3 className="font-bold text-slate-900 flex items-center gap-2">
                             <PhoneCall size={18} className="text-indigo-600" />
-                            ProntidÃ£o do Softphone
+                            Prontidão do Softphone
                         </h3>
-                        <p className="text-xs text-slate-500">DiagnÃ³stico local do ambiente antes da ativaÃ§Ã£o do PBX.</p>
+                        <p className="text-xs text-slate-500">Diagnóstico local do ambiente antes da ativação do PBX.</p>
                     </div>
                     <button
                         onClick={handleRefreshSoftphoneAdmin}
@@ -613,7 +622,7 @@ export function InternetView({ residents, devices, currentUser, onUpdate }: Inte
                             <div className="rounded-xl border border-slate-200 bg-slate-50 p-4">
                                 <div className="text-[10px] font-bold uppercase tracking-widest text-slate-500">Status</div>
                                 <div className={`mt-2 text-lg font-bold ${softphoneHealth.ok ? 'text-emerald-600' : 'text-amber-600'}`}>
-                                    {softphoneHealth.ok ? 'Pronto para teste' : 'Pendente de configuraÃ§Ã£o'}
+                                    {softphoneHealth.ok ? 'Pronto para teste' : 'Pendente de configuração'}
                                 </div>
                             </div>
                             <div className="rounded-xl border border-slate-200 bg-slate-50 p-4">
@@ -652,7 +661,7 @@ export function InternetView({ residents, devices, currentUser, onUpdate }: Inte
 
                         {softphoneHealth.missing.length > 0 && (
                             <div className="rounded-xl border border-amber-200 bg-amber-50 p-4">
-                                <div className="mb-2 text-xs font-bold uppercase tracking-widest text-amber-700">VariÃ¡veis ausentes</div>
+                                <div className="mb-2 text-xs font-bold uppercase tracking-widest text-amber-700">Variáveis ausentes</div>
                                 <div className="flex flex-wrap gap-2">
                                     {softphoneHealth.missing.map(item => (
                                         <span key={item} className="rounded-full bg-white px-3 py-1 text-[10px] font-bold uppercase text-amber-700 border border-amber-200">
@@ -664,7 +673,7 @@ export function InternetView({ residents, devices, currentUser, onUpdate }: Inte
                         )}
 
                         <div className="rounded-xl border border-slate-200 bg-slate-50 p-4">
-                            <div className="mb-2 text-xs font-bold uppercase tracking-widest text-slate-500">RecomendaÃ§Ãµes</div>
+                            <div className="mb-2 text-xs font-bold uppercase tracking-widest text-slate-500">Recomendações</div>
                             <div className="space-y-2">
                                 {softphoneHealth.recommendations.map((item, index) => (
                                     <div key={`${item}-${index}`} className="text-sm text-slate-600">
@@ -694,7 +703,7 @@ export function InternetView({ residents, devices, currentUser, onUpdate }: Inte
                     </div>
                 ) : (
                     <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm text-slate-500">
-                        NÃ£o foi possÃ­vel carregar o diagnÃ³stico do softphone local.
+                        Não foi possível carregar o diagnóstico do softphone local.
                     </div>
                 )}
             </div>
@@ -884,7 +893,7 @@ export function InternetView({ residents, devices, currentUser, onUpdate }: Inte
                                 <div className="px-4 py-4">
                                     <div className="font-bold text-slate-900">{resident.name}</div>
                                     <div className="mt-1 text-xs text-slate-500">
-                                        {resident.softphone_extension || 'Sem ramal'} â€¢ {resident.internet_active ? 'Internet ativa' : 'Internet inativa'}
+                                        {resident.softphone_extension || 'Sem ramal'} • {resident.internet_active ? 'Internet ativa' : 'Internet inativa'}
                                     </div>
                                     <div className="mt-1 flex flex-wrap gap-2 text-[11px]">
                                         <span
@@ -954,8 +963,8 @@ export function InternetView({ residents, devices, currentUser, onUpdate }: Inte
 
             <div className="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden">
                 <div className="p-6 border-b border-slate-100 bg-slate-50 flex items-center justify-between">
-                    <h3 className="font-bold text-slate-900">Lista de AutorizaÃ§Ã£o MAC (Dispositivos)</h3>
-                    <button className="text-sm font-bold text-indigo-600 hover:underline">Exportar Lista (.csv)</button>
+                    <h3 className="font-bold text-slate-900">Lista de Autorização MAC (Dispositivos)</h3>
+                    <button onClick={handleExportDevices} disabled={devices.length === 0} className="text-sm font-bold text-indigo-600 hover:underline disabled:opacity-40 disabled:no-underline">Exportar Lista (.csv)</button>
                 </div>
                 <div className="p-0 overflow-x-auto">
                     <table className="w-full text-left border-collapse min-w-[800px]">
@@ -965,9 +974,9 @@ export function InternetView({ residents, devices, currentUser, onUpdate }: Inte
                                 <th className="px-6 py-4 text-xs font-bold text-slate-500 uppercase tracking-wider">Dispositivo</th>
                                 <th className="px-6 py-4 text-xs font-bold text-slate-500 uppercase tracking-wider">MAC Address</th>
                                 <th className="px-6 py-4 text-xs font-bold text-slate-500 uppercase tracking-wider">Conectado (Tempo)</th>
-                                <th className="px-6 py-4 text-xs font-bold text-slate-500 uppercase tracking-wider">TrÃ¡fego Ocupado</th>
+                                <th className="px-6 py-4 text-xs font-bold text-slate-500 uppercase tracking-wider">Tráfego Ocupado</th>
                                 <th className="px-6 py-4 text-xs font-bold text-slate-500 uppercase tracking-wider">Status</th>
-                                <th className="px-6 py-4 text-xs font-bold text-slate-500 uppercase tracking-wider text-right">AÃ§Ã£o</th>
+                                <th className="px-6 py-4 text-xs font-bold text-slate-500 uppercase tracking-wider text-right">Ação</th>
                             </tr>
                         </thead>
                         <tbody className="divide-y divide-slate-100">

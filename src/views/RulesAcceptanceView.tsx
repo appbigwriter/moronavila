@@ -1124,6 +1124,16 @@ export function RulesAcceptanceView({ onBack, currentUser }: RulesAcceptanceView
     const [copiedPix, setCopiedPix] = useState(false);
     const [copiedFormUrl, setCopiedFormUrl] = useState(false);
     const [acceptedRules, setAcceptedRules] = useState<Record<number, boolean>>({});
+
+    // Versao vigente do regulamento publicada no banco (tabela rules).
+    // O cadastro envia essa versao e o servidor grava o aceite com o hash do texto.
+    const [rulesVersion, setRulesVersion] = useState<string | null>(null);
+    useEffect(() => {
+        fetch('/api/rules/current')
+            .then(r => (r.ok ? r.json() : null))
+            .then(d => { if (d?.version) setRulesVersion(d.version); })
+            .catch(() => undefined);
+    }, []);
     const [acceptedAll, setAcceptedAll] = useState(false);
 
     // Modal de Cadastro de Visita Autorizada
@@ -1410,8 +1420,8 @@ export function RulesAcceptanceView({ onBack, currentUser }: RulesAcceptanceView
             setSubmitError('É obrigatório anexar a foto do Verso do seu Documento de Identidade (ou CNH completa).');
             return;
         }
-        if (!password || password.trim().length < 6) {
-            setSubmitError('Por favor, crie uma Senha de Acesso com no mínimo 6 caracteres para entrar no seu Dashboard.');
+        if (!password || password.trim().length < 8) {
+            setSubmitError('Por favor, crie uma Senha de Acesso com no mínimo 8 caracteres para entrar no seu Dashboard.');
             return;
         }
         if (password !== confirmPassword) {
@@ -1464,6 +1474,7 @@ export function RulesAcceptanceView({ onBack, currentUser }: RulesAcceptanceView
                 document_back_url: docBackUrl,
                 document_urls: [docFrontUrl, docBackUrl].filter(Boolean),
                 entry_date: formData.entry_date || new Date().toISOString().split('T')[0],
+                rules_version: rulesVersion,
                 status: 'Candidato',
                 role: UserRole.RESIDENT,
                 habilitado: false,
@@ -2502,7 +2513,7 @@ export function RulesAcceptanceView({ onBack, currentUser }: RulesAcceptanceView
                                                     <input
                                                         type={showPassword ? 'text' : 'password'}
                                                         required
-                                                        minLength={6}
+                                                        minLength={8}
                                                         value={password}
                                                         onChange={e => setPassword(e.target.value)}
                                                         placeholder={rvt.passwordPlaceholder}
@@ -2533,7 +2544,7 @@ export function RulesAcceptanceView({ onBack, currentUser }: RulesAcceptanceView
                                                     <input
                                                         type={showPassword ? 'text' : 'password'}
                                                         required
-                                                        minLength={6}
+                                                        minLength={8}
                                                         value={confirmPassword}
                                                         onChange={e => setConfirmPassword(e.target.value)}
                                                         placeholder={rvt.passwordConfirmPlaceholder}

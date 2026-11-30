@@ -1,4 +1,5 @@
 import { supabase, supabaseUrl, supabaseAnonKey } from './supabase';
+import { apiFetch } from './localApi';
 import {
     Resident, Room, Payment, MaintenanceRequest,
     Complaint, Notice, NoticeComment, CalendarEvent,
@@ -40,8 +41,12 @@ export function normalizeResident(r: any): Resident {
     return item as Resident;
 }
 
+// Administrador le a tabela completa; morador le o diretorio, sem dados
+// pessoais dos outros (view residents_directory, migracao da fase 1).
 export async function fetchResidents(): Promise<Resident[]> {
-    const { data, error } = await supabase.from('residents').select('*').order('name');
+    const { data: isAdmin, error: rpcError } = await supabase.rpc('mv_is_admin');
+    const source = !rpcError && isAdmin === false ? 'residents_directory' : 'residents';
+    const { data, error } = await supabase.from(source).select('*').order('name');
     if (error) throw error;
     return (data || []).map(normalizeResident);
 }
@@ -56,6 +61,12 @@ export async function createResident(resident: Partial<Resident>): Promise<Resid
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(resident)
         });
+        // Recusas do servidor (e-mail ja cadastrado, senha curta, excesso de
+        // tentativas) valem como resposta final: nao tenta gravar pelo navegador.
+        if ([400, 409, 413, 429].includes(response.status)) {
+            const body = await response.json().catch(() => ({}));
+            throw Object.assign(new Error(body?.error || 'Cadastro recusado pelo servidor.'), { final: true });
+        }
         if (response.ok) {
             const result = await response.json();
             if (result.success && result.resident) {
@@ -72,15 +83,10 @@ export async function createResident(resident: Partial<Resident>): Promise<Resid
                         });
                         if (authData?.user?.id) {
                             result.resident.auth_id = authData.user.id;
-                            await fetch('/api/link-auth-id', {
-                                method: 'POST',
-                                headers: { 'Content-Type': 'application/json' },
-                                body: JSON.stringify({
-                                    residentId: result.resident.id,
-                                    email: cleanEmail,
-                                    authId: authData.user.id
-                                })
-                            }).catch(() => {});
+                            // O servidor vincula pelo token do proprio usuario criado
+                            if (authData.session?.access_token) {
+                                await apiFetch('/api/link-auth-id', { method: 'POST' }, authData.session.access_token).catch(() => {});
+                            }
                         }
                     } catch (authFallbackErr) {
                         console.warn('Aviso ao vincular auth_id pelo navegador:', authFallbackErr);
@@ -89,7 +95,7 @@ export async function createResident(resident: Partial<Resident>): Promise<Resid
 
                 // Se por algum motivo o backend marcou emailSent: false, tenta disparo direto leve via /api/send-notification-email
                 if (result.emailSent === false && resident.email) {
-                    await fetch('/api/send-notification-email', {
+                    await apiFetch('/api/send-notification-email', {
                         method: 'POST',
                         headers: { 'Content-Type': 'application/json' },
                         body: JSON.stringify({
@@ -103,7 +109,8 @@ export async function createResident(resident: Partial<Resident>): Promise<Resid
                 return normalizeResident(result.resident);
             }
         }
-    } catch (apiErr) {
+    } catch (apiErr: any) {
+        if (apiErr?.final) throw apiErr;
         console.warn('API /api/register-candidate indisponivel, usando fallback Supabase direto:', apiErr);
     }
 
@@ -192,7 +199,7 @@ export async function createResident(resident: Partial<Resident>): Promise<Resid
     // Garante envio do e-mail de confirmação mesmo quando executado via fallback no navegador
     if (savedData?.email) {
         try {
-            await fetch('/api/send-notification-email', {
+            await apiFetch('/api/send-notification-email', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
@@ -672,58 +679,15 @@ export async function fetchCurrentResident(authId: string): Promise<Resident | n
             return data as Resident;
         }
 
-        const { data: { user } } = await supabase.auth.getUser();
-        if (user?.email) {
-            const { data: emailData } = await supabase.from('residents').select('*').eq('email', user.email).maybeSingle();
-            if (emailData) {
-                if (!emailData.auth_id) {
-                    try {
-                        await supabase.from('residents').update({ auth_id: authId }).eq('id', emailData.id);
-                    } catch {}
-                }
-                return emailData as Resident;
-            }
-
-            // Administradores Root autorizados com login verificado no Supabase Auth
-            const adminEmails = ['sergio@fbr.news', 'lenapscastro@gmail.com', 'sergiomvj@gmail.com'];
-            if (adminEmails.includes(user.email.toLowerCase()) || user.email.endsWith('@fbr.news')) {
-                const adminProfile: Resident = {
-                    id: authId,
-                    auth_id: authId,
-                    name: (user.user_metadata?.name as string) || 'Sergio Castro',
-                    email: user.email,
-                    phone: '21981900803',
-                    entry_date: new Date().toISOString().split('T')[0],
-                    role: UserRole.ADMIN,
-                    status: 'Ativo',
-                    habilitado: true,
-                    internet_active: true
-                };
-
-                // Tenta persistir no banco em background se a tabela já estiver acessível
-                createResident(adminProfile).catch(() => undefined);
-
-                return adminProfile;
-            }
+        // Primeiro acesso de quem foi cadastrado antes de ter login: o banco
+        // vincula o login ao cadastro com o mesmo e-mail (so e-mail confirmado).
+        const { data: claimed, error: claimError } = await supabase.rpc('mv_claim_resident');
+        if (!claimError && Array.isArray(claimed) && claimed.length > 0) {
+            return claimed[0] as Resident;
         }
         return null;
     } catch (e) {
         console.error('Erro em fetchCurrentResident:', e);
-        const { data: { user } } = await supabase.auth.getUser();
-        if (user?.email && (user.email === 'sergio@fbr.news' || user.email.endsWith('@fbr.news'))) {
-            return {
-                id: authId,
-                auth_id: authId,
-                name: 'Sergio Castro',
-                email: user.email,
-                phone: '21981900803',
-                entry_date: new Date().toISOString().split('T')[0],
-                role: UserRole.ADMIN,
-                status: 'Ativo',
-                habilitado: true,
-                internet_active: true
-            };
-        }
         return null;
     }
 }

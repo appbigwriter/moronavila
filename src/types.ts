@@ -42,6 +42,9 @@ export interface Furniture {
 export interface Resident {
   id: string;
   auth_id?: string;
+  unit_role?: 'principal' | 'segundo' | null;
+  /** So no cadastro: versao do regulamento aceita (nao e coluna de residents) */
+  rules_version?: string | null;
   name: string;
   email: string;
   phone: string;
