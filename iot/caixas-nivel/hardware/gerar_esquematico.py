@@ -227,7 +227,7 @@ def main():
     def rotulo(nome, px, py, ang_pino, chave_uid):
         rot = (int(ang_pino) + 180) % 360
         just = {0: "left bottom", 180: "right bottom", 90: "left bottom", 270: "right bottom"}[rot]
-        w('\t(label "%s" (at %.3f %.3f %d) %s (uuid "%s"))'
+        w('\t(global_label "%s" (shape passive) (at %.3f %.3f %d) %s (uuid "%s"))'
           % (nome, px, py, rot, efeito(justify=just), uid("lbl", *chave_uid)))
 
     sem_rede = 0

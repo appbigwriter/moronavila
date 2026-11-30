@@ -2,7 +2,7 @@
   (version "D")
   (design
     (source "controlador_bombas.py")
-    (date "11/30/2026 10:25 AM")
+    (date "11/30/2026 10:33 AM")
     (tool "SKiDL (3.0.0)")
     (sheet
       (number 1)
@@ -49,6 +49,8 @@
       (footprint "Capacitor_THT:CP_Radial_D6.3mm_P2.50mm")
       (fields
         (field
+          (name "Bloco") "24V")
+        (field
           (name "Description") "Polarized capacitor")
         (field
           (name "Footprint") "Capacitor_THT:CP_Radial_D6.3mm_P2.50mm")
@@ -57,7 +59,7 @@
         (field
           (name "SKiDL Tag") "C1")
         (field
-          (name "SKiDL Line") "controlador_bombas.py:96"))
+          (name "SKiDL Line") "controlador_bombas.py:105"))
       (libsource
         (lib "Device")
         (part "C_Polarized"))
@@ -73,6 +75,8 @@
       (footprint "Capacitor_SMD:C_0603_1608Metric")
       (fields
         (field
+          (name "Bloco") "ESP")
+        (field
           (name "Description") "Unpolarized capacitor")
         (field
           (name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
@@ -81,7 +85,7 @@
         (field
           (name "SKiDL Tag") "C10")
         (field
-          (name "SKiDL Line") "controlador_bombas.py:96"))
+          (name "SKiDL Line") "controlador_bombas.py:105"))
       (libsource
         (lib "Device")
         (part "C"))
@@ -97,6 +101,8 @@
       (footprint "Capacitor_SMD:C_0603_1608Metric")
       (fields
         (field
+          (name "Bloco") "ULN")
+        (field
           (name "Description") "Unpolarized capacitor")
         (field
           (name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
@@ -105,7 +111,7 @@
         (field
           (name "SKiDL Tag") "C11")
         (field
-          (name "SKiDL Line") "controlador_bombas.py:96"))
+          (name "SKiDL Line") "controlador_bombas.py:105"))
       (libsource
         (lib "Device")
         (part "C"))
@@ -121,6 +127,8 @@
       (footprint "Capacitor_SMD:C_0603_1608Metric")
       (fields
         (field
+          (name "Bloco") "MCP")
+        (field
           (name "Description") "Unpolarized capacitor")
         (field
           (name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
@@ -129,7 +137,7 @@
         (field
           (name "SKiDL Tag") "C12")
         (field
-          (name "SKiDL Line") "controlador_bombas.py:96"))
+          (name "SKiDL Line") "controlador_bombas.py:105"))
       (libsource
         (lib "Device")
         (part "C"))
@@ -145,6 +153,8 @@
       (footprint "Capacitor_SMD:C_0603_1608Metric")
       (fields
         (field
+          (name "Bloco") "MCP")
+        (field
           (name "Description") "Unpolarized capacitor")
         (field
           (name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
@@ -153,7 +163,7 @@
         (field
           (name "SKiDL Tag") "C13")
         (field
-          (name "SKiDL Line") "controlador_bombas.py:96"))
+          (name "SKiDL Line") "controlador_bombas.py:105"))
       (libsource
         (lib "Device")
         (part "C"))
@@ -169,6 +179,8 @@
       (footprint "Capacitor_SMD:C_0603_1608Metric")
       (fields
         (field
+          (name "Bloco") "IN1")
+        (field
           (name "Description") "Unpolarized capacitor")
         (field
           (name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
@@ -177,7 +189,7 @@
         (field
           (name "SKiDL Tag") "C14")
         (field
-          (name "SKiDL Line") "controlador_bombas.py:96"))
+          (name "SKiDL Line") "controlador_bombas.py:105"))
       (libsource
         (lib "Device")
         (part "C"))
@@ -193,6 +205,8 @@
       (footprint "Capacitor_SMD:C_0603_1608Metric")
       (fields
         (field
+          (name "Bloco") "IN2")
+        (field
           (name "Description") "Unpolarized capacitor")
         (field
           (name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
@@ -201,7 +215,7 @@
         (field
           (name "SKiDL Tag") "C15")
         (field
-          (name "SKiDL Line") "controlador_bombas.py:96"))
+          (name "SKiDL Line") "controlador_bombas.py:105"))
       (libsource
         (lib "Device")
         (part "C"))
@@ -217,6 +231,8 @@
       (footprint "Capacitor_SMD:C_0603_1608Metric")
       (fields
         (field
+          (name "Bloco") "IN3")
+        (field
           (name "Description") "Unpolarized capacitor")
         (field
           (name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
@@ -225,7 +241,7 @@
         (field
           (name "SKiDL Tag") "C16")
         (field
-          (name "SKiDL Line") "controlador_bombas.py:96"))
+          (name "SKiDL Line") "controlador_bombas.py:105"))
       (libsource
         (lib "Device")
         (part "C"))
@@ -241,6 +257,8 @@
       (footprint "Capacitor_SMD:C_0603_1608Metric")
       (fields
         (field
+          (name "Bloco") "IN4")
+        (field
           (name "Description") "Unpolarized capacitor")
         (field
           (name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
@@ -249,7 +267,7 @@
         (field
           (name "SKiDL Tag") "C17")
         (field
-          (name "SKiDL Line") "controlador_bombas.py:96"))
+          (name "SKiDL Line") "controlador_bombas.py:105"))
       (libsource
         (lib "Device")
         (part "C"))
@@ -265,6 +283,8 @@
       (footprint "Capacitor_SMD:C_0603_1608Metric")
       (fields
         (field
+          (name "Bloco") "IN5")
+        (field
           (name "Description") "Unpolarized capacitor")
         (field
           (name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
@@ -273,7 +293,7 @@
         (field
           (name "SKiDL Tag") "C18")
         (field
-          (name "SKiDL Line") "controlador_bombas.py:96"))
+          (name "SKiDL Line") "controlador_bombas.py:105"))
       (libsource
         (lib "Device")
         (part "C"))
@@ -289,6 +309,8 @@
       (footprint "Capacitor_SMD:C_0603_1608Metric")
       (fields
         (field
+          (name "Bloco") "IN6")
+        (field
           (name "Description") "Unpolarized capacitor")
         (field
           (name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
@@ -297,7 +319,7 @@
         (field
           (name "SKiDL Tag") "C19")
         (field
-          (name "SKiDL Line") "controlador_bombas.py:96"))
+          (name "SKiDL Line") "controlador_bombas.py:105"))
       (libsource
         (lib "Device")
         (part "C"))
@@ -313,6 +335,8 @@
       (footprint "Capacitor_SMD:C_0603_1608Metric")
       (fields
         (field
+          (name "Bloco") "24V")
+        (field
           (name "Description") "Unpolarized capacitor")
         (field
           (name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
@@ -321,7 +345,7 @@
         (field
           (name "SKiDL Tag") "C2")
         (field
-          (name "SKiDL Line") "controlador_bombas.py:96"))
+          (name "SKiDL Line") "controlador_bombas.py:105"))
       (libsource
         (lib "Device")
         (part "C"))
@@ -337,6 +361,8 @@
       (footprint "Capacitor_SMD:C_0603_1608Metric")
       (fields
         (field
+          (name "Bloco") "IN7")
+        (field
           (name "Description") "Unpolarized capacitor")
         (field
           (name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
@@ -345,7 +371,7 @@
         (field
           (name "SKiDL Tag") "C20")
         (field
-          (name "SKiDL Line") "controlador_bombas.py:96"))
+          (name "SKiDL Line") "controlador_bombas.py:105"))
       (libsource
         (lib "Device")
         (part "C"))
@@ -361,6 +387,8 @@
       (footprint "Capacitor_SMD:C_0603_1608Metric")
       (fields
         (field
+          (name "Bloco") "IN8")
+        (field
           (name "Description") "Unpolarized capacitor")
         (field
           (name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
@@ -369,7 +397,7 @@
         (field
           (name "SKiDL Tag") "C21")
         (field
-          (name "SKiDL Line") "controlador_bombas.py:96"))
+          (name "SKiDL Line") "controlador_bombas.py:105"))
       (libsource
         (lib "Device")
         (part "C"))
@@ -385,6 +413,8 @@
       (footprint "Capacitor_SMD:C_0603_1608Metric")
       (fields
         (field
+          (name "Bloco") "IN9")
+        (field
           (name "Description") "Unpolarized capacitor")
         (field
           (name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
@@ -393,7 +423,7 @@
         (field
           (name "SKiDL Tag") "C22")
         (field
-          (name "SKiDL Line") "controlador_bombas.py:96"))
+          (name "SKiDL Line") "controlador_bombas.py:105"))
       (libsource
         (lib "Device")
         (part "C"))
@@ -409,6 +439,8 @@
       (footprint "Capacitor_SMD:C_0603_1608Metric")
       (fields
         (field
+          (name "Bloco") "IN10")
+        (field
           (name "Description") "Unpolarized capacitor")
         (field
           (name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
@@ -417,7 +449,7 @@
         (field
           (name "SKiDL Tag") "C23")
         (field
-          (name "SKiDL Line") "controlador_bombas.py:96"))
+          (name "SKiDL Line") "controlador_bombas.py:105"))
       (libsource
         (lib "Device")
         (part "C"))
@@ -433,6 +465,8 @@
       (footprint "Capacitor_SMD:C_0603_1608Metric")
       (fields
         (field
+          (name "Bloco") "IN11")
+        (field
           (name "Description") "Unpolarized capacitor")
         (field
           (name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
@@ -441,7 +475,7 @@
         (field
           (name "SKiDL Tag") "C24")
         (field
-          (name "SKiDL Line") "controlador_bombas.py:96"))
+          (name "SKiDL Line") "controlador_bombas.py:105"))
       (libsource
         (lib "Device")
         (part "C"))
@@ -457,6 +491,8 @@
       (footprint "Capacitor_SMD:C_0603_1608Metric")
       (fields
         (field
+          (name "Bloco") "IN12")
+        (field
           (name "Description") "Unpolarized capacitor")
         (field
           (name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
@@ -465,7 +501,7 @@
         (field
           (name "SKiDL Tag") "C25")
         (field
-          (name "SKiDL Line") "controlador_bombas.py:96"))
+          (name "SKiDL Line") "controlador_bombas.py:105"))
       (libsource
         (lib "Device")
         (part "C"))
@@ -481,6 +517,8 @@
       (footprint "Capacitor_SMD:C_0603_1608Metric")
       (fields
         (field
+          (name "Bloco") "IN13")
+        (field
           (name "Description") "Unpolarized capacitor")
         (field
           (name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
@@ -489,7 +527,7 @@
         (field
           (name "SKiDL Tag") "C26")
         (field
-          (name "SKiDL Line") "controlador_bombas.py:96"))
+          (name "SKiDL Line") "controlador_bombas.py:105"))
       (libsource
         (lib "Device")
         (part "C"))
@@ -505,6 +543,8 @@
       (footprint "Capacitor_SMD:C_0603_1608Metric")
       (fields
         (field
+          (name "Bloco") "IN14")
+        (field
           (name "Description") "Unpolarized capacitor")
         (field
           (name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
@@ -513,7 +553,7 @@
         (field
           (name "SKiDL Tag") "C27")
         (field
-          (name "SKiDL Line") "controlador_bombas.py:96"))
+          (name "SKiDL Line") "controlador_bombas.py:105"))
       (libsource
         (lib "Device")
         (part "C"))
@@ -529,6 +569,8 @@
       (footprint "Capacitor_SMD:C_0603_1608Metric")
       (fields
         (field
+          (name "Bloco") "IN15")
+        (field
           (name "Description") "Unpolarized capacitor")
         (field
           (name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
@@ -537,7 +579,7 @@
         (field
           (name "SKiDL Tag") "C28")
         (field
-          (name "SKiDL Line") "controlador_bombas.py:96"))
+          (name "SKiDL Line") "controlador_bombas.py:105"))
       (libsource
         (lib "Device")
         (part "C"))
@@ -553,6 +595,8 @@
       (footprint "Capacitor_SMD:C_0603_1608Metric")
       (fields
         (field
+          (name "Bloco") "IN16")
+        (field
           (name "Description") "Unpolarized capacitor")
         (field
           (name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
@@ -561,7 +605,7 @@
         (field
           (name "SKiDL Tag") "C29")
         (field
-          (name "SKiDL Line") "controlador_bombas.py:96"))
+          (name "SKiDL Line") "controlador_bombas.py:105"))
       (libsource
         (lib "Device")
         (part "C"))
@@ -577,6 +621,8 @@
       (footprint "Capacitor_SMD:C_0603_1608Metric")
       (fields
         (field
+          (name "Bloco") "BUCK")
+        (field
           (name "Description") "Unpolarized capacitor")
         (field
           (name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
@@ -585,7 +631,7 @@
         (field
           (name "SKiDL Tag") "C3")
         (field
-          (name "SKiDL Line") "controlador_bombas.py:96"))
+          (name "SKiDL Line") "controlador_bombas.py:105"))
       (libsource
         (lib "Device")
         (part "C"))
@@ -601,6 +647,8 @@
       (footprint "Capacitor_SMD:C_0603_1608Metric")
       (fields
         (field
+          (name "Bloco") "IN17")
+        (field
           (name "Description") "Unpolarized capacitor")
         (field
           (name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
@@ -609,7 +657,7 @@
         (field
           (name "SKiDL Tag") "C30")
         (field
-          (name "SKiDL Line") "controlador_bombas.py:96"))
+          (name "SKiDL Line") "controlador_bombas.py:105"))
       (libsource
         (lib "Device")
         (part "C"))
@@ -625,6 +673,8 @@
       (footprint "Capacitor_SMD:C_0603_1608Metric")
       (fields
         (field
+          (name "Bloco") "IN18")
+        (field
           (name "Description") "Unpolarized capacitor")
         (field
           (name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
@@ -633,7 +683,7 @@
         (field
           (name "SKiDL Tag") "C31")
         (field
-          (name "SKiDL Line") "controlador_bombas.py:96"))
+          (name "SKiDL Line") "controlador_bombas.py:105"))
       (libsource
         (lib "Device")
         (part "C"))
@@ -649,6 +699,8 @@
       (footprint "Capacitor_SMD:C_0603_1608Metric")
       (fields
         (field
+          (name "Bloco") "IN19")
+        (field
           (name "Description") "Unpolarized capacitor")
         (field
           (name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
@@ -657,7 +709,7 @@
         (field
           (name "SKiDL Tag") "C32")
         (field
-          (name "SKiDL Line") "controlador_bombas.py:96"))
+          (name "SKiDL Line") "controlador_bombas.py:105"))
       (libsource
         (lib "Device")
         (part "C"))
@@ -673,6 +725,8 @@
       (footprint "Capacitor_SMD:C_0603_1608Metric")
       (fields
         (field
+          (name "Bloco") "IN20")
+        (field
           (name "Description") "Unpolarized capacitor")
         (field
           (name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
@@ -681,7 +735,7 @@
         (field
           (name "SKiDL Tag") "C33")
         (field
-          (name "SKiDL Line") "controlador_bombas.py:96"))
+          (name "SKiDL Line") "controlador_bombas.py:105"))
       (libsource
         (lib "Device")
         (part "C"))
@@ -697,6 +751,8 @@
       (footprint "Capacitor_SMD:C_0603_1608Metric")
       (fields
         (field
+          (name "Bloco") "IN21")
+        (field
           (name "Description") "Unpolarized capacitor")
         (field
           (name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
@@ -705,7 +761,7 @@
         (field
           (name "SKiDL Tag") "C34")
         (field
-          (name "SKiDL Line") "controlador_bombas.py:96"))
+          (name "SKiDL Line") "controlador_bombas.py:105"))
       (libsource
         (lib "Device")
         (part "C"))
@@ -721,6 +777,8 @@
       (footprint "Capacitor_SMD:C_0603_1608Metric")
       (fields
         (field
+          (name "Bloco") "IN22")
+        (field
           (name "Description") "Unpolarized capacitor")
         (field
           (name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
@@ -729,7 +787,7 @@
         (field
           (name "SKiDL Tag") "C35")
         (field
-          (name "SKiDL Line") "controlador_bombas.py:96"))
+          (name "SKiDL Line") "controlador_bombas.py:105"))
       (libsource
         (lib "Device")
         (part "C"))
@@ -745,6 +803,8 @@
       (footprint "Capacitor_SMD:C_0603_1608Metric")
       (fields
         (field
+          (name "Bloco") "IN23")
+        (field
           (name "Description") "Unpolarized capacitor")
         (field
           (name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
@@ -753,7 +813,7 @@
         (field
           (name "SKiDL Tag") "C36")
         (field
-          (name "SKiDL Line") "controlador_bombas.py:96"))
+          (name "SKiDL Line") "controlador_bombas.py:105"))
       (libsource
         (lib "Device")
         (part "C"))
@@ -769,6 +829,8 @@
       (footprint "Capacitor_SMD:C_0603_1608Metric")
       (fields
         (field
+          (name "Bloco") "IN24")
+        (field
           (name "Description") "Unpolarized capacitor")
         (field
           (name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
@@ -777,7 +839,7 @@
         (field
           (name "SKiDL Tag") "C37")
         (field
-          (name "SKiDL Line") "controlador_bombas.py:96"))
+          (name "SKiDL Line") "controlador_bombas.py:105"))
       (libsource
         (lib "Device")
         (part "C"))
@@ -793,6 +855,8 @@
       (footprint "Capacitor_SMD:C_0603_1608Metric")
       (fields
         (field
+          (name "Bloco") "AI")
+        (field
           (name "Description") "Unpolarized capacitor")
         (field
           (name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
@@ -801,7 +865,7 @@
         (field
           (name "SKiDL Tag") "C38")
         (field
-          (name "SKiDL Line") "controlador_bombas.py:96"))
+          (name "SKiDL Line") "controlador_bombas.py:105"))
       (libsource
         (lib "Device")
         (part "C"))
@@ -817,6 +881,8 @@
       (footprint "Capacitor_SMD:C_0603_1608Metric")
       (fields
         (field
+          (name "Bloco") "AI")
+        (field
           (name "Description") "Unpolarized capacitor")
         (field
           (name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
@@ -825,7 +891,7 @@
         (field
           (name "SKiDL Tag") "C39")
         (field
-          (name "SKiDL Line") "controlador_bombas.py:96"))
+          (name "SKiDL Line") "controlador_bombas.py:105"))
       (libsource
         (lib "Device")
         (part "C"))
@@ -841,6 +907,8 @@
       (footprint "Capacitor_SMD:C_1206_3216Metric")
       (fields
         (field
+          (name "Bloco") "BUCK")
+        (field
           (name "Description") "Unpolarized capacitor")
         (field
           (name "Footprint") "Capacitor_SMD:C_1206_3216Metric")
@@ -849,7 +917,7 @@
         (field
           (name "SKiDL Tag") "C4")
         (field
-          (name "SKiDL Line") "controlador_bombas.py:96"))
+          (name "SKiDL Line") "controlador_bombas.py:105"))
       (libsource
         (lib "Device")
         (part "C"))
@@ -865,6 +933,8 @@
       (footprint "Capacitor_SMD:C_0603_1608Metric")
       (fields
         (field
+          (name "Bloco") "AI")
+        (field
           (name "Description") "Unpolarized capacitor")
         (field
           (name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
@@ -873,7 +943,7 @@
         (field
           (name "SKiDL Tag") "C40")
         (field
-          (name "SKiDL Line") "controlador_bombas.py:96"))
+          (name "SKiDL Line") "controlador_bombas.py:105"))
       (libsource
         (lib "Device")
         (part "C"))
@@ -889,6 +959,8 @@
       (footprint "Capacitor_SMD:C_0603_1608Metric")
       (fields
         (field
+          (name "Bloco") "RS485")
+        (field
           (name "Description") "Unpolarized capacitor")
         (field
           (name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
@@ -897,7 +969,7 @@
         (field
           (name "SKiDL Tag") "C41")
         (field
-          (name "SKiDL Line") "controlador_bombas.py:96"))
+          (name "SKiDL Line") "controlador_bombas.py:105"))
       (libsource
         (lib "Device")
         (part "C"))
@@ -913,6 +985,8 @@
       (footprint "Capacitor_SMD:C_0603_1608Metric")
       (fields
         (field
+          (name "Bloco") "BUCK")
+        (field
           (name "Description") "Unpolarized capacitor")
         (field
           (name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
@@ -921,7 +995,7 @@
         (field
           (name "SKiDL Tag") "C5")
         (field
-          (name "SKiDL Line") "controlador_bombas.py:96"))
+          (name "SKiDL Line") "controlador_bombas.py:105"))
       (libsource
         (lib "Device")
         (part "C"))
@@ -937,6 +1011,8 @@
       (footprint "Capacitor_SMD:C_0805_2012Metric")
       (fields
         (field
+          (name "Bloco") "BUCK")
+        (field
           (name "Description") "Unpolarized capacitor")
         (field
           (name "Footprint") "Capacitor_SMD:C_0805_2012Metric")
@@ -945,7 +1021,7 @@
         (field
           (name "SKiDL Tag") "C6")
         (field
-          (name "SKiDL Line") "controlador_bombas.py:96"))
+          (name "SKiDL Line") "controlador_bombas.py:105"))
       (libsource
         (lib "Device")
         (part "C"))
@@ -961,6 +1037,8 @@
       (footprint "Capacitor_SMD:C_0805_2012Metric")
       (fields
         (field
+          (name "Bloco") "BUCK")
+        (field
           (name "Description") "Unpolarized capacitor")
         (field
           (name "Footprint") "Capacitor_SMD:C_0805_2012Metric")
@@ -969,7 +1047,7 @@
         (field
           (name "SKiDL Tag") "C7")
         (field
-          (name "SKiDL Line") "controlador_bombas.py:96"))
+          (name "SKiDL Line") "controlador_bombas.py:105"))
       (libsource
         (lib "Device")
         (part "C"))
@@ -985,6 +1063,8 @@
       (footprint "Capacitor_SMD:C_0805_2012Metric")
       (fields
         (field
+          (name "Bloco") "ESP")
+        (field
           (name "Description") "Unpolarized capacitor")
         (field
           (name "Footprint") "Capacitor_SMD:C_0805_2012Metric")
@@ -993,7 +1073,7 @@
         (field
           (name "SKiDL Tag") "C8")
         (field
-          (name "SKiDL Line") "controlador_bombas.py:96"))
+          (name "SKiDL Line") "controlador_bombas.py:105"))
       (libsource
         (lib "Device")
         (part "C"))
@@ -1009,6 +1089,8 @@
       (footprint "Capacitor_SMD:C_0603_1608Metric")
       (fields
         (field
+          (name "Bloco") "ESP")
+        (field
           (name "Description") "Unpolarized capacitor")
         (field
           (name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
@@ -1017,7 +1099,7 @@
         (field
           (name "SKiDL Tag") "C9")
         (field
-          (name "SKiDL Line") "controlador_bombas.py:96"))
+          (name "SKiDL Line") "controlador_bombas.py:105"))
       (libsource
         (lib "Device")
         (part "C"))
@@ -1033,6 +1115,8 @@
       (footprint "Diode_SMD:D_SMA")
       (fields
         (field
+          (name "Bloco") "24V")
+        (field
           (name "Description") "Bidirectional transient-voltage-suppression diode")
         (field
           (name "Footprint") "Diode_SMD:D_SMA")
@@ -1041,7 +1125,7 @@
         (field
           (name "SKiDL Tag") "D1")
         (field
-          (name "SKiDL Line") "controlador_bombas.py:96"))
+          (name "SKiDL Line") "controlador_bombas.py:105"))
       (libsource
         (lib "Device")
         (part "D_TVS"))
@@ -1057,6 +1141,8 @@
       (footprint "Package_TO_SOT_SMD:SOT-665")
       (fields
         (field
+          (name "Bloco") "IN17")
+        (field
           (name "Description") "Low capacitance unidirectional quadruple ESD protection diode array, 3.3V, Common Anode, SOT-665")
         (field
           (name "Footprint") "Package_TO_SOT_SMD:SOT-665")
@@ -1065,7 +1151,7 @@
         (field
           (name "SKiDL Tag") "D10")
         (field
-          (name "SKiDL Line") "controlador_bombas.py:96"))
+          (name "SKiDL Line") "controlador_bombas.py:105"))
       (libsource
         (lib "Power_Protection")
         (part "PESD3V3L4UW"))
@@ -1081,6 +1167,8 @@
       (footprint "Package_TO_SOT_SMD:SOT-665")
       (fields
         (field
+          (name "Bloco") "IN21")
+        (field
           (name "Description") "Low capacitance unidirectional quadruple ESD protection diode array, 3.3V, Common Anode, SOT-665")
         (field
           (name "Footprint") "Package_TO_SOT_SMD:SOT-665")
@@ -1089,7 +1177,7 @@
         (field
           (name "SKiDL Tag") "D11")
         (field
-          (name "SKiDL Line") "controlador_bombas.py:96"))
+          (name "SKiDL Line") "controlador_bombas.py:105"))
       (libsource
         (lib "Power_Protection")
         (part "PESD3V3L4UW"))
@@ -1105,6 +1193,8 @@
       (footprint "Package_TO_SOT_SMD:SOT-23")
       (fields
         (field
+          (name "Bloco") "AI")
+        (field
           (name "Description") "Vr 30V, If 200mA, Dual schottky barrier diode, in series, SOT-323")
         (field
           (name "Footprint") "Package_TO_SOT_SMD:SOT-23")
@@ -1113,7 +1203,7 @@
         (field
           (name "SKiDL Tag") "D12")
         (field
-          (name "SKiDL Line") "controlador_bombas.py:96"))
+          (name "SKiDL Line") "controlador_bombas.py:105"))
       (libsource
         (lib "Diode")
         (part "BAT54S"))
@@ -1129,6 +1219,8 @@
       (footprint "Package_TO_SOT_SMD:SOT-23")
       (fields
         (field
+          (name "Bloco") "AI")
+        (field
           (name "Description") "Vr 30V, If 200mA, Dual schottky barrier diode, in series, SOT-323")
         (field
           (name "Footprint") "Package_TO_SOT_SMD:SOT-23")
@@ -1137,7 +1229,7 @@
         (field
           (name "SKiDL Tag") "D13")
         (field
-          (name "SKiDL Line") "controlador_bombas.py:96"))
+          (name "SKiDL Line") "controlador_bombas.py:105"))
       (libsource
         (lib "Diode")
         (part "BAT54S"))
@@ -1153,6 +1245,8 @@
       (footprint "Package_TO_SOT_SMD:SOT-23")
       (fields
         (field
+          (name "Bloco") "RS485")
+        (field
           (name "Description") "7V/12V, 600W Asymmetrical TVS Diode Array, SOT-23")
         (field
           (name "Footprint") "Package_TO_SOT_SMD:SOT-23")
@@ -1161,7 +1255,7 @@
         (field
           (name "SKiDL Tag") "D14")
         (field
-          (name "SKiDL Line") "controlador_bombas.py:96"))
+          (name "SKiDL Line") "controlador_bombas.py:105"))
       (libsource
         (lib "Diode")
         (part "SM712_SOT23"))
@@ -1177,6 +1271,8 @@
       (footprint "Diode_SMD:D_SMA")
       (fields
         (field
+          (name "Bloco") "BUCK")
+        (field
           (name "Description") "Schottky diode")
         (field
           (name "Footprint") "Diode_SMD:D_SMA")
@@ -1185,7 +1281,7 @@
         (field
           (name "SKiDL Tag") "D2")
         (field
-          (name "SKiDL Line") "controlador_bombas.py:96"))
+          (name "SKiDL Line") "controlador_bombas.py:105"))
       (libsource
         (lib "Device")
         (part "D_Schottky"))
@@ -1201,6 +1297,8 @@
       (footprint "Diode_SMD:D_SOD-123")
       (fields
         (field
+          (name "Bloco") "BUCK")
+        (field
           (name "Description") "Schottky diode")
         (field
           (name "Footprint") "Diode_SMD:D_SOD-123")
@@ -1209,7 +1307,7 @@
         (field
           (name "SKiDL Tag") "D3")
         (field
-          (name "SKiDL Line") "controlador_bombas.py:96"))
+          (name "SKiDL Line") "controlador_bombas.py:105"))
       (libsource
         (lib "Device")
         (part "D_Schottky"))
@@ -1225,6 +1323,8 @@
       (footprint "LED_SMD:LED_0603_1608Metric")
       (fields
         (field
+          (name "Bloco") "LED")
+        (field
           (name "Description") "Light emitting diode")
         (field
           (name "Footprint") "LED_SMD:LED_0603_1608Metric")
@@ -1233,7 +1333,7 @@
         (field
           (name "SKiDL Tag") "D4")
         (field
-          (name "SKiDL Line") "controlador_bombas.py:96"))
+          (name "SKiDL Line") "controlador_bombas.py:105"))
       (libsource
         (lib "Device")
         (part "LED"))
@@ -1249,6 +1349,8 @@
       (footprint "LED_SMD:LED_0603_1608Metric")
       (fields
         (field
+          (name "Bloco") "LED")
+        (field
           (name "Description") "Light emitting diode")
         (field
           (name "Footprint") "LED_SMD:LED_0603_1608Metric")
@@ -1257,7 +1359,7 @@
         (field
           (name "SKiDL Tag") "D5")
         (field
-          (name "SKiDL Line") "controlador_bombas.py:96"))
+          (name "SKiDL Line") "controlador_bombas.py:105"))
       (libsource
         (lib "Device")
         (part "LED"))
@@ -1273,6 +1375,8 @@
       (footprint "Package_TO_SOT_SMD:SOT-665")
       (fields
         (field
+          (name "Bloco") "IN1")
+        (field
           (name "Description") "Low capacitance unidirectional quadruple ESD protection diode array, 3.3V, Common Anode, SOT-665")
         (field
           (name "Footprint") "Package_TO_SOT_SMD:SOT-665")
@@ -1281,7 +1385,7 @@
         (field
           (name "SKiDL Tag") "D6")
         (field
-          (name "SKiDL Line") "controlador_bombas.py:96"))
+          (name "SKiDL Line") "controlador_bombas.py:105"))
       (libsource
         (lib "Power_Protection")
         (part "PESD3V3L4UW"))
@@ -1297,6 +1401,8 @@
       (footprint "Package_TO_SOT_SMD:SOT-665")
       (fields
         (field
+          (name "Bloco") "IN5")
+        (field
           (name "Description") "Low capacitance unidirectional quadruple ESD protection diode array, 3.3V, Common Anode, SOT-665")
         (field
           (name "Footprint") "Package_TO_SOT_SMD:SOT-665")
@@ -1305,7 +1411,7 @@
         (field
           (name "SKiDL Tag") "D7")
         (field
-          (name "SKiDL Line") "controlador_bombas.py:96"))
+          (name "SKiDL Line") "controlador_bombas.py:105"))
       (libsource
         (lib "Power_Protection")
         (part "PESD3V3L4UW"))
@@ -1321,6 +1427,8 @@
       (footprint "Package_TO_SOT_SMD:SOT-665")
       (fields
         (field
+          (name "Bloco") "IN9")
+        (field
           (name "Description") "Low capacitance unidirectional quadruple ESD protection diode array, 3.3V, Common Anode, SOT-665")
         (field
           (name "Footprint") "Package_TO_SOT_SMD:SOT-665")
@@ -1329,7 +1437,7 @@
         (field
           (name "SKiDL Tag") "D8")
         (field
-          (name "SKiDL Line") "controlador_bombas.py:96"))
+          (name "SKiDL Line") "controlador_bombas.py:105"))
       (libsource
         (lib "Power_Protection")
         (part "PESD3V3L4UW"))
@@ -1345,6 +1453,8 @@
       (footprint "Package_TO_SOT_SMD:SOT-665")
       (fields
         (field
+          (name "Bloco") "IN13")
+        (field
           (name "Description") "Low capacitance unidirectional quadruple ESD protection diode array, 3.3V, Common Anode, SOT-665")
         (field
           (name "Footprint") "Package_TO_SOT_SMD:SOT-665")
@@ -1353,7 +1463,7 @@
         (field
           (name "SKiDL Tag") "D9")
         (field
-          (name "SKiDL Line") "controlador_bombas.py:96"))
+          (name "SKiDL Line") "controlador_bombas.py:105"))
       (libsource
         (lib "Power_Protection")
         (part "PESD3V3L4UW"))
@@ -1369,6 +1479,8 @@
       (footprint "Fuse:Fuse_Littelfuse_395Series")
       (fields
         (field
+          (name "Bloco") "REDE")
+        (field
           (name "Description") "Fuse")
         (field
           (name "Footprint") "Fuse:Fuse_Littelfuse_395Series")
@@ -1377,34 +1489,10 @@
         (field
           (name "SKiDL Tag") "F1")
         (field
-          (name "SKiDL Line") "controlador_bombas.py:96"))
+          (name "SKiDL Line") "controlador_bombas.py:105"))
       (libsource
         (lib "Device")
         (part "Fuse"))
-      (sheetpath
-        (names "/")
-        (tstamps "/"))
-      (component_classes)
-      (tstamps "c8376089-30f9-5993-9f79-3ca96ebaa282"))
-    (comp
-      (ref "F1_1")
-      (value "PTC 200mA 30V")
-      (description "Resettable fuse, polymeric positive temperature coefficient")
-      (footprint "Fuse:Fuse_1206_3216Metric")
-      (fields
-        (field
-          (name "Description") "Resettable fuse, polymeric positive temperature coefficient")
-        (field
-          (name "Footprint") "Fuse:Fuse_1206_3216Metric")
-        (field
-          (name "Datasheet"))
-        (field
-          (name "SKiDL Tag") "F1")
-        (field
-          (name "SKiDL Line") "controlador_bombas.py:96"))
-      (libsource
-        (lib "Device")
-        (part "Polyfuse"))
       (sheetpath
         (names "/")
         (tstamps "/"))
@@ -1417,6 +1505,8 @@
       (footprint "Fuse:Fuse_1206_3216Metric")
       (fields
         (field
+          (name "Bloco") "PTC")
+        (field
           (name "Description") "Resettable fuse, polymeric positive temperature coefficient")
         (field
           (name "Footprint") "Fuse:Fuse_1206_3216Metric")
@@ -1425,7 +1515,7 @@
         (field
           (name "SKiDL Tag") "F2")
         (field
-          (name "SKiDL Line") "controlador_bombas.py:96"))
+          (name "SKiDL Line") "controlador_bombas.py:105"))
       (libsource
         (lib "Device")
         (part "Polyfuse"))
@@ -1441,6 +1531,8 @@
       (footprint "Fuse:Fuse_1206_3216Metric")
       (fields
         (field
+          (name "Bloco") "PTC")
+        (field
           (name "Description") "Resettable fuse, polymeric positive temperature coefficient")
         (field
           (name "Footprint") "Fuse:Fuse_1206_3216Metric")
@@ -1449,7 +1541,7 @@
         (field
           (name "SKiDL Tag") "F3")
         (field
-          (name "SKiDL Line") "controlador_bombas.py:96"))
+          (name "SKiDL Line") "controlador_bombas.py:105"))
       (libsource
         (lib "Device")
         (part "Polyfuse"))
@@ -1459,11 +1551,39 @@
       (component_classes)
       (tstamps "296c9e59-f23f-5244-bd68-ee864434cb70"))
     (comp
+      (ref "F4")
+      (value "PTC 200mA 30V")
+      (description "Resettable fuse, polymeric positive temperature coefficient")
+      (footprint "Fuse:Fuse_1206_3216Metric")
+      (fields
+        (field
+          (name "Bloco") "PTC")
+        (field
+          (name "Description") "Resettable fuse, polymeric positive temperature coefficient")
+        (field
+          (name "Footprint") "Fuse:Fuse_1206_3216Metric")
+        (field
+          (name "Datasheet"))
+        (field
+          (name "SKiDL Tag") "F4")
+        (field
+          (name "SKiDL Line") "controlador_bombas.py:105"))
+      (libsource
+        (lib "Device")
+        (part "Polyfuse"))
+      (sheetpath
+        (names "/")
+        (tstamps "/"))
+      (component_classes)
+      (tstamps "1b6fd1f3-7cee-5c2e-9767-3ecaefdc58a0"))
+    (comp
       (ref "H1")
       (value "M3")
       (description "Mounting Hole without connection")
       (footprint "MountingHole:MountingHole_3.2mm_M3")
       (fields
+        (field
+          (name "Bloco") "FURO")
         (field
           (name "Description") "Mounting Hole without connection")
         (field
@@ -1473,7 +1593,7 @@
         (field
           (name "SKiDL Tag") "H1")
         (field
-          (name "SKiDL Line") "controlador_bombas.py:96"))
+          (name "SKiDL Line") "controlador_bombas.py:105"))
       (libsource
         (lib "Mechanical")
         (part "MountingHole"))
@@ -1489,6 +1609,8 @@
       (footprint "MountingHole:MountingHole_3.2mm_M3")
       (fields
         (field
+          (name "Bloco") "FURO")
+        (field
           (name "Description") "Mounting Hole without connection")
         (field
           (name "Footprint") "MountingHole:MountingHole_3.2mm_M3")
@@ -1497,7 +1619,7 @@
         (field
           (name "SKiDL Tag") "H2")
         (field
-          (name "SKiDL Line") "controlador_bombas.py:96"))
+          (name "SKiDL Line") "controlador_bombas.py:105"))
       (libsource
         (lib "Mechanical")
         (part "MountingHole"))
@@ -1513,6 +1635,8 @@
       (footprint "MountingHole:MountingHole_3.2mm_M3")
       (fields
         (field
+          (name "Bloco") "FURO")
+        (field
           (name "Description") "Mounting Hole without connection")
         (field
           (name "Footprint") "MountingHole:MountingHole_3.2mm_M3")
@@ -1521,7 +1645,7 @@
         (field
           (name "SKiDL Tag") "H3")
         (field
-          (name "SKiDL Line") "controlador_bombas.py:96"))
+          (name "SKiDL Line") "controlador_bombas.py:105"))
       (libsource
         (lib "Mechanical")
         (part "MountingHole"))
@@ -1537,6 +1661,8 @@
       (footprint "MountingHole:MountingHole_3.2mm_M3")
       (fields
         (field
+          (name "Bloco") "FURO")
+        (field
           (name "Description") "Mounting Hole without connection")
         (field
           (name "Footprint") "MountingHole:MountingHole_3.2mm_M3")
@@ -1545,7 +1671,7 @@
         (field
           (name "SKiDL Tag") "H4")
         (field
-          (name "SKiDL Line") "controlador_bombas.py:96"))
+          (name "SKiDL Line") "controlador_bombas.py:105"))
       (libsource
         (lib "Mechanical")
         (part "MountingHole"))
@@ -1561,6 +1687,8 @@
       (footprint "TerminalBlock_Phoenix:TerminalBlock_Phoenix_MPT-0,5-12-2.54_1x12_P2.54mm_Horizontal")
       (fields
         (field
+          (name "Bloco") "BORNES_IN")
+        (field
           (name "Description") "Generic screw terminal, single row, 01x12, script generated (kicad-library-utils/schlib/autogen/connector/)")
         (field
           (name "Footprint") "TerminalBlock_Phoenix:TerminalBlock_Phoenix_MPT-0,5-12-2.54_1x12_P2.54mm_Horizontal")
@@ -1569,7 +1697,7 @@
         (field
           (name "SKiDL Tag") "J1")
         (field
-          (name "SKiDL Line") "controlador_bombas.py:96"))
+          (name "SKiDL Line") "controlador_bombas.py:105"))
       (libsource
         (lib "Connector")
         (part "Screw_Terminal_01x12"))
@@ -1585,6 +1713,8 @@
       (footprint "TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-1,5-2-5.08_1x02_P5.08mm_Horizontal")
       (fields
         (field
+          (name "Bloco") "REDE")
+        (field
           (name "Description") "Generic screw terminal, single row, 01x02, script generated (kicad-library-utils/schlib/autogen/connector/)")
         (field
           (name "Footprint") "TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-1,5-2-5.08_1x02_P5.08mm_Horizontal")
@@ -1593,7 +1723,7 @@
         (field
           (name "SKiDL Tag") "J10")
         (field
-          (name "SKiDL Line") "controlador_bombas.py:96"))
+          (name "SKiDL Line") "controlador_bombas.py:105"))
       (libsource
         (lib "Connector")
         (part "Screw_Terminal_01x02"))
@@ -1609,6 +1739,8 @@
       (footprint "TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-1,5-2-5.08_1x02_P5.08mm_Horizontal")
       (fields
         (field
+          (name "Bloco") "RELE1")
+        (field
           (name "Description") "Generic screw terminal, single row, 01x02, script generated (kicad-library-utils/schlib/autogen/connector/)")
         (field
           (name "Footprint") "TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-1,5-2-5.08_1x02_P5.08mm_Horizontal")
@@ -1617,7 +1749,7 @@
         (field
           (name "SKiDL Tag") "J11")
         (field
-          (name "SKiDL Line") "controlador_bombas.py:96"))
+          (name "SKiDL Line") "controlador_bombas.py:105"))
       (libsource
         (lib "Connector")
         (part "Screw_Terminal_01x02"))
@@ -1633,6 +1765,8 @@
       (footprint "TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-1,5-2-5.08_1x02_P5.08mm_Horizontal")
       (fields
         (field
+          (name "Bloco") "RELE2")
+        (field
           (name "Description") "Generic screw terminal, single row, 01x02, script generated (kicad-library-utils/schlib/autogen/connector/)")
         (field
           (name "Footprint") "TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-1,5-2-5.08_1x02_P5.08mm_Horizontal")
@@ -1641,7 +1775,7 @@
         (field
           (name "SKiDL Tag") "J12")
         (field
-          (name "SKiDL Line") "controlador_bombas.py:96"))
+          (name "SKiDL Line") "controlador_bombas.py:105"))
       (libsource
         (lib "Connector")
         (part "Screw_Terminal_01x02"))
@@ -1657,6 +1791,8 @@
       (footprint "TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-1,5-2-5.08_1x02_P5.08mm_Horizontal")
       (fields
         (field
+          (name "Bloco") "RELE3")
+        (field
           (name "Description") "Generic screw terminal, single row, 01x02, script generated (kicad-library-utils/schlib/autogen/connector/)")
         (field
           (name "Footprint") "TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-1,5-2-5.08_1x02_P5.08mm_Horizontal")
@@ -1665,7 +1801,7 @@
         (field
           (name "SKiDL Tag") "J13")
         (field
-          (name "SKiDL Line") "controlador_bombas.py:96"))
+          (name "SKiDL Line") "controlador_bombas.py:105"))
       (libsource
         (lib "Connector")
         (part "Screw_Terminal_01x02"))
@@ -1681,6 +1817,8 @@
       (footprint "TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-1,5-2-5.08_1x02_P5.08mm_Horizontal")
       (fields
         (field
+          (name "Bloco") "RELE4")
+        (field
           (name "Description") "Generic screw terminal, single row, 01x02, script generated (kicad-library-utils/schlib/autogen/connector/)")
         (field
           (name "Footprint") "TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-1,5-2-5.08_1x02_P5.08mm_Horizontal")
@@ -1689,7 +1827,7 @@
         (field
           (name "SKiDL Tag") "J14")
         (field
-          (name "SKiDL Line") "controlador_bombas.py:96"))
+          (name "SKiDL Line") "controlador_bombas.py:105"))
       (libsource
         (lib "Connector")
         (part "Screw_Terminal_01x02"))
@@ -1705,6 +1843,8 @@
       (footprint "TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-1,5-2-5.08_1x02_P5.08mm_Horizontal")
       (fields
         (field
+          (name "Bloco") "RELE5")
+        (field
           (name "Description") "Generic screw terminal, single row, 01x02, script generated (kicad-library-utils/schlib/autogen/connector/)")
         (field
           (name "Footprint") "TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-1,5-2-5.08_1x02_P5.08mm_Horizontal")
@@ -1713,7 +1853,7 @@
         (field
           (name "SKiDL Tag") "J15")
         (field
-          (name "SKiDL Line") "controlador_bombas.py:96"))
+          (name "SKiDL Line") "controlador_bombas.py:105"))
       (libsource
         (lib "Connector")
         (part "Screw_Terminal_01x02"))
@@ -1729,6 +1869,8 @@
       (footprint "TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-1,5-2-5.08_1x02_P5.08mm_Horizontal")
       (fields
         (field
+          (name "Bloco") "RELE6")
+        (field
           (name "Description") "Generic screw terminal, single row, 01x02, script generated (kicad-library-utils/schlib/autogen/connector/)")
         (field
           (name "Footprint") "TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-1,5-2-5.08_1x02_P5.08mm_Horizontal")
@@ -1737,7 +1879,7 @@
         (field
           (name "SKiDL Tag") "J16")
         (field
-          (name "SKiDL Line") "controlador_bombas.py:96"))
+          (name "SKiDL Line") "controlador_bombas.py:105"))
       (libsource
         (lib "Connector")
         (part "Screw_Terminal_01x02"))
@@ -1753,6 +1895,8 @@
       (footprint "TerminalBlock_Phoenix:TerminalBlock_Phoenix_MPT-0,5-12-2.54_1x12_P2.54mm_Horizontal")
       (fields
         (field
+          (name "Bloco") "BORNES_IN")
+        (field
           (name "Description") "Generic screw terminal, single row, 01x12, script generated (kicad-library-utils/schlib/autogen/connector/)")
         (field
           (name "Footprint") "TerminalBlock_Phoenix:TerminalBlock_Phoenix_MPT-0,5-12-2.54_1x12_P2.54mm_Horizontal")
@@ -1761,7 +1905,7 @@
         (field
           (name "SKiDL Tag") "J2")
         (field
-          (name "SKiDL Line") "controlador_bombas.py:96"))
+          (name "SKiDL Line") "controlador_bombas.py:105"))
       (libsource
         (lib "Connector")
         (part "Screw_Terminal_01x12"))
@@ -1777,6 +1921,8 @@
       (footprint "TerminalBlock_Phoenix:TerminalBlock_Phoenix_MPT-0,5-12-2.54_1x12_P2.54mm_Horizontal")
       (fields
         (field
+          (name "Bloco") "BORNES_IN")
+        (field
           (name "Description") "Generic screw terminal, single row, 01x12, script generated (kicad-library-utils/schlib/autogen/connector/)")
         (field
           (name "Footprint") "TerminalBlock_Phoenix:TerminalBlock_Phoenix_MPT-0,5-12-2.54_1x12_P2.54mm_Horizontal")
@@ -1785,7 +1931,7 @@
         (field
           (name "SKiDL Tag") "J3")
         (field
-          (name "SKiDL Line") "controlador_bombas.py:96"))
+          (name "SKiDL Line") "controlador_bombas.py:105"))
       (libsource
         (lib "Connector")
         (part "Screw_Terminal_01x12"))
@@ -1801,6 +1947,8 @@
       (footprint "TerminalBlock_Phoenix:TerminalBlock_Phoenix_MPT-0,5-12-2.54_1x12_P2.54mm_Horizontal")
       (fields
         (field
+          (name "Bloco") "BORNES_IN")
+        (field
           (name "Description") "Generic screw terminal, single row, 01x12, script generated (kicad-library-utils/schlib/autogen/connector/)")
         (field
           (name "Footprint") "TerminalBlock_Phoenix:TerminalBlock_Phoenix_MPT-0,5-12-2.54_1x12_P2.54mm_Horizontal")
@@ -1809,7 +1957,7 @@
         (field
           (name "SKiDL Tag") "J4")
         (field
-          (name "SKiDL Line") "controlador_bombas.py:96"))
+          (name "SKiDL Line") "controlador_bombas.py:105"))
       (libsource
         (lib "Connector")
         (part "Screw_Terminal_01x12"))
@@ -1825,6 +1973,8 @@
       (footprint "TerminalBlock_Phoenix:TerminalBlock_Phoenix_MPT-0,5-12-2.54_1x12_P2.54mm_Horizontal")
       (fields
         (field
+          (name "Bloco") "BORNES_IN")
+        (field
           (name "Description") "Generic screw terminal, single row, 01x12, script generated (kicad-library-utils/schlib/autogen/connector/)")
         (field
           (name "Footprint") "TerminalBlock_Phoenix:TerminalBlock_Phoenix_MPT-0,5-12-2.54_1x12_P2.54mm_Horizontal")
@@ -1833,7 +1983,7 @@
         (field
           (name "SKiDL Tag") "J5")
         (field
-          (name "SKiDL Line") "controlador_bombas.py:96"))
+          (name "SKiDL Line") "controlador_bombas.py:105"))
       (libsource
         (lib "Connector")
         (part "Screw_Terminal_01x12"))
@@ -1849,6 +1999,8 @@
       (footprint "TerminalBlock_Phoenix:TerminalBlock_Phoenix_MPT-0,5-12-2.54_1x12_P2.54mm_Horizontal")
       (fields
         (field
+          (name "Bloco") "BORNES_IN")
+        (field
           (name "Description") "Generic screw terminal, single row, 01x12, script generated (kicad-library-utils/schlib/autogen/connector/)")
         (field
           (name "Footprint") "TerminalBlock_Phoenix:TerminalBlock_Phoenix_MPT-0,5-12-2.54_1x12_P2.54mm_Horizontal")
@@ -1857,7 +2009,7 @@
         (field
           (name "SKiDL Tag") "J6")
         (field
-          (name "SKiDL Line") "controlador_bombas.py:96"))
+          (name "SKiDL Line") "controlador_bombas.py:105"))
       (libsource
         (lib "Connector")
         (part "Screw_Terminal_01x12"))
@@ -1873,6 +2025,8 @@
       (footprint "TerminalBlock_Phoenix:TerminalBlock_Phoenix_PT-1,5-4-3.5-H_1x04_P3.50mm_Horizontal")
       (fields
         (field
+          (name "Bloco") "AI")
+        (field
           (name "Description") "Generic screw terminal, single row, 01x04, script generated (kicad-library-utils/schlib/autogen/connector/)")
         (field
           (name "Footprint") "TerminalBlock_Phoenix:TerminalBlock_Phoenix_PT-1,5-4-3.5-H_1x04_P3.50mm_Horizontal")
@@ -1881,7 +2035,7 @@
         (field
           (name "SKiDL Tag") "J7")
         (field
-          (name "SKiDL Line") "controlador_bombas.py:96"))
+          (name "SKiDL Line") "controlador_bombas.py:105"))
       (libsource
         (lib "Connector")
         (part "Screw_Terminal_01x04"))
@@ -1897,6 +2051,8 @@
       (footprint "TerminalBlock_Phoenix:TerminalBlock_Phoenix_PT-1,5-3-3.5-H_1x03_P3.50mm_Horizontal")
       (fields
         (field
+          (name "Bloco") "RS485")
+        (field
           (name "Description") "Generic screw terminal, single row, 01x03, script generated (kicad-library-utils/schlib/autogen/connector/)")
         (field
           (name "Footprint") "TerminalBlock_Phoenix:TerminalBlock_Phoenix_PT-1,5-3-3.5-H_1x03_P3.50mm_Horizontal")
@@ -1905,7 +2061,7 @@
         (field
           (name "SKiDL Tag") "J8")
         (field
-          (name "SKiDL Line") "controlador_bombas.py:96"))
+          (name "SKiDL Line") "controlador_bombas.py:105"))
       (libsource
         (lib "Connector")
         (part "Screw_Terminal_01x03"))
@@ -1921,6 +2077,8 @@
       (footprint "Connector_USB:USB_C_Receptacle_HRO_TYPE-C-31-M-12")
       (fields
         (field
+          (name "Bloco") "USB")
+        (field
           (name "Description") "USB 2.0-only 16P Type-C Receptacle connector")
         (field
           (name "Footprint") "Connector_USB:USB_C_Receptacle_HRO_TYPE-C-31-M-12")
@@ -1929,7 +2087,7 @@
         (field
           (name "SKiDL Tag") "J9")
         (field
-          (name "SKiDL Line") "controlador_bombas.py:96"))
+          (name "SKiDL Line") "controlador_bombas.py:105"))
       (libsource
         (lib "Connector")
         (part "USB_C_Receptacle_USB2.0_16P"))
@@ -1945,6 +2103,8 @@
       (footprint "Jumper:SolderJumper-2_P1.3mm_Open_RoundedPad1.0x1.5mm")
       (fields
         (field
+          (name "Bloco") "RS485")
+        (field
           (name "Description") "Solder Jumper, 2-pole, open")
         (field
           (name "Footprint") "Jumper:SolderJumper-2_P1.3mm_Open_RoundedPad1.0x1.5mm")
@@ -1953,7 +2113,7 @@
         (field
           (name "SKiDL Tag") "JP1")
         (field
-          (name "SKiDL Line") "controlador_bombas.py:96"))
+          (name "SKiDL Line") "controlador_bombas.py:105"))
       (libsource
         (lib "Jumper")
         (part "SolderJumper_2_Open"))
@@ -1969,6 +2129,8 @@
       (footprint "Relay_THT:Relay_SPDT_Omron-G5LE-1")
       (fields
         (field
+          (name "Bloco") "RELE1")
+        (field
           (name "Description") "Omron G5LE relay, Miniature Single Pole, SPDT, 10A")
         (field
           (name "Footprint") "Relay_THT:Relay_SPDT_Omron-G5LE-1")
@@ -1977,7 +2139,7 @@
         (field
           (name "SKiDL Tag") "K1")
         (field
-          (name "SKiDL Line") "controlador_bombas.py:96"))
+          (name "SKiDL Line") "controlador_bombas.py:105"))
       (libsource
         (lib "Relay")
         (part "G5LE-1"))
@@ -1993,6 +2155,8 @@
       (footprint "Relay_THT:Relay_SPDT_Omron-G5LE-1")
       (fields
         (field
+          (name "Bloco") "RELE2")
+        (field
           (name "Description") "Omron G5LE relay, Miniature Single Pole, SPDT, 10A")
         (field
           (name "Footprint") "Relay_THT:Relay_SPDT_Omron-G5LE-1")
@@ -2001,7 +2165,7 @@
         (field
           (name "SKiDL Tag") "K2")
         (field
-          (name "SKiDL Line") "controlador_bombas.py:96"))
+          (name "SKiDL Line") "controlador_bombas.py:105"))
       (libsource
         (lib "Relay")
         (part "G5LE-1"))
@@ -2017,6 +2181,8 @@
       (footprint "Relay_THT:Relay_SPDT_Omron-G5LE-1")
       (fields
         (field
+          (name "Bloco") "RELE3")
+        (field
           (name "Description") "Omron G5LE relay, Miniature Single Pole, SPDT, 10A")
         (field
           (name "Footprint") "Relay_THT:Relay_SPDT_Omron-G5LE-1")
@@ -2025,7 +2191,7 @@
         (field
           (name "SKiDL Tag") "K3")
         (field
-          (name "SKiDL Line") "controlador_bombas.py:96"))
+          (name "SKiDL Line") "controlador_bombas.py:105"))
       (libsource
         (lib "Relay")
         (part "G5LE-1"))
@@ -2041,6 +2207,8 @@
       (footprint "Relay_THT:Relay_SPDT_Omron-G5LE-1")
       (fields
         (field
+          (name "Bloco") "RELE4")
+        (field
           (name "Description") "Omron G5LE relay, Miniature Single Pole, SPDT, 10A")
         (field
           (name "Footprint") "Relay_THT:Relay_SPDT_Omron-G5LE-1")
@@ -2049,7 +2217,7 @@
         (field
           (name "SKiDL Tag") "K4")
         (field
-          (name "SKiDL Line") "controlador_bombas.py:96"))
+          (name "SKiDL Line") "controlador_bombas.py:105"))
       (libsource
         (lib "Relay")
         (part "G5LE-1"))
@@ -2065,6 +2233,8 @@
       (footprint "Relay_THT:Relay_SPDT_Omron-G5LE-1")
       (fields
         (field
+          (name "Bloco") "RELE5")
+        (field
           (name "Description") "Omron G5LE relay, Miniature Single Pole, SPDT, 10A")
         (field
           (name "Footprint") "Relay_THT:Relay_SPDT_Omron-G5LE-1")
@@ -2073,7 +2243,7 @@
         (field
           (name "SKiDL Tag") "K5")
         (field
-          (name "SKiDL Line") "controlador_bombas.py:96"))
+          (name "SKiDL Line") "controlador_bombas.py:105"))
       (libsource
         (lib "Relay")
         (part "G5LE-1"))
@@ -2089,6 +2259,8 @@
       (footprint "Relay_THT:Relay_SPDT_Omron-G5LE-1")
       (fields
         (field
+          (name "Bloco") "RELE6")
+        (field
           (name "Description") "Omron G5LE relay, Miniature Single Pole, SPDT, 10A")
         (field
           (name "Footprint") "Relay_THT:Relay_SPDT_Omron-G5LE-1")
@@ -2097,7 +2269,7 @@
         (field
           (name "SKiDL Tag") "K6")
         (field
-          (name "SKiDL Line") "controlador_bombas.py:96"))
+          (name "SKiDL Line") "controlador_bombas.py:105"))
       (libsource
         (lib "Relay")
         (part "G5LE-1"))
@@ -2113,6 +2285,8 @@
       (footprint "Inductor_SMD:L_Bourns_SRN6045TA")
       (fields
         (field
+          (name "Bloco") "BUCK")
+        (field
           (name "Description") "Inductor")
         (field
           (name "Footprint") "Inductor_SMD:L_Bourns_SRN6045TA")
@@ -2121,7 +2295,7 @@
         (field
           (name "SKiDL Tag") "L1")
         (field
-          (name "SKiDL Line") "controlador_bombas.py:96"))
+          (name "SKiDL Line") "controlador_bombas.py:105"))
       (libsource
         (lib "Device")
         (part "L"))
@@ -2137,6 +2311,8 @@
       (footprint "Converter_ACDC:Converter_ACDC_MeanWell_IRM-10-xx_THT")
       (fields
         (field
+          (name "Bloco") "REDE")
+        (field
           (name "Description") "24V, 420mA, 10.08W, Isolated, AC-DC, 222A(IRM10)")
         (field
           (name "Footprint") "Converter_ACDC:Converter_ACDC_MeanWell_IRM-10-xx_THT")
@@ -2145,7 +2321,7 @@
         (field
           (name "SKiDL Tag") "PS1")
         (field
-          (name "SKiDL Line") "controlador_bombas.py:96"))
+          (name "SKiDL Line") "controlador_bombas.py:105"))
       (libsource
         (lib "Converter_ACDC")
         (part "IRM-10-24"))
@@ -2161,6 +2337,8 @@
       (footprint "Resistor_SMD:R_0603_1608Metric")
       (fields
         (field
+          (name "Bloco") "ESP")
+        (field
           (name "Description") "Resistor")
         (field
           (name "Footprint") "Resistor_SMD:R_0603_1608Metric")
@@ -2169,7 +2347,7 @@
         (field
           (name "SKiDL Tag") "R1")
         (field
-          (name "SKiDL Line") "controlador_bombas.py:96"))
+          (name "SKiDL Line") "controlador_bombas.py:105"))
       (libsource
         (lib "Device")
         (part "R"))
@@ -2185,6 +2363,8 @@
       (footprint "Resistor_SMD:R_0603_1608Metric")
       (fields
         (field
+          (name "Bloco") "I2C")
+        (field
           (name "Description") "Resistor")
         (field
           (name "Footprint") "Resistor_SMD:R_0603_1608Metric")
@@ -2193,7 +2373,7 @@
         (field
           (name "SKiDL Tag") "R10")
         (field
-          (name "SKiDL Line") "controlador_bombas.py:96"))
+          (name "SKiDL Line") "controlador_bombas.py:105"))
       (libsource
         (lib "Device")
         (part "R"))
@@ -2209,6 +2389,8 @@
       (footprint "Resistor_SMD:R_0603_1608Metric")
       (fields
         (field
+          (name "Bloco") "I2C")
+        (field
           (name "Description") "Resistor")
         (field
           (name "Footprint") "Resistor_SMD:R_0603_1608Metric")
@@ -2217,7 +2399,7 @@
         (field
           (name "SKiDL Tag") "R11")
         (field
-          (name "SKiDL Line") "controlador_bombas.py:96"))
+          (name "SKiDL Line") "controlador_bombas.py:105"))
       (libsource
         (lib "Device")
         (part "R"))
@@ -2233,6 +2415,8 @@
       (footprint "Resistor_SMD:R_0603_1608Metric")
       (fields
         (field
+          (name "Bloco") "I2C")
+        (field
           (name "Description") "Resistor")
         (field
           (name "Footprint") "Resistor_SMD:R_0603_1608Metric")
@@ -2241,7 +2425,7 @@
         (field
           (name "SKiDL Tag") "R12")
         (field
-          (name "SKiDL Line") "controlador_bombas.py:96"))
+          (name "SKiDL Line") "controlador_bombas.py:105"))
       (libsource
         (lib "Device")
         (part "R"))
@@ -2257,6 +2441,8 @@
       (footprint "Resistor_SMD:R_0603_1608Metric")
       (fields
         (field
+          (name "Bloco") "LED")
+        (field
           (name "Description") "Resistor")
         (field
           (name "Footprint") "Resistor_SMD:R_0603_1608Metric")
@@ -2265,7 +2451,7 @@
         (field
           (name "SKiDL Tag") "R13")
         (field
-          (name "SKiDL Line") "controlador_bombas.py:96"))
+          (name "SKiDL Line") "controlador_bombas.py:105"))
       (libsource
         (lib "Device")
         (part "R"))
@@ -2281,6 +2467,8 @@
       (footprint "Resistor_SMD:R_0603_1608Metric")
       (fields
         (field
+          (name "Bloco") "LED")
+        (field
           (name "Description") "Resistor")
         (field
           (name "Footprint") "Resistor_SMD:R_0603_1608Metric")
@@ -2289,7 +2477,7 @@
         (field
           (name "SKiDL Tag") "R14")
         (field
-          (name "SKiDL Line") "controlador_bombas.py:96"))
+          (name "SKiDL Line") "controlador_bombas.py:105"))
       (libsource
         (lib "Device")
         (part "R"))
@@ -2305,6 +2493,8 @@
       (footprint "Resistor_SMD:R_0603_1608Metric")
       (fields
         (field
+          (name "Bloco") "USB")
+        (field
           (name "Description") "Resistor")
         (field
           (name "Footprint") "Resistor_SMD:R_0603_1608Metric")
@@ -2313,7 +2503,7 @@
         (field
           (name "SKiDL Tag") "R15")
         (field
-          (name "SKiDL Line") "controlador_bombas.py:96"))
+          (name "SKiDL Line") "controlador_bombas.py:105"))
       (libsource
         (lib "Device")
         (part "R"))
@@ -2329,6 +2519,8 @@
       (footprint "Resistor_SMD:R_0603_1608Metric")
       (fields
         (field
+          (name "Bloco") "USB")
+        (field
           (name "Description") "Resistor")
         (field
           (name "Footprint") "Resistor_SMD:R_0603_1608Metric")
@@ -2337,7 +2529,7 @@
         (field
           (name "SKiDL Tag") "R16")
         (field
-          (name "SKiDL Line") "controlador_bombas.py:96"))
+          (name "SKiDL Line") "controlador_bombas.py:105"))
       (libsource
         (lib "Device")
         (part "R"))
@@ -2353,6 +2545,8 @@
       (footprint "Resistor_SMD:R_0603_1608Metric")
       (fields
         (field
+          (name "Bloco") "MCP")
+        (field
           (name "Description") "Resistor")
         (field
           (name "Footprint") "Resistor_SMD:R_0603_1608Metric")
@@ -2361,7 +2555,7 @@
         (field
           (name "SKiDL Tag") "R17")
         (field
-          (name "SKiDL Line") "controlador_bombas.py:96"))
+          (name "SKiDL Line") "controlador_bombas.py:105"))
       (libsource
         (lib "Device")
         (part "R"))
@@ -2377,6 +2571,8 @@
       (footprint "Resistor_SMD:R_0603_1608Metric")
       (fields
         (field
+          (name "Bloco") "IN1")
+        (field
           (name "Description") "Resistor")
         (field
           (name "Footprint") "Resistor_SMD:R_0603_1608Metric")
@@ -2385,7 +2581,7 @@
         (field
           (name "SKiDL Tag") "R18")
         (field
-          (name "SKiDL Line") "controlador_bombas.py:96"))
+          (name "SKiDL Line") "controlador_bombas.py:105"))
       (libsource
         (lib "Device")
         (part "R"))
@@ -2401,6 +2597,8 @@
       (footprint "Resistor_SMD:R_0603_1608Metric")
       (fields
         (field
+          (name "Bloco") "IN1")
+        (field
           (name "Description") "Resistor")
         (field
           (name "Footprint") "Resistor_SMD:R_0603_1608Metric")
@@ -2409,7 +2607,7 @@
         (field
           (name "SKiDL Tag") "R19")
         (field
-          (name "SKiDL Line") "controlador_bombas.py:96"))
+          (name "SKiDL Line") "controlador_bombas.py:105"))
       (libsource
         (lib "Device")
         (part "R"))
@@ -2425,6 +2623,8 @@
       (footprint "Resistor_SMD:R_0603_1608Metric")
       (fields
         (field
+          (name "Bloco") "ESP")
+        (field
           (name "Description") "Resistor")
         (field
           (name "Footprint") "Resistor_SMD:R_0603_1608Metric")
@@ -2433,7 +2633,7 @@
         (field
           (name "SKiDL Tag") "R2")
         (field
-          (name "SKiDL Line") "controlador_bombas.py:96"))
+          (name "SKiDL Line") "controlador_bombas.py:105"))
       (libsource
         (lib "Device")
         (part "R"))
@@ -2449,6 +2649,8 @@
       (footprint "Resistor_SMD:R_0603_1608Metric")
       (fields
         (field
+          (name "Bloco") "IN2")
+        (field
           (name "Description") "Resistor")
         (field
           (name "Footprint") "Resistor_SMD:R_0603_1608Metric")
@@ -2457,7 +2659,7 @@
         (field
           (name "SKiDL Tag") "R20")
         (field
-          (name "SKiDL Line") "controlador_bombas.py:96"))
+          (name "SKiDL Line") "controlador_bombas.py:105"))
       (libsource
         (lib "Device")
         (part "R"))
@@ -2473,6 +2675,8 @@
       (footprint "Resistor_SMD:R_0603_1608Metric")
       (fields
         (field
+          (name "Bloco") "IN2")
+        (field
           (name "Description") "Resistor")
         (field
           (name "Footprint") "Resistor_SMD:R_0603_1608Metric")
@@ -2481,7 +2685,7 @@
         (field
           (name "SKiDL Tag") "R21")
         (field
-          (name "SKiDL Line") "controlador_bombas.py:96"))
+          (name "SKiDL Line") "controlador_bombas.py:105"))
       (libsource
         (lib "Device")
         (part "R"))
@@ -2497,6 +2701,8 @@
       (footprint "Resistor_SMD:R_0603_1608Metric")
       (fields
         (field
+          (name "Bloco") "IN3")
+        (field
           (name "Description") "Resistor")
         (field
           (name "Footprint") "Resistor_SMD:R_0603_1608Metric")
@@ -2505,7 +2711,7 @@
         (field
           (name "SKiDL Tag") "R22")
         (field
-          (name "SKiDL Line") "controlador_bombas.py:96"))
+          (name "SKiDL Line") "controlador_bombas.py:105"))
       (libsource
         (lib "Device")
         (part "R"))
@@ -2521,6 +2727,8 @@
       (footprint "Resistor_SMD:R_0603_1608Metric")
       (fields
         (field
+          (name "Bloco") "IN3")
+        (field
           (name "Description") "Resistor")
         (field
           (name "Footprint") "Resistor_SMD:R_0603_1608Metric")
@@ -2529,7 +2737,7 @@
         (field
           (name "SKiDL Tag") "R23")
         (field
-          (name "SKiDL Line") "controlador_bombas.py:96"))
+          (name "SKiDL Line") "controlador_bombas.py:105"))
       (libsource
         (lib "Device")
         (part "R"))
@@ -2545,6 +2753,8 @@
       (footprint "Resistor_SMD:R_0603_1608Metric")
       (fields
         (field
+          (name "Bloco") "IN4")
+        (field
           (name "Description") "Resistor")
         (field
           (name "Footprint") "Resistor_SMD:R_0603_1608Metric")
@@ -2553,7 +2763,7 @@
         (field
           (name "SKiDL Tag") "R24")
         (field
-          (name "SKiDL Line") "controlador_bombas.py:96"))
+          (name "SKiDL Line") "controlador_bombas.py:105"))
       (libsource
         (lib "Device")
         (part "R"))
@@ -2569,6 +2779,8 @@
       (footprint "Resistor_SMD:R_0603_1608Metric")
       (fields
         (field
+          (name "Bloco") "IN4")
+        (field
           (name "Description") "Resistor")
         (field
           (name "Footprint") "Resistor_SMD:R_0603_1608Metric")
@@ -2577,7 +2789,7 @@
         (field
           (name "SKiDL Tag") "R25")
         (field
-          (name "SKiDL Line") "controlador_bombas.py:96"))
+          (name "SKiDL Line") "controlador_bombas.py:105"))
       (libsource
         (lib "Device")
         (part "R"))
@@ -2593,6 +2805,8 @@
       (footprint "Resistor_SMD:R_0603_1608Metric")
       (fields
         (field
+          (name "Bloco") "IN5")
+        (field
           (name "Description") "Resistor")
         (field
           (name "Footprint") "Resistor_SMD:R_0603_1608Metric")
@@ -2601,7 +2815,7 @@
         (field
           (name "SKiDL Tag") "R26")
         (field
-          (name "SKiDL Line") "controlador_bombas.py:96"))
+          (name "SKiDL Line") "controlador_bombas.py:105"))
       (libsource
         (lib "Device")
         (part "R"))
@@ -2617,6 +2831,8 @@
       (footprint "Resistor_SMD:R_0603_1608Metric")
       (fields
         (field
+          (name "Bloco") "IN5")
+        (field
           (name "Description") "Resistor")
         (field
           (name "Footprint") "Resistor_SMD:R_0603_1608Metric")
@@ -2625,7 +2841,7 @@
         (field
           (name "SKiDL Tag") "R27")
         (field
-          (name "SKiDL Line") "controlador_bombas.py:96"))
+          (name "SKiDL Line") "controlador_bombas.py:105"))
       (libsource
         (lib "Device")
         (part "R"))
@@ -2641,6 +2857,8 @@
       (footprint "Resistor_SMD:R_0603_1608Metric")
       (fields
         (field
+          (name "Bloco") "IN6")
+        (field
           (name "Description") "Resistor")
         (field
           (name "Footprint") "Resistor_SMD:R_0603_1608Metric")
@@ -2649,7 +2867,7 @@
         (field
           (name "SKiDL Tag") "R28")
         (field
-          (name "SKiDL Line") "controlador_bombas.py:96"))
+          (name "SKiDL Line") "controlador_bombas.py:105"))
       (libsource
         (lib "Device")
         (part "R"))
@@ -2665,6 +2883,8 @@
       (footprint "Resistor_SMD:R_0603_1608Metric")
       (fields
         (field
+          (name "Bloco") "IN6")
+        (field
           (name "Description") "Resistor")
         (field
           (name "Footprint") "Resistor_SMD:R_0603_1608Metric")
@@ -2673,7 +2893,7 @@
         (field
           (name "SKiDL Tag") "R29")
         (field
-          (name "SKiDL Line") "controlador_bombas.py:96"))
+          (name "SKiDL Line") "controlador_bombas.py:105"))
       (libsource
         (lib "Device")
         (part "R"))
@@ -2689,6 +2909,8 @@
       (footprint "Resistor_SMD:R_0603_1608Metric")
       (fields
         (field
+          (name "Bloco") "REL_PD")
+        (field
           (name "Description") "Resistor")
         (field
           (name "Footprint") "Resistor_SMD:R_0603_1608Metric")
@@ -2697,7 +2919,7 @@
         (field
           (name "SKiDL Tag") "R3")
         (field
-          (name "SKiDL Line") "controlador_bombas.py:96"))
+          (name "SKiDL Line") "controlador_bombas.py:105"))
       (libsource
         (lib "Device")
         (part "R"))
@@ -2713,6 +2935,8 @@
       (footprint "Resistor_SMD:R_0603_1608Metric")
       (fields
         (field
+          (name "Bloco") "IN7")
+        (field
           (name "Description") "Resistor")
         (field
           (name "Footprint") "Resistor_SMD:R_0603_1608Metric")
@@ -2721,7 +2945,7 @@
         (field
           (name "SKiDL Tag") "R30")
         (field
-          (name "SKiDL Line") "controlador_bombas.py:96"))
+          (name "SKiDL Line") "controlador_bombas.py:105"))
       (libsource
         (lib "Device")
         (part "R"))
@@ -2737,6 +2961,8 @@
       (footprint "Resistor_SMD:R_0603_1608Metric")
       (fields
         (field
+          (name "Bloco") "IN7")
+        (field
           (name "Description") "Resistor")
         (field
           (name "Footprint") "Resistor_SMD:R_0603_1608Metric")
@@ -2745,7 +2971,7 @@
         (field
           (name "SKiDL Tag") "R31")
         (field
-          (name "SKiDL Line") "controlador_bombas.py:96"))
+          (name "SKiDL Line") "controlador_bombas.py:105"))
       (libsource
         (lib "Device")
         (part "R"))
@@ -2761,6 +2987,8 @@
       (footprint "Resistor_SMD:R_0603_1608Metric")
       (fields
         (field
+          (name "Bloco") "IN8")
+        (field
           (name "Description") "Resistor")
         (field
           (name "Footprint") "Resistor_SMD:R_0603_1608Metric")
@@ -2769,7 +2997,7 @@
         (field
           (name "SKiDL Tag") "R32")
         (field
-          (name "SKiDL Line") "controlador_bombas.py:96"))
+          (name "SKiDL Line") "controlador_bombas.py:105"))
       (libsource
         (lib "Device")
         (part "R"))
@@ -2785,6 +3013,8 @@
       (footprint "Resistor_SMD:R_0603_1608Metric")
       (fields
         (field
+          (name "Bloco") "IN8")
+        (field
           (name "Description") "Resistor")
         (field
           (name "Footprint") "Resistor_SMD:R_0603_1608Metric")
@@ -2793,7 +3023,7 @@
         (field
           (name "SKiDL Tag") "R33")
         (field
-          (name "SKiDL Line") "controlador_bombas.py:96"))
+          (name "SKiDL Line") "controlador_bombas.py:105"))
       (libsource
         (lib "Device")
         (part "R"))
@@ -2809,6 +3039,8 @@
       (footprint "Resistor_SMD:R_0603_1608Metric")
       (fields
         (field
+          (name "Bloco") "IN9")
+        (field
           (name "Description") "Resistor")
         (field
           (name "Footprint") "Resistor_SMD:R_0603_1608Metric")
@@ -2817,7 +3049,7 @@
         (field
           (name "SKiDL Tag") "R34")
         (field
-          (name "SKiDL Line") "controlador_bombas.py:96"))
+          (name "SKiDL Line") "controlador_bombas.py:105"))
       (libsource
         (lib "Device")
         (part "R"))
@@ -2833,6 +3065,8 @@
       (footprint "Resistor_SMD:R_0603_1608Metric")
       (fields
         (field
+          (name "Bloco") "IN9")
+        (field
           (name "Description") "Resistor")
         (field
           (name "Footprint") "Resistor_SMD:R_0603_1608Metric")
@@ -2841,7 +3075,7 @@
         (field
           (name "SKiDL Tag") "R35")
         (field
-          (name "SKiDL Line") "controlador_bombas.py:96"))
+          (name "SKiDL Line") "controlador_bombas.py:105"))
       (libsource
         (lib "Device")
         (part "R"))
@@ -2857,6 +3091,8 @@
       (footprint "Resistor_SMD:R_0603_1608Metric")
       (fields
         (field
+          (name "Bloco") "IN10")
+        (field
           (name "Description") "Resistor")
         (field
           (name "Footprint") "Resistor_SMD:R_0603_1608Metric")
@@ -2865,7 +3101,7 @@
         (field
           (name "SKiDL Tag") "R36")
         (field
-          (name "SKiDL Line") "controlador_bombas.py:96"))
+          (name "SKiDL Line") "controlador_bombas.py:105"))
       (libsource
         (lib "Device")
         (part "R"))
@@ -2881,6 +3117,8 @@
       (footprint "Resistor_SMD:R_0603_1608Metric")
       (fields
         (field
+          (name "Bloco") "IN10")
+        (field
           (name "Description") "Resistor")
         (field
           (name "Footprint") "Resistor_SMD:R_0603_1608Metric")
@@ -2889,7 +3127,7 @@
         (field
           (name "SKiDL Tag") "R37")
         (field
-          (name "SKiDL Line") "controlador_bombas.py:96"))
+          (name "SKiDL Line") "controlador_bombas.py:105"))
       (libsource
         (lib "Device")
         (part "R"))
@@ -2905,6 +3143,8 @@
       (footprint "Resistor_SMD:R_0603_1608Metric")
       (fields
         (field
+          (name "Bloco") "IN11")
+        (field
           (name "Description") "Resistor")
         (field
           (name "Footprint") "Resistor_SMD:R_0603_1608Metric")
@@ -2913,7 +3153,7 @@
         (field
           (name "SKiDL Tag") "R38")
         (field
-          (name "SKiDL Line") "controlador_bombas.py:96"))
+          (name "SKiDL Line") "controlador_bombas.py:105"))
       (libsource
         (lib "Device")
         (part "R"))
@@ -2929,6 +3169,8 @@
       (footprint "Resistor_SMD:R_0603_1608Metric")
       (fields
         (field
+          (name "Bloco") "IN11")
+        (field
           (name "Description") "Resistor")
         (field
           (name "Footprint") "Resistor_SMD:R_0603_1608Metric")
@@ -2937,7 +3179,7 @@
         (field
           (name "SKiDL Tag") "R39")
         (field
-          (name "SKiDL Line") "controlador_bombas.py:96"))
+          (name "SKiDL Line") "controlador_bombas.py:105"))
       (libsource
         (lib "Device")
         (part "R"))
@@ -2953,6 +3195,8 @@
       (footprint "Resistor_SMD:R_0603_1608Metric")
       (fields
         (field
+          (name "Bloco") "REL_PD")
+        (field
           (name "Description") "Resistor")
         (field
           (name "Footprint") "Resistor_SMD:R_0603_1608Metric")
@@ -2961,7 +3205,7 @@
         (field
           (name "SKiDL Tag") "R4")
         (field
-          (name "SKiDL Line") "controlador_bombas.py:96"))
+          (name "SKiDL Line") "controlador_bombas.py:105"))
       (libsource
         (lib "Device")
         (part "R"))
@@ -2977,6 +3221,8 @@
       (footprint "Resistor_SMD:R_0603_1608Metric")
       (fields
         (field
+          (name "Bloco") "IN12")
+        (field
           (name "Description") "Resistor")
         (field
           (name "Footprint") "Resistor_SMD:R_0603_1608Metric")
@@ -2985,7 +3231,7 @@
         (field
           (name "SKiDL Tag") "R40")
         (field
-          (name "SKiDL Line") "controlador_bombas.py:96"))
+          (name "SKiDL Line") "controlador_bombas.py:105"))
       (libsource
         (lib "Device")
         (part "R"))
@@ -3001,6 +3247,8 @@
       (footprint "Resistor_SMD:R_0603_1608Metric")
       (fields
         (field
+          (name "Bloco") "IN12")
+        (field
           (name "Description") "Resistor")
         (field
           (name "Footprint") "Resistor_SMD:R_0603_1608Metric")
@@ -3009,7 +3257,7 @@
         (field
           (name "SKiDL Tag") "R41")
         (field
-          (name "SKiDL Line") "controlador_bombas.py:96"))
+          (name "SKiDL Line") "controlador_bombas.py:105"))
       (libsource
         (lib "Device")
         (part "R"))
@@ -3025,6 +3273,8 @@
       (footprint "Resistor_SMD:R_0603_1608Metric")
       (fields
         (field
+          (name "Bloco") "IN13")
+        (field
           (name "Description") "Resistor")
         (field
           (name "Footprint") "Resistor_SMD:R_0603_1608Metric")
@@ -3033,7 +3283,7 @@
         (field
           (name "SKiDL Tag") "R42")
         (field
-          (name "SKiDL Line") "controlador_bombas.py:96"))
+          (name "SKiDL Line") "controlador_bombas.py:105"))
       (libsource
         (lib "Device")
         (part "R"))
@@ -3049,6 +3299,8 @@
       (footprint "Resistor_SMD:R_0603_1608Metric")
       (fields
         (field
+          (name "Bloco") "IN13")
+        (field
           (name "Description") "Resistor")
         (field
           (name "Footprint") "Resistor_SMD:R_0603_1608Metric")
@@ -3057,7 +3309,7 @@
         (field
           (name "SKiDL Tag") "R43")
         (field
-          (name "SKiDL Line") "controlador_bombas.py:96"))
+          (name "SKiDL Line") "controlador_bombas.py:105"))
       (libsource
         (lib "Device")
         (part "R"))
@@ -3073,6 +3325,8 @@
       (footprint "Resistor_SMD:R_0603_1608Metric")
       (fields
         (field
+          (name "Bloco") "IN14")
+        (field
           (name "Description") "Resistor")
         (field
           (name "Footprint") "Resistor_SMD:R_0603_1608Metric")
@@ -3081,7 +3335,7 @@
         (field
           (name "SKiDL Tag") "R44")
         (field
-          (name "SKiDL Line") "controlador_bombas.py:96"))
+          (name "SKiDL Line") "controlador_bombas.py:105"))
       (libsource
         (lib "Device")
         (part "R"))
@@ -3097,6 +3351,8 @@
       (footprint "Resistor_SMD:R_0603_1608Metric")
       (fields
         (field
+          (name "Bloco") "IN14")
+        (field
           (name "Description") "Resistor")
         (field
           (name "Footprint") "Resistor_SMD:R_0603_1608Metric")
@@ -3105,7 +3361,7 @@
         (field
           (name "SKiDL Tag") "R45")
         (field
-          (name "SKiDL Line") "controlador_bombas.py:96"))
+          (name "SKiDL Line") "controlador_bombas.py:105"))
       (libsource
         (lib "Device")
         (part "R"))
@@ -3121,6 +3377,8 @@
       (footprint "Resistor_SMD:R_0603_1608Metric")
       (fields
         (field
+          (name "Bloco") "IN15")
+        (field
           (name "Description") "Resistor")
         (field
           (name "Footprint") "Resistor_SMD:R_0603_1608Metric")
@@ -3129,7 +3387,7 @@
         (field
           (name "SKiDL Tag") "R46")
         (field
-          (name "SKiDL Line") "controlador_bombas.py:96"))
+          (name "SKiDL Line") "controlador_bombas.py:105"))
       (libsource
         (lib "Device")
         (part "R"))
@@ -3145,6 +3403,8 @@
       (footprint "Resistor_SMD:R_0603_1608Metric")
       (fields
         (field
+          (name "Bloco") "IN15")
+        (field
           (name "Description") "Resistor")
         (field
           (name "Footprint") "Resistor_SMD:R_0603_1608Metric")
@@ -3153,7 +3413,7 @@
         (field
           (name "SKiDL Tag") "R47")
         (field
-          (name "SKiDL Line") "controlador_bombas.py:96"))
+          (name "SKiDL Line") "controlador_bombas.py:105"))
       (libsource
         (lib "Device")
         (part "R"))
@@ -3169,6 +3429,8 @@
       (footprint "Resistor_SMD:R_0603_1608Metric")
       (fields
         (field
+          (name "Bloco") "IN16")
+        (field
           (name "Description") "Resistor")
         (field
           (name "Footprint") "Resistor_SMD:R_0603_1608Metric")
@@ -3177,7 +3439,7 @@
         (field
           (name "SKiDL Tag") "R48")
         (field
-          (name "SKiDL Line") "controlador_bombas.py:96"))
+          (name "SKiDL Line") "controlador_bombas.py:105"))
       (libsource
         (lib "Device")
         (part "R"))
@@ -3193,6 +3455,8 @@
       (footprint "Resistor_SMD:R_0603_1608Metric")
       (fields
         (field
+          (name "Bloco") "IN16")
+        (field
           (name "Description") "Resistor")
         (field
           (name "Footprint") "Resistor_SMD:R_0603_1608Metric")
@@ -3201,7 +3465,7 @@
         (field
           (name "SKiDL Tag") "R49")
         (field
-          (name "SKiDL Line") "controlador_bombas.py:96"))
+          (name "SKiDL Line") "controlador_bombas.py:105"))
       (libsource
         (lib "Device")
         (part "R"))
@@ -3217,6 +3481,8 @@
       (footprint "Resistor_SMD:R_0603_1608Metric")
       (fields
         (field
+          (name "Bloco") "REL_PD")
+        (field
           (name "Description") "Resistor")
         (field
           (name "Footprint") "Resistor_SMD:R_0603_1608Metric")
@@ -3225,7 +3491,7 @@
         (field
           (name "SKiDL Tag") "R5")
         (field
-          (name "SKiDL Line") "controlador_bombas.py:96"))
+          (name "SKiDL Line") "controlador_bombas.py:105"))
       (libsource
         (lib "Device")
         (part "R"))
@@ -3241,6 +3507,8 @@
       (footprint "Resistor_SMD:R_0603_1608Metric")
       (fields
         (field
+          (name "Bloco") "IN17")
+        (field
           (name "Description") "Resistor")
         (field
           (name "Footprint") "Resistor_SMD:R_0603_1608Metric")
@@ -3249,7 +3517,7 @@
         (field
           (name "SKiDL Tag") "R50")
         (field
-          (name "SKiDL Line") "controlador_bombas.py:96"))
+          (name "SKiDL Line") "controlador_bombas.py:105"))
       (libsource
         (lib "Device")
         (part "R"))
@@ -3265,6 +3533,8 @@
       (footprint "Resistor_SMD:R_0603_1608Metric")
       (fields
         (field
+          (name "Bloco") "IN17")
+        (field
           (name "Description") "Resistor")
         (field
           (name "Footprint") "Resistor_SMD:R_0603_1608Metric")
@@ -3273,7 +3543,7 @@
         (field
           (name "SKiDL Tag") "R51")
         (field
-          (name "SKiDL Line") "controlador_bombas.py:96"))
+          (name "SKiDL Line") "controlador_bombas.py:105"))
       (libsource
         (lib "Device")
         (part "R"))
@@ -3289,6 +3559,8 @@
       (footprint "Resistor_SMD:R_0603_1608Metric")
       (fields
         (field
+          (name "Bloco") "IN18")
+        (field
           (name "Description") "Resistor")
         (field
           (name "Footprint") "Resistor_SMD:R_0603_1608Metric")
@@ -3297,7 +3569,7 @@
         (field
           (name "SKiDL Tag") "R52")
         (field
-          (name "SKiDL Line") "controlador_bombas.py:96"))
+          (name "SKiDL Line") "controlador_bombas.py:105"))
       (libsource
         (lib "Device")
         (part "R"))
@@ -3313,6 +3585,8 @@
       (footprint "Resistor_SMD:R_0603_1608Metric")
       (fields
         (field
+          (name "Bloco") "IN18")
+        (field
           (name "Description") "Resistor")
         (field
           (name "Footprint") "Resistor_SMD:R_0603_1608Metric")
@@ -3321,7 +3595,7 @@
         (field
           (name "SKiDL Tag") "R53")
         (field
-          (name "SKiDL Line") "controlador_bombas.py:96"))
+          (name "SKiDL Line") "controlador_bombas.py:105"))
       (libsource
         (lib "Device")
         (part "R"))
@@ -3337,6 +3611,8 @@
       (footprint "Resistor_SMD:R_0603_1608Metric")
       (fields
         (field
+          (name "Bloco") "IN19")
+        (field
           (name "Description") "Resistor")
         (field
           (name "Footprint") "Resistor_SMD:R_0603_1608Metric")
@@ -3345,7 +3621,7 @@
         (field
           (name "SKiDL Tag") "R54")
         (field
-          (name "SKiDL Line") "controlador_bombas.py:96"))
+          (name "SKiDL Line") "controlador_bombas.py:105"))
       (libsource
         (lib "Device")
         (part "R"))
@@ -3361,6 +3637,8 @@
       (footprint "Resistor_SMD:R_0603_1608Metric")
       (fields
         (field
+          (name "Bloco") "IN19")
+        (field
           (name "Description") "Resistor")
         (field
           (name "Footprint") "Resistor_SMD:R_0603_1608Metric")
@@ -3369,7 +3647,7 @@
         (field
           (name "SKiDL Tag") "R55")
         (field
-          (name "SKiDL Line") "controlador_bombas.py:96"))
+          (name "SKiDL Line") "controlador_bombas.py:105"))
       (libsource
         (lib "Device")
         (part "R"))
@@ -3385,6 +3663,8 @@
       (footprint "Resistor_SMD:R_0603_1608Metric")
       (fields
         (field
+          (name "Bloco") "IN20")
+        (field
           (name "Description") "Resistor")
         (field
           (name "Footprint") "Resistor_SMD:R_0603_1608Metric")
@@ -3393,7 +3673,7 @@
         (field
           (name "SKiDL Tag") "R56")
         (field
-          (name "SKiDL Line") "controlador_bombas.py:96"))
+          (name "SKiDL Line") "controlador_bombas.py:105"))
       (libsource
         (lib "Device")
         (part "R"))
@@ -3409,6 +3689,8 @@
       (footprint "Resistor_SMD:R_0603_1608Metric")
       (fields
         (field
+          (name "Bloco") "IN20")
+        (field
           (name "Description") "Resistor")
         (field
           (name "Footprint") "Resistor_SMD:R_0603_1608Metric")
@@ -3417,7 +3699,7 @@
         (field
           (name "SKiDL Tag") "R57")
         (field
-          (name "SKiDL Line") "controlador_bombas.py:96"))
+          (name "SKiDL Line") "controlador_bombas.py:105"))
       (libsource
         (lib "Device")
         (part "R"))
@@ -3433,6 +3715,8 @@
       (footprint "Resistor_SMD:R_0603_1608Metric")
       (fields
         (field
+          (name "Bloco") "IN21")
+        (field
           (name "Description") "Resistor")
         (field
           (name "Footprint") "Resistor_SMD:R_0603_1608Metric")
@@ -3441,7 +3725,7 @@
         (field
           (name "SKiDL Tag") "R58")
         (field
-          (name "SKiDL Line") "controlador_bombas.py:96"))
+          (name "SKiDL Line") "controlador_bombas.py:105"))
       (libsource
         (lib "Device")
         (part "R"))
@@ -3457,6 +3741,8 @@
       (footprint "Resistor_SMD:R_0603_1608Metric")
       (fields
         (field
+          (name "Bloco") "IN21")
+        (field
           (name "Description") "Resistor")
         (field
           (name "Footprint") "Resistor_SMD:R_0603_1608Metric")
@@ -3465,7 +3751,7 @@
         (field
           (name "SKiDL Tag") "R59")
         (field
-          (name "SKiDL Line") "controlador_bombas.py:96"))
+          (name "SKiDL Line") "controlador_bombas.py:105"))
       (libsource
         (lib "Device")
         (part "R"))
@@ -3481,6 +3767,8 @@
       (footprint "Resistor_SMD:R_0603_1608Metric")
       (fields
         (field
+          (name "Bloco") "REL_PD")
+        (field
           (name "Description") "Resistor")
         (field
           (name "Footprint") "Resistor_SMD:R_0603_1608Metric")
@@ -3489,7 +3777,7 @@
         (field
           (name "SKiDL Tag") "R6")
         (field
-          (name "SKiDL Line") "controlador_bombas.py:96"))
+          (name "SKiDL Line") "controlador_bombas.py:105"))
       (libsource
         (lib "Device")
         (part "R"))
@@ -3505,6 +3793,8 @@
       (footprint "Resistor_SMD:R_0603_1608Metric")
       (fields
         (field
+          (name "Bloco") "IN22")
+        (field
           (name "Description") "Resistor")
         (field
           (name "Footprint") "Resistor_SMD:R_0603_1608Metric")
@@ -3513,7 +3803,7 @@
         (field
           (name "SKiDL Tag") "R60")
         (field
-          (name "SKiDL Line") "controlador_bombas.py:96"))
+          (name "SKiDL Line") "controlador_bombas.py:105"))
       (libsource
         (lib "Device")
         (part "R"))
@@ -3529,6 +3819,8 @@
       (footprint "Resistor_SMD:R_0603_1608Metric")
       (fields
         (field
+          (name "Bloco") "IN22")
+        (field
           (name "Description") "Resistor")
         (field
           (name "Footprint") "Resistor_SMD:R_0603_1608Metric")
@@ -3537,7 +3829,7 @@
         (field
           (name "SKiDL Tag") "R61")
         (field
-          (name "SKiDL Line") "controlador_bombas.py:96"))
+          (name "SKiDL Line") "controlador_bombas.py:105"))
       (libsource
         (lib "Device")
         (part "R"))
@@ -3553,6 +3845,8 @@
       (footprint "Resistor_SMD:R_0603_1608Metric")
       (fields
         (field
+          (name "Bloco") "IN23")
+        (field
           (name "Description") "Resistor")
         (field
           (name "Footprint") "Resistor_SMD:R_0603_1608Metric")
@@ -3561,7 +3855,7 @@
         (field
           (name "SKiDL Tag") "R62")
         (field
-          (name "SKiDL Line") "controlador_bombas.py:96"))
+          (name "SKiDL Line") "controlador_bombas.py:105"))
       (libsource
         (lib "Device")
         (part "R"))
@@ -3577,6 +3871,8 @@
       (footprint "Resistor_SMD:R_0603_1608Metric")
       (fields
         (field
+          (name "Bloco") "IN23")
+        (field
           (name "Description") "Resistor")
         (field
           (name "Footprint") "Resistor_SMD:R_0603_1608Metric")
@@ -3585,7 +3881,7 @@
         (field
           (name "SKiDL Tag") "R63")
         (field
-          (name "SKiDL Line") "controlador_bombas.py:96"))
+          (name "SKiDL Line") "controlador_bombas.py:105"))
       (libsource
         (lib "Device")
         (part "R"))
@@ -3601,6 +3897,8 @@
       (footprint "Resistor_SMD:R_0603_1608Metric")
       (fields
         (field
+          (name "Bloco") "IN24")
+        (field
           (name "Description") "Resistor")
         (field
           (name "Footprint") "Resistor_SMD:R_0603_1608Metric")
@@ -3609,7 +3907,7 @@
         (field
           (name "SKiDL Tag") "R64")
         (field
-          (name "SKiDL Line") "controlador_bombas.py:96"))
+          (name "SKiDL Line") "controlador_bombas.py:105"))
       (libsource
         (lib "Device")
         (part "R"))
@@ -3625,6 +3923,8 @@
       (footprint "Resistor_SMD:R_0603_1608Metric")
       (fields
         (field
+          (name "Bloco") "IN24")
+        (field
           (name "Description") "Resistor")
         (field
           (name "Footprint") "Resistor_SMD:R_0603_1608Metric")
@@ -3633,7 +3933,7 @@
         (field
           (name "SKiDL Tag") "R65")
         (field
-          (name "SKiDL Line") "controlador_bombas.py:96"))
+          (name "SKiDL Line") "controlador_bombas.py:105"))
       (libsource
         (lib "Device")
         (part "R"))
@@ -3649,6 +3949,8 @@
       (footprint "Resistor_SMD:R_2512_6332Metric")
       (fields
         (field
+          (name "Bloco") "AI")
+        (field
           (name "Description") "Resistor")
         (field
           (name "Footprint") "Resistor_SMD:R_2512_6332Metric")
@@ -3657,7 +3959,7 @@
         (field
           (name "SKiDL Tag") "R66")
         (field
-          (name "SKiDL Line") "controlador_bombas.py:96"))
+          (name "SKiDL Line") "controlador_bombas.py:105"))
       (libsource
         (lib "Device")
         (part "R"))
@@ -3673,6 +3975,8 @@
       (footprint "Resistor_SMD:R_2512_6332Metric")
       (fields
         (field
+          (name "Bloco") "AI")
+        (field
           (name "Description") "Resistor")
         (field
           (name "Footprint") "Resistor_SMD:R_2512_6332Metric")
@@ -3681,7 +3985,7 @@
         (field
           (name "SKiDL Tag") "R67")
         (field
-          (name "SKiDL Line") "controlador_bombas.py:96"))
+          (name "SKiDL Line") "controlador_bombas.py:105"))
       (libsource
         (lib "Device")
         (part "R"))
@@ -3697,6 +4001,8 @@
       (footprint "Resistor_SMD:R_0603_1608Metric")
       (fields
         (field
+          (name "Bloco") "AI")
+        (field
           (name "Description") "Resistor")
         (field
           (name "Footprint") "Resistor_SMD:R_0603_1608Metric")
@@ -3705,7 +4011,7 @@
         (field
           (name "SKiDL Tag") "R68")
         (field
-          (name "SKiDL Line") "controlador_bombas.py:96"))
+          (name "SKiDL Line") "controlador_bombas.py:105"))
       (libsource
         (lib "Device")
         (part "R"))
@@ -3721,6 +4027,8 @@
       (footprint "Resistor_SMD:R_2512_6332Metric")
       (fields
         (field
+          (name "Bloco") "AI")
+        (field
           (name "Description") "Resistor")
         (field
           (name "Footprint") "Resistor_SMD:R_2512_6332Metric")
@@ -3729,7 +4037,7 @@
         (field
           (name "SKiDL Tag") "R69")
         (field
-          (name "SKiDL Line") "controlador_bombas.py:96"))
+          (name "SKiDL Line") "controlador_bombas.py:105"))
       (libsource
         (lib "Device")
         (part "R"))
@@ -3745,6 +4053,8 @@
       (footprint "Resistor_SMD:R_0603_1608Metric")
       (fields
         (field
+          (name "Bloco") "REL_PD")
+        (field
           (name "Description") "Resistor")
         (field
           (name "Footprint") "Resistor_SMD:R_0603_1608Metric")
@@ -3753,7 +4063,7 @@
         (field
           (name "SKiDL Tag") "R7")
         (field
-          (name "SKiDL Line") "controlador_bombas.py:96"))
+          (name "SKiDL Line") "controlador_bombas.py:105"))
       (libsource
         (lib "Device")
         (part "R"))
@@ -3769,6 +4079,8 @@
       (footprint "Resistor_SMD:R_2512_6332Metric")
       (fields
         (field
+          (name "Bloco") "AI")
+        (field
           (name "Description") "Resistor")
         (field
           (name "Footprint") "Resistor_SMD:R_2512_6332Metric")
@@ -3777,7 +4089,7 @@
         (field
           (name "SKiDL Tag") "R70")
         (field
-          (name "SKiDL Line") "controlador_bombas.py:96"))
+          (name "SKiDL Line") "controlador_bombas.py:105"))
       (libsource
         (lib "Device")
         (part "R"))
@@ -3793,6 +4105,8 @@
       (footprint "Resistor_SMD:R_0603_1608Metric")
       (fields
         (field
+          (name "Bloco") "AI")
+        (field
           (name "Description") "Resistor")
         (field
           (name "Footprint") "Resistor_SMD:R_0603_1608Metric")
@@ -3801,7 +4115,7 @@
         (field
           (name "SKiDL Tag") "R71")
         (field
-          (name "SKiDL Line") "controlador_bombas.py:96"))
+          (name "SKiDL Line") "controlador_bombas.py:105"))
       (libsource
         (lib "Device")
         (part "R"))
@@ -3817,6 +4131,8 @@
       (footprint "Resistor_SMD:R_0603_1608Metric")
       (fields
         (field
+          (name "Bloco") "RS485")
+        (field
           (name "Description") "Resistor")
         (field
           (name "Footprint") "Resistor_SMD:R_0603_1608Metric")
@@ -3825,7 +4141,7 @@
         (field
           (name "SKiDL Tag") "R72")
         (field
-          (name "SKiDL Line") "controlador_bombas.py:96"))
+          (name "SKiDL Line") "controlador_bombas.py:105"))
       (libsource
         (lib "Device")
         (part "R"))
@@ -3841,6 +4157,8 @@
       (footprint "Resistor_SMD:R_0603_1608Metric")
       (fields
         (field
+          (name "Bloco") "RS485")
+        (field
           (name "Description") "Resistor")
         (field
           (name "Footprint") "Resistor_SMD:R_0603_1608Metric")
@@ -3849,7 +4167,7 @@
         (field
           (name "SKiDL Tag") "R73")
         (field
-          (name "SKiDL Line") "controlador_bombas.py:96"))
+          (name "SKiDL Line") "controlador_bombas.py:105"))
       (libsource
         (lib "Device")
         (part "R"))
@@ -3865,6 +4183,8 @@
       (footprint "Resistor_SMD:R_0603_1608Metric")
       (fields
         (field
+          (name "Bloco") "RS485")
+        (field
           (name "Description") "Resistor")
         (field
           (name "Footprint") "Resistor_SMD:R_0603_1608Metric")
@@ -3873,7 +4193,7 @@
         (field
           (name "SKiDL Tag") "R74")
         (field
-          (name "SKiDL Line") "controlador_bombas.py:96"))
+          (name "SKiDL Line") "controlador_bombas.py:105"))
       (libsource
         (lib "Device")
         (part "R"))
@@ -3889,6 +4209,8 @@
       (footprint "Resistor_SMD:R_0603_1608Metric")
       (fields
         (field
+          (name "Bloco") "RS485")
+        (field
           (name "Description") "Resistor")
         (field
           (name "Footprint") "Resistor_SMD:R_0603_1608Metric")
@@ -3897,7 +4219,7 @@
         (field
           (name "SKiDL Tag") "R75")
         (field
-          (name "SKiDL Line") "controlador_bombas.py:96"))
+          (name "SKiDL Line") "controlador_bombas.py:105"))
       (libsource
         (lib "Device")
         (part "R"))
@@ -3913,6 +4235,8 @@
       (footprint "Resistor_SMD:R_0603_1608Metric")
       (fields
         (field
+          (name "Bloco") "REL_PD")
+        (field
           (name "Description") "Resistor")
         (field
           (name "Footprint") "Resistor_SMD:R_0603_1608Metric")
@@ -3921,7 +4245,7 @@
         (field
           (name "SKiDL Tag") "R8")
         (field
-          (name "SKiDL Line") "controlador_bombas.py:96"))
+          (name "SKiDL Line") "controlador_bombas.py:105"))
       (libsource
         (lib "Device")
         (part "R"))
@@ -3937,6 +4261,8 @@
       (footprint "Resistor_SMD:R_0603_1608Metric")
       (fields
         (field
+          (name "Bloco") "I2C")
+        (field
           (name "Description") "Resistor")
         (field
           (name "Footprint") "Resistor_SMD:R_0603_1608Metric")
@@ -3945,7 +4271,7 @@
         (field
           (name "SKiDL Tag") "R9")
         (field
-          (name "SKiDL Line") "controlador_bombas.py:96"))
+          (name "SKiDL Line") "controlador_bombas.py:105"))
       (libsource
         (lib "Device")
         (part "R"))
@@ -3961,6 +4287,8 @@
       (footprint "Varistor:RV_Disc_D15.5mm_W4.2mm_P7.5mm")
       (fields
         (field
+          (name "Bloco") "REDE")
+        (field
           (name "Description") "Voltage dependent resistor")
         (field
           (name "Footprint") "Varistor:RV_Disc_D15.5mm_W4.2mm_P7.5mm")
@@ -3969,7 +4297,7 @@
         (field
           (name "SKiDL Tag") "RV1")
         (field
-          (name "SKiDL Line") "controlador_bombas.py:96"))
+          (name "SKiDL Line") "controlador_bombas.py:105"))
       (libsource
         (lib "Device")
         (part "Varistor"))
@@ -3985,6 +4313,8 @@
       (footprint "Button_Switch_SMD:SW_SPST_PTS810")
       (fields
         (field
+          (name "Bloco") "ESP")
+        (field
           (name "Description") "Push button switch, generic, two pins")
         (field
           (name "Footprint") "Button_Switch_SMD:SW_SPST_PTS810")
@@ -3993,7 +4323,7 @@
         (field
           (name "SKiDL Tag") "SW1")
         (field
-          (name "SKiDL Line") "controlador_bombas.py:96"))
+          (name "SKiDL Line") "controlador_bombas.py:105"))
       (libsource
         (lib "Switch")
         (part "SW_Push"))
@@ -4009,6 +4339,8 @@
       (footprint "Button_Switch_SMD:SW_SPST_PTS810")
       (fields
         (field
+          (name "Bloco") "ESP")
+        (field
           (name "Description") "Push button switch, generic, two pins")
         (field
           (name "Footprint") "Button_Switch_SMD:SW_SPST_PTS810")
@@ -4017,7 +4349,7 @@
         (field
           (name "SKiDL Tag") "SW2")
         (field
-          (name "SKiDL Line") "controlador_bombas.py:96"))
+          (name "SKiDL Line") "controlador_bombas.py:105"))
       (libsource
         (lib "Switch")
         (part "SW_Push"))
@@ -4033,6 +4365,8 @@
       (footprint "RF_Module:ESP32-S2-MINI-1U")
       (fields
         (field
+          (name "Bloco") "ESP")
+        (field
           (name "Description") "RF Module, ESP32-S3 SoC, Wi-Fi 802.11b/g/n, Bluetooth, BLE, 32-bit, 3.3V, SMD, external antenna")
         (field
           (name "Footprint") "RF_Module:ESP32-S2-MINI-1U")
@@ -4041,7 +4375,7 @@
         (field
           (name "SKiDL Tag") "U1")
         (field
-          (name "SKiDL Line") "controlador_bombas.py:96"))
+          (name "SKiDL Line") "controlador_bombas.py:105"))
       (libsource
         (lib "RF_Module")
         (part "ESP32-S3-MINI-1U"))
@@ -4057,6 +4391,8 @@
       (footprint "Package_TO_SOT_SMD:TSOT-23-6")
       (fields
         (field
+          (name "Bloco") "BUCK")
+        (field
           (name "Description") "2A, 1.1MHz Buck DC/DC Converter, fixed 3.3V output voltage, TSOT-23-6")
         (field
           (name "Footprint") "Package_TO_SOT_SMD:TSOT-23-6")
@@ -4065,7 +4401,7 @@
         (field
           (name "SKiDL Tag") "U2")
         (field
-          (name "SKiDL Line") "controlador_bombas.py:96"))
+          (name "SKiDL Line") "controlador_bombas.py:105"))
       (libsource
         (lib "Regulator_Switching")
         (part "AP63203WU"))
@@ -4081,6 +4417,8 @@
       (footprint "Package_SO:TSSOP-10_3x3mm_P0.5mm")
       (fields
         (field
+          (name "Bloco") "AI")
+        (field
           (name "Description") "Ultra-Small, Low-Power, I2C-Compatible, 860-SPS, 16-Bit ADCs With Internal Reference, Oscillator, and Programmable Comparator, VSSOP-10")
         (field
           (name "Footprint") "Package_SO:TSSOP-10_3x3mm_P0.5mm")
@@ -4089,7 +4427,7 @@
         (field
           (name "SKiDL Tag") "U3")
         (field
-          (name "SKiDL Line") "controlador_bombas.py:96"))
+          (name "SKiDL Line") "controlador_bombas.py:105"))
       (libsource
         (lib "Analog_ADC")
         (part "ADS1115IDGS"))
@@ -4105,6 +4443,8 @@
       (footprint "Package_SO:SOIC-16_3.9x9.9mm_P1.27mm")
       (fields
         (field
+          (name "Bloco") "ULN")
+        (field
           (name "Description") "High Voltage, High Current Darlington Transistor Arrays, SOIC16/SOIC16W/DIP16/TSSOP16")
         (field
           (name "Footprint") "Package_SO:SOIC-16_3.9x9.9mm_P1.27mm")
@@ -4113,7 +4453,7 @@
         (field
           (name "SKiDL Tag") "U4")
         (field
-          (name "SKiDL Line") "controlador_bombas.py:96"))
+          (name "SKiDL Line") "controlador_bombas.py:105"))
       (libsource
         (lib "Transistor_Array")
         (part "ULN2003A"))
@@ -4129,6 +4469,8 @@
       (footprint "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm")
       (fields
         (field
+          (name "Bloco") "RS485")
+        (field
           (name "Description") "Industrial 3.3V Low Power Half-Duplex RS-485 Transceiver 10Mbps, SOIC-8")
         (field
           (name "Footprint") "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm")
@@ -4137,7 +4479,7 @@
         (field
           (name "SKiDL Tag") "U5")
         (field
-          (name "SKiDL Line") "controlador_bombas.py:96"))
+          (name "SKiDL Line") "controlador_bombas.py:105"))
       (libsource
         (lib "Interface_UART")
         (part "SP3485EN"))
@@ -4153,6 +4495,8 @@
       (footprint "Package_SO:SOIC-28W_7.5x17.9mm_P1.27mm")
       (fields
         (field
+          (name "Bloco") "MCP")
+        (field
           (name "Description") "16-bit I/O expander, I2C, interrupts, w pull-ups, GPA7/GPB7 output only (https://microchip.my.site.com/s/article/GPA7---GPB7-Cannot-Be-Used-as-Inputs-In-MCP23017),  SOIC-28")
         (field
           (name "Footprint") "Package_SO:SOIC-28W_7.5x17.9mm_P1.27mm")
@@ -4161,7 +4505,7 @@
         (field
           (name "SKiDL Tag") "U6")
         (field
-          (name "SKiDL Line") "controlador_bombas.py:96"))
+          (name "SKiDL Line") "controlador_bombas.py:105"))
       (libsource
         (lib "Interface_Expansion")
         (part "MCP23017x-x-SO"))
@@ -4177,6 +4521,8 @@
       (footprint "Package_SO:SOIC-28W_7.5x17.9mm_P1.27mm")
       (fields
         (field
+          (name "Bloco") "MCP")
+        (field
           (name "Description") "16-bit I/O expander, I2C, interrupts, w pull-ups, GPA7/GPB7 output only (https://microchip.my.site.com/s/article/GPA7---GPB7-Cannot-Be-Used-as-Inputs-In-MCP23017),  SOIC-28")
         (field
           (name "Footprint") "Package_SO:SOIC-28W_7.5x17.9mm_P1.27mm")
@@ -4185,7 +4531,7 @@
         (field
           (name "SKiDL Tag") "U7")
         (field
-          (name "SKiDL Line") "controlador_bombas.py:96"))
+          (name "SKiDL Line") "controlador_bombas.py:105"))
       (libsource
         (lib "Interface_Expansion")
         (part "MCP23017x-x-SO"))
@@ -4201,6 +4547,8 @@
       (footprint "Package_TO_SOT_SMD:SOT-23-6")
       (fields
         (field
+          (name "Bloco") "USB")
+        (field
           (name "Description") "Very low capacitance ESD protection diode, 2 data-line, SOT-23-6")
         (field
           (name "Footprint") "Package_TO_SOT_SMD:SOT-23-6")
@@ -4209,7 +4557,7 @@
         (field
           (name "SKiDL Tag") "U8")
         (field
-          (name "SKiDL Line") "controlador_bombas.py:96"))
+          (name "SKiDL Line") "controlador_bombas.py:105"))
       (libsource
         (lib "Power_Protection")
         (part "USBLC6-2SC6"))
@@ -4244,15 +4592,15 @@
         (pin "2")
         (pintype "PASSIVE"))
       (node
-        (ref "F1_1")
-        (pin "1")
-        (pintype "PASSIVE"))
-      (node
         (ref "F2")
         (pin "1")
         (pintype "PASSIVE"))
       (node
         (ref "F3")
+        (pin "1")
+        (pintype "PASSIVE"))
+      (node
+        (ref "F4")
         (pin "1")
         (pintype "PASSIVE"))
       (node
@@ -4300,7 +4648,7 @@
       (name "+24V_S1")
       (class "Default")
       (node
-        (ref "F1_1")
+        (ref "F2")
         (pin "2")
         (pintype "PASSIVE"))
       (node
@@ -4340,7 +4688,7 @@
       (name "+24V_S2")
       (class "Default")
       (node
-        (ref "F2")
+        (ref "F3")
         (pin "2")
         (pintype "PASSIVE"))
       (node
@@ -4380,7 +4728,7 @@
       (name "+24V_S3")
       (class "Default")
       (node
-        (ref "F3")
+        (ref "F4")
         (pin "2")
         (pintype "PASSIVE"))
       (node

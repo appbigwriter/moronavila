@@ -91,9 +91,19 @@ def _ref(prefixo):
     return "%s%d" % (prefixo, _cont[prefixo])
 
 
+# Bloco funcional de cada peca (campo "Bloco" na netlist). O script da PCB
+# usa esse campo para posicionar os componentes perto do bloco certo.
+BLOCO = ["?"]
+
+
+def bloco(nome):
+    BLOCO[0] = nome
+
+
 def peca(lib, nome, prefixo, valor, fp, ref=None, **campos):
     ref = ref or _ref(prefixo)
     p = Part(lib, nome, ref=ref, value=valor, footprint=FP[fp], tag=ref)
+    p.fields["Bloco"] = BLOCO[0]
     for k, v in campos.items():
         p.fields[k] = v
     return p
@@ -124,6 +134,7 @@ for n in (GND, V24, V3, VBUS, VIN_BUCK, AC_L, AC_N):
 # ---------------------------------------------------------------------------
 # 1. Entrada de rede e fonte isolada 24 V
 # ---------------------------------------------------------------------------
+bloco("REDE")
 J_AC = peca("Connector", "Screw_Terminal_01x02", "J", "REDE 127/220V", "TB_2x5.08", ref="J10")
 J_AC[1] += AC_L_IN
 J_AC[2] += AC_N
@@ -140,6 +151,7 @@ PS1["AC/N"] += AC_N
 PS1["+Vo"] += V24
 PS1["-Vo"] += GND
 
+bloco("24V")
 C_BULK = peca("Device", "C_Polarized", "C", "47uF 35V", "CP6.3")
 C_BULK[1, 2] += V24, GND
 C("100nF 50V")[1, 2] += V24, GND
@@ -149,6 +161,7 @@ D_TVS24[1, 2] += V24, GND
 # ---------------------------------------------------------------------------
 # 2. Buck 3,3 V (AP63203WU), alimentado pelo +24V ou pela USB (OU por diodos)
 # ---------------------------------------------------------------------------
+bloco("BUCK")
 D_24 = peca("Device", "D_Schottky", "D", "SS34", "SMA")
 D_24["A"] += V24
 D_24["K"] += VIN_BUCK
@@ -176,6 +189,7 @@ C("22uF 10V", "C0805")[1, 2] += V3, GND
 # ---------------------------------------------------------------------------
 # 3. ESP32-S3-MINI-1U (N8, antena externa pelo U.FL do proprio modulo)
 # ---------------------------------------------------------------------------
+bloco("ESP")
 U1 = peca("RF_Module", "ESP32-S3-MINI-1U", "U", "ESP32-S3-MINI-1U-N8", "ESP32", ref="U1")
 U1["3V3"] += V3
 for p in U1.pins:
@@ -197,12 +211,14 @@ R("10k")[1, 2] += V3, IO0
 SW_BOOT = peca("Switch", "SW_Push", "SW", "BOOT/CONFIG", "SW", ref="SW2")
 SW_BOOT[1, 2] += IO0, GND
 
+bloco("REL_PD")
 # Reles: GPIO 1, 2, 4, 5, 6, 7 -> ULN2003A I1..I6, cada um com pull-down 10 k
 REL = [Net("REL%d" % i) for i in range(1, 7)]
 for gpio, n in zip(("IO1", "IO2", "IO4", "IO5", "IO6", "IO7"), REL):
     U1[gpio] += n
     R("10k")[1, 2] += n, GND
 
+bloco("I2C")
 SDA, SCL = Net("I2C_SDA"), Net("I2C_SCL")
 U1["IO8"] += SDA
 U1["IO9"] += SCL
@@ -217,6 +233,7 @@ ADS_ALERT = Net("ADS_ALERT")
 U1["IO11"] += ADS_ALERT
 R("10k")[1, 2] += V3, ADS_ALERT
 
+bloco("LED")
 for gpio, nome, cor in (("IO14", "LED_STATUS", "verde"), ("IO15", "LED_FALHA", "vermelho")):
     n = Net(nome)
     U1[gpio] += n
@@ -243,6 +260,7 @@ for nome in ("IO3", "IO12", "IO13", "IO21", "IO26", "IO47", "IO33", "IO34", "IO4
 # ---------------------------------------------------------------------------
 # 4. USB-C (gravacao e console; so alimenta a logica, os reles ficam sem 24 V)
 # ---------------------------------------------------------------------------
+bloco("USB")
 J_USB = peca("Connector", "USB_C_Receptacle_USB2.0_16P", "J", "USB-C", "USBC", ref="J9")
 for p in ("A4", "A9", "B4", "B9"):
     J_USB[p] += VBUS
@@ -271,6 +289,7 @@ U_ESD[5] += VBUS
 #    K1/K3/K5: contato NA = liga a bomba. K2/K4/K6: contato NF = bloqueia (em serie).
 #    Pinos do G5LE-1: 1 COM, 2 e 5 bobina, 3 NA, 4 NF.
 # ---------------------------------------------------------------------------
+bloco("ULN")
 U4 = peca("Transistor_Array", "ULN2003A", "U", "ULN2003A", "SOIC16", ref="U4")
 U4["GND"] += GND
 U4["COM"] += V24              # diodos de roda-livre das bobinas
@@ -284,6 +303,7 @@ FUNCAO = {1: "B4/B1 LIGA (NA)", 2: "B4/B1 BLOQUEIO (NF)", 3: "B2 LIGA (NA)",
           4: "B2 BLOQUEIO (NF)", 5: "B3 LIGA (NA)", 6: "B3 BLOQUEIO (NF)"}
 HV_NETS = []
 for i in range(1, 7):
+    bloco("RELE%d" % i)
     k = peca("Relay", "G5LE-1", "K", "G5LE-1 24VDC", "G5LE", ref="K%d" % i)
     bobina = Net("K%d_BOBINA" % i)
     U4["O%d" % i] += bobina
@@ -310,13 +330,15 @@ for i in range(1, 7):
 #    MCP23017: GPA7/GPB7 sao so saida nas revisoes atuais do CI, entao
 #    cada MCP usa GPA0-6 e GPB0-6.
 # ---------------------------------------------------------------------------
+bloco("PTC")
 V24_S = []
 for g in range(3):
     n = Net("+24V_S%d" % (g + 1))
     V24_S.append(n)
-    f = peca("Device", "Polyfuse", "F", "PTC 200mA 30V", "PTC1206")
+    f = peca("Device", "Polyfuse", "F", "PTC 200mA 30V", "PTC1206", ref="F%d" % (g + 2))
     f[1, 2] += V24, n
 
+bloco("MCP")
 U6 = peca("Interface_Expansion", "MCP23017x-x-SO", "U", "MCP23017-E/SO 0x20", "SOIC28W", ref="U6")
 U7 = peca("Interface_Expansion", "MCP23017x-x-SO", "U", "MCP23017-E/SO 0x21", "SOIC28W", ref="U7")
 MCP_RST = Net("MCP_RST")
@@ -344,6 +366,7 @@ PORTAS = [(U6, 21 + b) for b in range(7)] + [(U6, 1 + b) for b in range(7)] + \
 for u, pin in [(U7, 4), (U7, 5), (U7, 6), (U7, 7)]:
     u[pin] += NC        # GPB3..6 do U7 sobram (pull-up interno no firmware)
 
+bloco("BORNES_IN")
 BORNES_IN = []
 for b in range(6):
     j = peca("Connector", "Screw_Terminal_01x12", "J", "ENTRADAS %d-%d" % (4 * b + 1, 4 * b + 4),
@@ -355,6 +378,7 @@ for i in range(24):
     n = i + 1
     j = BORNES_IN[i // 4]
     base = 3 * (i % 4)
+    bloco("IN%d" % n)
     bruto, sinal = Net("IN%d_BORNE" % n), Net("IN%d" % n)
     j[base + 1] += V24_S[i // 8]
     j[base + 2] += GND
@@ -374,6 +398,7 @@ for i in range(24):
 #    +24V -> 300 R (limita curto) -> borne + ; borne - -> shunt 150 R -> GND
 #    20 mA * 150 R = 3,0 V. Entrada do ADC: 1 k + 100 nF + BAT54S (grampo).
 # ---------------------------------------------------------------------------
+bloco("AI")
 U3 = peca("Analog_ADC", "ADS1115IDGS", "U", "ADS1115IDGS", "TSSOP10", ref="U3")
 U3["VDD"] += V3
 U3["GND"] += GND
@@ -403,6 +428,7 @@ for ch in range(2):
 # ---------------------------------------------------------------------------
 # 8. RS485 (SP3485) para os PZEM-016
 # ---------------------------------------------------------------------------
+bloco("RS485")
 U5 = peca("Interface_UART", "SP3485EN", "U", "SP3485EN", "SOIC8", ref="U5")
 RS_A, RS_B = Net("RS485_A"), Net("RS485_B")
 U5["VCC"] += V3
@@ -431,6 +457,7 @@ J_485[1, 2, 3] += RS_A, RS_B, GND
 # ---------------------------------------------------------------------------
 # 9. Furos de fixacao
 # ---------------------------------------------------------------------------
+bloco("FURO")
 for _ in range(4):
     peca("Mechanical", "MountingHole", "H", "M3", "HOLE")
 

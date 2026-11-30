@@ -1,0 +1,14 @@
+(version 1)
+# Isolacao entre a rede eletrica (classe HV) e a logica: 6 mm.
+# Excecao: dentro do patio do rele G5LE-1 (bobina e contato sem uso x COM)
+# vale 3 mm, que e a distancia do proprio rele; ali os recortes de 1 mm
+# alongam o escoamento.
+(rule "HV x logica"
+  (condition "A.NetClass == 'HV' && B.NetClass != 'HV'")
+  (constraint clearance (min 6mm)))
+(rule "COM do rele x bobina"
+  (condition "A.NetClass == 'HV' && B.NetClass != 'HV' && A.intersectsCourtyard('K*') && B.intersectsCourtyard('K*')")
+  (constraint clearance (min 3mm)))
+(rule "HV x HV"
+  (condition "A.NetClass == 'HV' && B.NetClass == 'HV' && A.Net != B.Net")
+  (constraint clearance (min 2mm)))
