@@ -2,7 +2,7 @@
   (version "D")
   (design
     (source "nobreak.py")
-    (date "11/30/2026 03:12 PM")
+    (date "11/30/2026 08:08 PM")
     (tool "SKiDL (3.0.0)")
     (sheet
       (number 1)
@@ -873,7 +873,7 @@
         (field
           (name "SKiDL Tag") "D10")
         (field
-          (name "SKiDL Line") "nobreak.py:406"))
+          (name "SKiDL Line") "nobreak.py:411"))
       (libsource
         (lib "Diode")
         (part "SS34"))
@@ -897,7 +897,7 @@
         (field
           (name "SKiDL Tag") "D11")
         (field
-          (name "SKiDL Line") "nobreak.py:477"))
+          (name "SKiDL Line") "nobreak.py:482"))
       (libsource
         (lib "Device")
         (part "LED"))
@@ -921,7 +921,7 @@
         (field
           (name "SKiDL Tag") "D12")
         (field
-          (name "SKiDL Line") "nobreak.py:477"))
+          (name "SKiDL Line") "nobreak.py:482"))
       (libsource
         (lib "Device")
         (part "LED"))
@@ -945,7 +945,7 @@
         (field
           (name "SKiDL Tag") "D2")
         (field
-          (name "SKiDL Line") "nobreak.py:283"))
+          (name "SKiDL Line") "nobreak.py:286"))
       (libsource
         (lib "Diode")
         (part "SS34"))
@@ -969,7 +969,7 @@
         (field
           (name "SKiDL Tag") "D3")
         (field
-          (name "SKiDL Line") "nobreak.py:335"))
+          (name "SKiDL Line") "nobreak.py:338"))
       (libsource
         (lib "Diode")
         (part "BAT54W"))
@@ -993,7 +993,7 @@
         (field
           (name "SKiDL Tag") "D4")
         (field
-          (name "SKiDL Line") "nobreak.py:381"))
+          (name "SKiDL Line") "nobreak.py:384"))
       (libsource
         (lib "Device")
         (part "LED"))
@@ -1017,7 +1017,7 @@
         (field
           (name "SKiDL Tag") "D5")
         (field
-          (name "SKiDL Line") "nobreak.py:381"))
+          (name "SKiDL Line") "nobreak.py:384"))
       (libsource
         (lib "Device")
         (part "LED"))
@@ -1041,7 +1041,7 @@
         (field
           (name "SKiDL Tag") "D7")
         (field
-          (name "SKiDL Line") "nobreak.py:215"))
+          (name "SKiDL Line") "nobreak.py:218"))
       (libsource
         (lib "Diode")
         (part "1N4148W"))
@@ -1065,7 +1065,7 @@
         (field
           (name "SKiDL Tag") "D8")
         (field
-          (name "SKiDL Line") "nobreak.py:218"))
+          (name "SKiDL Line") "nobreak.py:221"))
       (libsource
         (lib "Diode")
         (part "1N4148W"))
@@ -1089,7 +1089,7 @@
         (field
           (name "SKiDL Tag") "D9")
         (field
-          (name "SKiDL Line") "nobreak.py:403"))
+          (name "SKiDL Line") "nobreak.py:408"))
       (libsource
         (lib "Diode")
         (part "SS34"))
@@ -1161,7 +1161,7 @@
         (field
           (name "SKiDL Tag") "J2")
         (field
-          (name "SKiDL Line") "nobreak.py:243"))
+          (name "SKiDL Line") "nobreak.py:246"))
       (libsource
         (lib "Connector")
         (part "Screw_Terminal_01x02"))
@@ -1185,7 +1185,7 @@
         (field
           (name "SKiDL Tag") "J3")
         (field
-          (name "SKiDL Line") "nobreak.py:234"))
+          (name "SKiDL Line") "nobreak.py:237"))
       (libsource
         (lib "Connector")
         (part "Screw_Terminal_01x02"))
@@ -1209,7 +1209,7 @@
         (field
           (name "SKiDL Tag") "J4")
         (field
-          (name "SKiDL Line") "nobreak.py:389"))
+          (name "SKiDL Line") "nobreak.py:392"))
       (libsource
         (lib "Connector_Generic")
         (part "Conn_01x03"))
@@ -1257,7 +1257,7 @@
         (field
           (name "SKiDL Tag") "J6")
         (field
-          (name "SKiDL Line") "nobreak.py:483"))
+          (name "SKiDL Line") "nobreak.py:488"))
       (libsource
         (lib "Connector")
         (part "USB_C_Receptacle_USB2.0_16P"))
@@ -1305,7 +1305,7 @@
         (field
           (name "SKiDL Tag") "L3")
         (field
-          (name "SKiDL Line") "nobreak.py:343"))
+          (name "SKiDL Line") "nobreak.py:346"))
       (libsource
         (lib "Device")
         (part "L"))
@@ -1329,7 +1329,7 @@
         (field
           (name "SKiDL Tag") "L7")
         (field
-          (name "SKiDL Line") "nobreak.py:421"))
+          (name "SKiDL Line") "nobreak.py:426"))
       (libsource
         (lib "Device")
         (part "L"))
@@ -1401,7 +1401,7 @@
         (field
           (name "SKiDL Tag") "Q3")
         (field
-          (name "SKiDL Line") "nobreak.py:190"))
+          (name "SKiDL Line") "nobreak.py:193"))
       (libsource
         (lib "Transistor_FET")
         (part "DMP3013SFV"))
@@ -1425,7 +1425,7 @@
         (field
           (name "SKiDL Tag") "Q4")
         (field
-          (name "SKiDL Line") "nobreak.py:199"))
+          (name "SKiDL Line") "nobreak.py:202"))
       (libsource
         (lib "Transistor_BJT")
         (part "MMBT3904"))
@@ -1449,7 +1449,7 @@
         (field
           (name "SKiDL Tag") "Q5")
         (field
-          (name "SKiDL Line") "nobreak.py:207"))
+          (name "SKiDL Line") "nobreak.py:210"))
       (libsource
         (lib "Transistor_BJT")
         (part "MMBT3904"))
@@ -1497,7 +1497,7 @@
         (field
           (name "SKiDL Tag") "Q7")
         (field
-          (name "SKiDL Line") "nobreak.py:313"))
+          (name "SKiDL Line") "nobreak.py:316"))
       (libsource
         (lib "Transistor_FET")
         (part "BSS138"))
@@ -1521,7 +1521,7 @@
         (field
           (name "SKiDL Tag") "Q8")
         (field
-          (name "SKiDL Line") "nobreak.py:327"))
+          (name "SKiDL Line") "nobreak.py:330"))
       (libsource
         (lib "Transistor_FET")
         (part "AO3400A"))
@@ -1545,7 +1545,7 @@
         (field
           (name "SKiDL Tag") "Q9")
         (field
-          (name "SKiDL Line") "nobreak.py:331"))
+          (name "SKiDL Line") "nobreak.py:334"))
       (libsource
         (lib "Transistor_FET")
         (part "AO3400A"))
@@ -1580,7 +1580,7 @@
       (tstamps "91628e47-8f83-5ba1-abed-4cb134d83eea"))
     (comp
       (ref "R10")
-      (value "22k")
+      (value "100k")
       (description "Resistor")
       (footprint "Resistor_SMD:R_0603_1608Metric")
       (fields
@@ -2036,7 +2036,7 @@
       (tstamps "61b48c9f-00ee-57f6-8009-23b11a90f392"))
     (comp
       (ref "R29")
-      (value "10k 1%")
+      (value "20k 1%")
       (description "Resistor")
       (footprint "Resistor_SMD:R_0603_1608Metric")
       (fields
@@ -2481,7 +2481,7 @@
         (field
           (name "SKiDL Tag") "RS1")
         (field
-          (name "SKiDL Line") "nobreak.py:248"))
+          (name "SKiDL Line") "nobreak.py:251"))
       (libsource
         (lib "Device")
         (part "R_Shunt"))
@@ -2505,7 +2505,7 @@
         (field
           (name "SKiDL Tag") "SW1")
         (field
-          (name "SKiDL Line") "nobreak.py:470"))
+          (name "SKiDL Line") "nobreak.py:475"))
       (libsource
         (lib "Switch")
         (part "SW_Push"))
@@ -2529,7 +2529,7 @@
         (field
           (name "SKiDL Tag") "SW2")
         (field
-          (name "SKiDL Line") "nobreak.py:446"))
+          (name "SKiDL Line") "nobreak.py:451"))
       (libsource
         (lib "Switch")
         (part "SW_Push"))
@@ -2553,7 +2553,7 @@
         (field
           (name "SKiDL Tag") "TP1")
         (field
-          (name "SKiDL Line") "nobreak.py:508"))
+          (name "SKiDL Line") "nobreak.py:513"))
       (libsource
         (lib "Connector")
         (part "TestPoint"))
@@ -2577,7 +2577,7 @@
         (field
           (name "SKiDL Tag") "TP2")
         (field
-          (name "SKiDL Line") "nobreak.py:508"))
+          (name "SKiDL Line") "nobreak.py:513"))
       (libsource
         (lib "Connector")
         (part "TestPoint"))
@@ -2601,7 +2601,7 @@
         (field
           (name "SKiDL Tag") "TP3")
         (field
-          (name "SKiDL Line") "nobreak.py:508"))
+          (name "SKiDL Line") "nobreak.py:513"))
       (libsource
         (lib "Connector")
         (part "TestPoint"))
@@ -2625,7 +2625,7 @@
         (field
           (name "SKiDL Tag") "TP4")
         (field
-          (name "SKiDL Line") "nobreak.py:508"))
+          (name "SKiDL Line") "nobreak.py:513"))
       (libsource
         (lib "Connector")
         (part "TestPoint"))
@@ -2649,7 +2649,7 @@
         (field
           (name "SKiDL Tag") "TP5")
         (field
-          (name "SKiDL Line") "nobreak.py:508"))
+          (name "SKiDL Line") "nobreak.py:513"))
       (libsource
         (lib "Connector")
         (part "TestPoint"))
@@ -2673,7 +2673,7 @@
         (field
           (name "SKiDL Tag") "TP6")
         (field
-          (name "SKiDL Line") "nobreak.py:508"))
+          (name "SKiDL Line") "nobreak.py:513"))
       (libsource
         (lib "Connector")
         (part "TestPoint"))
@@ -2697,7 +2697,7 @@
         (field
           (name "SKiDL Tag") "U1")
         (field
-          (name "SKiDL Line") "nobreak.py:432"))
+          (name "SKiDL Line") "nobreak.py:437"))
       (libsource
         (lib "RF_Module")
         (part "ESP32-C3-WROOM-02"))
@@ -2745,7 +2745,7 @@
         (field
           (name "SKiDL Tag") "U3")
         (field
-          (name "SKiDL Line") "nobreak.py:282"))
+          (name "SKiDL Line") "nobreak.py:285"))
       (libsource
         (lib "Battery_Management")
         (part "BQ24650"))
@@ -2793,7 +2793,7 @@
         (field
           (name "SKiDL Tag") "U5")
         (field
-          (name "SKiDL Line") "nobreak.py:257"))
+          (name "SKiDL Line") "nobreak.py:260"))
       (libsource
         (lib "Sensor_Energy")
         (part "INA226"))
@@ -2841,7 +2841,7 @@
         (field
           (name "SKiDL Tag") "U7")
         (field
-          (name "SKiDL Line") "nobreak.py:409"))
+          (name "SKiDL Line") "nobreak.py:414"))
       (libsource
         (lib "Regulator_Switching")
         (part "AP63203WU"))
@@ -2878,10 +2878,6 @@
       (node
         (ref "L7")
         (pin "2")
-        (pintype "PASSIVE"))
-      (node
-        (ref "R10")
-        (pin "1")
         (pintype "PASSIVE"))
       (node
         (ref "R15")
@@ -4081,15 +4077,7 @@
         (pintype "PASSIVE"))
       (node
         (ref "Q2")
-        (pin "1")
-        (pintype "PASSIVE"))
-      (node
-        (ref "Q2")
-        (pin "2")
-        (pintype "PASSIVE"))
-      (node
-        (ref "Q2")
-        (pin "3")
+        (pin "5")
         (pintype "PASSIVE"))
       (node
         (ref "R22")
@@ -4252,6 +4240,10 @@
         (pin "1")
         (pintype "PASSIVE"))
       (node
+        (ref "R10")
+        (pin "1")
+        (pintype "PASSIVE"))
+      (node
         (ref "U7")
         (pin "2")
         (pintype "INPUT"))
@@ -4281,15 +4273,7 @@
         (pintype "PASSIVE"))
       (node
         (ref "Q1")
-        (pin "1")
-        (pintype "PASSIVE"))
-      (node
-        (ref "Q1")
-        (pin "2")
-        (pintype "PASSIVE"))
-      (node
-        (ref "Q1")
-        (pin "3")
+        (pin "5")
         (pintype "PASSIVE"))
       (node
         (ref "R3")
@@ -4321,11 +4305,27 @@
         (pintype "PASSIVE"))
       (node
         (ref "Q1")
-        (pin "5")
+        (pin "1")
+        (pintype "PASSIVE"))
+      (node
+        (ref "Q1")
+        (pin "2")
+        (pintype "PASSIVE"))
+      (node
+        (ref "Q1")
+        (pin "3")
         (pintype "PASSIVE"))
       (node
         (ref "Q2")
-        (pin "5")
+        (pin "1")
+        (pintype "PASSIVE"))
+      (node
+        (ref "Q2")
+        (pin "2")
+        (pintype "PASSIVE"))
+      (node
+        (ref "Q2")
+        (pin "3")
         (pintype "PASSIVE"))
       (node
         (ref "Q3")

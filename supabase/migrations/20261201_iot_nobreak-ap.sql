@@ -17,7 +17,7 @@
 -- QUEM GRAVA
 --   So o servidor: o agente local recebe o MQTT do broker da VLAN 40 e
 --   chama POST /api/iot/leituras na VPS, que executa
---   mv_nobreak_registrar(tipo, device_id, payload) com a service_role.
+--   mv_nobreak_registrar(device_id, payload, recebido_em) com a service_role.
 --   O administrador le tudo pelo painel. Moradores nao tem acesso.
 -- =====================================================================
 
@@ -179,7 +179,11 @@ BEGIN
         ELSIF v_ev = 'corte' THEN
             UPDATE nobreak_quedas SET corte_em = p_recebido_em
              WHERE device = v_dev AND fim IS NULL AND corte_em IS NULL;
-        ELSIF v_ev = 'teste_fim' AND p_payload ? 'resultado_teste' THEN
+        ELSIF v_ev = 'teste_fim' AND p_payload ? 'resultado_teste'
+              -- mensagem QoS 1 repetida: o mesmo resultado nao entra duas vezes
+              AND NOT EXISTS (SELECT 1 FROM nobreak_testes
+                               WHERE device = v_dev AND resultado = p_payload->'resultado_teste'
+                                 AND terminado_em > p_recebido_em - interval '1 hour') THEN
             v_r := p_payload->'resultado_teste';
             INSERT INTO nobreak_testes (device, terminado_em, valido, motivo_fim, duracao_s, wh_consumidos,
                                         potencia_media_w, v_inicial, v_final, pct_inicial, pct_final,
@@ -191,6 +195,18 @@ BEGIN
                     (v_r->>'autonomia_projetada_min')::integer, v_r);
         END IF;
     END LOOP;
+
+    -- O campo "rede" e o estado atual e prevalece sobre a lista de eventos:
+    -- com a placa desconectada, queda/volta/queda chegam como ["queda","volta"]
+    -- e a ordem se perde.
+    IF (p_payload->>'rede')::boolean IS FALSE THEN
+        INSERT INTO nobreak_quedas (device, inicio, bateria_pct_inicio, menor_tensao_v)
+        VALUES (v_dev, p_recebido_em, (p_payload->>'bateria_pct')::smallint, (p_payload->>'bateria_v')::numeric)
+        ON CONFLICT DO NOTHING;
+    ELSIF (p_payload->>'rede')::boolean IS TRUE THEN
+        UPDATE nobreak_quedas SET fim = p_recebido_em, bateria_pct_fim = (p_payload->>'bateria_pct')::smallint
+         WHERE device = v_dev AND fim IS NULL;
+    END IF;
 
     -- Menor tensao da queda aberta
     UPDATE nobreak_quedas SET menor_tensao_v = LEAST(COALESCE(menor_tensao_v, 99), (p_payload->>'bateria_v')::numeric)

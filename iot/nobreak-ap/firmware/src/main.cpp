@@ -86,6 +86,8 @@ RTC_NOINIT_ATTR static uint32_t rtc_magico;
 RTC_NOINIT_ATTR static float rtc_energia;
 RTC_NOINIT_ATTR static uint8_t rtc_calibrado;
 RTC_NOINIT_ATTR static uint8_t rtc_cortada;
+RTC_NOINIT_ATTR static float rtc_wh_desde_cheio;
+RTC_NOINIT_ATTR static float rtc_cap_medida;
 static const uint32_t kMagico = 0x4E42524Bu;  // "NBRK"
 
 class Trava {
@@ -125,6 +127,7 @@ static void salvarNvs() {
   prefs.putFloat("energia", contador.energiaWh());
   prefs.putBool("calibrado", contador.calibrado());
   prefs.putFloat("cap_medida", contador.capacidadeMedidaWh());
+  prefs.putFloat("desde_cheio", contador.whDesdeCheio());
   prefs.putFloat("pot_ref", potencia_ref_w);
 }
 
@@ -133,6 +136,7 @@ static void tarefaControle(void*) {
   esp_task_wdt_add(nullptr);
   TickType_t proximo = xTaskGetTickCount();
   uint32_t ultimo_salvar = millis();
+  uint32_t eventos_salvos = 0;  // eventos que já provocaram gravação na NVS
   uint32_t ultimo_hist = 0;
   bool primeira = true;
 
@@ -172,6 +176,12 @@ static void tarefaControle(void*) {
       pedido_teste_s = 0;
     }
 
+    if (!l.ina_ok && rede.presente() && !chave.ligada()) {
+      // Sem medição não há como confirmar 12,8 V, mas com a rede presente a
+      // carga está no buck: religa em vez de deixar a câmera/AP sem energia.
+      chave.restaurar(false);
+      eventos |= EV_RELIGA;
+    }
     if (l.ina_ok) {
       // Corte da saída. Sem leitura válida do INA226 não há decisão de corte
       // (a saída fica como está; o BMS continua protegendo).
@@ -230,9 +240,16 @@ static void tarefaControle(void*) {
     rtc_energia = contador.energiaWh();
     rtc_calibrado = contador.calibrado();
     rtc_cortada = !chave.ligada();
+    rtc_wh_desde_cheio = contador.whDesdeCheio();
+    rtc_cap_medida = contador.capacidadeMedidaWh();
     uint32_t agora = millis();
-    if (agora - ultimo_salvar >= PERIODO_SALVAR_MS || (eventos & (EV_CORTE | EV_CHEIA | EV_QUEDA))) {
+    // Grava a cada 10 min e uma vez por evento importante (os bits de evento
+    // ficam ligados até a publicação; sem broker, não regravar a cada 1 s).
+    const uint32_t importantes = eventos & (EV_CORTE | EV_CHEIA | EV_QUEDA);
+    eventos_salvos &= importantes;
+    if (agora - ultimo_salvar >= PERIODO_SALVAR_MS || (importantes & ~eventos_salvos)) {
       ultimo_salvar = agora;
+      eventos_salvos = importantes;
       salvarNvs();
     }
     if (agora - ultimo_hist >= PERIODO_HISTORICO_MS || hist_n == 0) {
@@ -389,12 +406,15 @@ void setup() {
   // Estado salvo: RTC (reset por travamento) tem prioridade sobre a NVS.
   prefs.begin("nobreak", false);
   potencia_ref_w = prefs.getFloat("pot_ref", 0);
+  // O corte restaurado só chega ao pino no fim do primeiro ciclo completo da
+  // tarefa de controle: se ela travar logo no início (I2C preso, por exemplo),
+  // o watchdog reinicia com a saída ligada, sem prender a saída cortada.
   if (rtc_magico == kMagico) {
-    contador.iniciar(rtc_energia, rtc_calibrado);
+    contador.iniciar(rtc_energia, rtc_calibrado, rtc_wh_desde_cheio, rtc_cap_medida);
     chave.restaurar(rtc_cortada);
-    aplicarSaida(chave.ligada());
   } else if (prefs.isKey("energia")) {
-    contador.iniciar(prefs.getFloat("energia", 0), prefs.getBool("calibrado", false));
+    contador.iniciar(prefs.getFloat("energia", 0), prefs.getBool("calibrado", false),
+                     prefs.getFloat("desde_cheio", -1.0f), prefs.getFloat("cap_medida", 0));
   }
 
   Wire.begin(PIN_SDA, PIN_SCL);

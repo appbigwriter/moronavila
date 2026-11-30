@@ -50,7 +50,8 @@ class ContadorCarga {
  public:
   explicit ContadorCarga(const ParamsBateria& p = ParamsBateria());
 
-  void iniciar(float energia_wh, bool calibrado);
+  // wh_desde_cheio < 0: medição da capacidade em curso é descartada.
+  void iniciar(float energia_wh, bool calibrado, float wh_desde_cheio = -1.0f, float cap_medida_wh = 0.0f);
   // Estimativa grosseira pela tensão em repouso (curva LiFePO4 é plana:
   // só serve até a primeira carga completa).
   void iniciarPorTensao(float v_repouso);
@@ -66,6 +67,9 @@ class ContadorCarga {
   float percentual() const;
   bool calibrado() const { return _calibrado; }
   float capacidadeMedidaWh() const { return _cap_medida; }  // 0 = ainda não medida
+  // Wh entregues desde o último 100 %; < 0 se a medição foi invalidada
+  // (houve carga parcial no meio ou reinício sem esse valor).
+  float whDesdeCheio() const { return _medindo ? _wh_out_desde_cheio : -1.0f; }
   float whCarregados() const { return _wh_in; }
   float whDescarregados() const { return _wh_out; }
   const ParamsBateria& params() const { return _p; }
@@ -77,7 +81,10 @@ class ContadorCarga {
   float _energia = 0;
   bool _calibrado = false;
   float _t_cheia = 0;
+  bool _cheio_travado = false;  // já recalibrou; só rearma depois de uma descarga
+  bool _medindo = false;        // descarga desde 100 % sem recarga no meio
   float _wh_out_desde_cheio = 0;
+  float _wh_in_desde_cheio = 0;
   float _cap_medida = 0;
   float _wh_in = 0;
   float _wh_out = 0;
@@ -251,9 +258,10 @@ class AvaliadorAlertas {
   Alertas _a;
 };
 
-// Temperatura de um NTC 10k (B 3435) num divisor com 10k para 3,3 V:
-// mv_ntc = tensão no NTC. Retorna NAN se fora de faixa elétrica.
-float temperaturaNtc(float mv_ntc, float mv_ref = 3300.0f, float r_fixo = 10000.0f,
-                     float r25 = 10000.0f, float beta = 3435.0f);
+// Temperatura de um NTC 10k (B 3435) para GND, com resistor fixo de 20k para
+// 3,3 V: mv_ntc = tensão no NTC. Retorna NAN acima de mv_max (NTC aberto: o ADC
+// do ESP32-C3 satura perto de 2,5 V) ou abaixo de 20 mV (em curto).
+float temperaturaNtc(float mv_ntc, float mv_ref = 3300.0f, float r_fixo = 20000.0f,
+                     float r25 = 10000.0f, float beta = 3435.0f, float mv_max = 2450.0f);
 
 }  // namespace nobreak

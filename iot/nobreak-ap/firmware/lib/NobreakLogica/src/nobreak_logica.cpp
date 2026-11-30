@@ -9,10 +9,14 @@ static float limitar(float x, float lo, float hi) { return x < lo ? lo : (x > hi
 // ============================================================ ContadorCarga
 ContadorCarga::ContadorCarga(const ParamsBateria& p) : _p(p) {}
 
-void ContadorCarga::iniciar(float energia_wh, bool calibrado) {
+void ContadorCarga::iniciar(float energia_wh, bool calibrado, float wh_desde_cheio, float cap_medida_wh) {
   _energia = limitar(energia_wh, 0, _p.capacidade_wh);
   _calibrado = calibrado;
   _t_cheia = 0;
+  _medindo = calibrado && wh_desde_cheio >= 0;
+  _wh_out_desde_cheio = _medindo ? wh_desde_cheio : 0;
+  _wh_in_desde_cheio = 0;
+  _cap_medida = cap_medida_wh > 0 ? cap_medida_wh : 0;
 }
 
 float ContadorCarga::percentualPorTensao(float v) {
@@ -42,16 +46,24 @@ bool ContadorCarga::atualizar(float v, float i, float dt_s, bool carregador_ativ
   if (wh >= 0) {
     _wh_in += wh;
     _energia += wh * _p.eficiencia_carga;
+    // Recarga parcial no meio da descarga: a medição da capacidade deixa de
+    // valer (somaria energia que entrou de novo).
+    // (a flutuação logo depois do 100 %, antes de descarregar, não conta)
+    if (_wh_out_desde_cheio > 0.2f) {
+      _wh_in_desde_cheio += wh;
+      if (_wh_in_desde_cheio > 0.2f) _medindo = false;
+    }
   } else {
     _wh_out += -wh;
     _wh_out_desde_cheio += -wh;
     _energia += wh;
+    if (i < -0.05f) _cheio_travado = false;  // descarga real rearma o fim de carga
   }
   _energia = limitar(_energia, 0, _p.capacidade_wh);
 
   // Fim de carga: tensão alta e corrente caindo abaixo de C/10 com o carregador
   // habilitado (é o mesmo critério de terminação do BQ24650).
-  bool condicao = carregador_ativo && v >= _p.v_cheia && i >= 0 && i < _p.i_fim_carga_a;
+  bool condicao = !_cheio_travado && carregador_ativo && v >= _p.v_cheia && i >= 0 && i < _p.i_fim_carga_a;
   if (condicao) {
     _t_cheia += dt_s;
     if (_t_cheia >= _p.t_fim_carga_s) {
@@ -68,15 +80,19 @@ bool ContadorCarga::atualizar(float v, float i, float dt_s, bool carregador_ativ
 void ContadorCarga::recalibrarCheio() {
   _energia = _p.capacidade_wh;
   _calibrado = true;
+  _cheio_travado = true;
+  _medindo = true;
   _wh_out_desde_cheio = 0;
+  _wh_in_desde_cheio = 0;
 }
 
 void ContadorCarga::registrarCorte() {
-  if (_calibrado && _wh_out_desde_cheio > 0) {
+  if (_calibrado && _medindo && _wh_out_desde_cheio > 0) {
     // Entre 100 % e o corte o pacote entregou (1 - reserva) da capacidade real.
     _cap_medida = _wh_out_desde_cheio / (1.0f - _p.reserva_frac);
   }
   _energia = _p.capacidade_wh * _p.reserva_frac;
+  _medindo = false;
 }
 
 float ContadorCarga::percentual() const {
@@ -276,8 +292,8 @@ bool AvaliadorAlertas::atualizar(float pct, const ControleTemperatura& temp, boo
 }
 
 // ============================================================ NTC
-float temperaturaNtc(float mv_ntc, float mv_ref, float r_fixo, float r25, float beta) {
-  if (mv_ntc <= 1.0f || mv_ntc >= mv_ref - 1.0f) return NAN;
+float temperaturaNtc(float mv_ntc, float mv_ref, float r_fixo, float r25, float beta, float mv_max) {
+  if (mv_ntc < 20.0f || mv_ntc > mv_max || mv_ntc >= mv_ref - 1.0f) return NAN;
   float r = r_fixo * mv_ntc / (mv_ref - mv_ntc);
   float inv_t = 1.0f / 298.15f + logf(r / r25) / beta;
   return 1.0f / inv_t - 273.15f;

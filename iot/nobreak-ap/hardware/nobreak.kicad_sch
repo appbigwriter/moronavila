@@ -7639,7 +7639,7 @@
     (uuid 1143fc9b-1d11-5e00-b7c7-f4f26bc9e850))
   (symbol
     (lib_id "Transistor_FET:DMP3013SFV")
-    (at 33.02 111.76 0)
+    (at 33.02 113.03 0)
     (unit 1)
     (exclude_from_sim no)
     (in_bom yes)
@@ -7648,31 +7648,31 @@
     (fields_autoplaced yes)
     (uuid 9699dfdd-a6d3-59e3-8793-7f24db869fba)
     (property "Reference" "Q1"
-      (at 33.02 109.22 0)
+      (at 33.02 110.49 0)
       (effects
         (font
           (size 1.27 1.27))
         (justify left)))
     (property "Value" "DMP3013SFV"
-      (at 33.02 114.30000000000001 0)
+      (at 33.02 115.57000000000001 0)
       (effects
         (font
           (size 1.27 1.27))
         (justify left)))
     (property "Footprint" "Package_SON:Diodes_PowerDI3333-8"
-      (at 33.02 111.76 0)
+      (at 33.02 113.03 0)
       (effects
         (font
           (size 1.27 1.27))
         (hide yes)))
     (property "Datasheet" "https://www.diodes.com/assets/Datasheets/DMP3013SFV.pdf"
-      (at 33.02 111.76 0)
+      (at 33.02 113.03 0)
       (effects
         (font
           (size 1.27 1.27))
         (hide yes)))
     (property "Description" "-12A Id, -30V Vds, P-Channel Power MOSFET, 9.5mOhm Ron, 33.7nC Qg (typ), PowerDI3333-8"
-      (at 33.02 111.76 0)
+      (at 33.02 113.03 0)
       (effects
         (font
           (size 1.27 1.27))
@@ -7694,14 +7694,14 @@
           (unit 1)))))
   (wire
     (pts
-      (xy 35.56 116.84)
-      (xy 35.56 119.38))
+      (xy 35.56 118.11)
+      (xy 35.56 120.65))
     (stroke
       (width 0)
       (type default))
     (uuid d6ebbc6f-eea9-52ee-8335-315c4ecd765e))
-  (label "V_BUCK"
-    (at 35.56 119.38 270)
+  (label "V_BUS"
+    (at 35.56 120.65 270)
     (fields_autoplaced yes)
     (effects
       (font
@@ -7710,14 +7710,14 @@
     (uuid 882212b1-ce7f-53ac-944a-4b61d211d38d))
   (wire
     (pts
-      (xy 35.56 116.84)
-      (xy 35.56 119.38))
+      (xy 35.56 118.11)
+      (xy 35.56 120.65))
     (stroke
       (width 0)
       (type default))
     (uuid 64e532fd-b8d1-5ca8-ad54-5793fd894a79))
-  (label "V_BUCK"
-    (at 35.56 119.38 270)
+  (label "V_BUS"
+    (at 35.56 120.65 270)
     (fields_autoplaced yes)
     (effects
       (font
@@ -7726,14 +7726,14 @@
     (uuid 67c6b8c6-1c1b-59c3-afc4-631081a360a9))
   (wire
     (pts
-      (xy 35.56 116.84)
-      (xy 35.56 119.38))
+      (xy 35.56 118.11)
+      (xy 35.56 120.65))
     (stroke
       (width 0)
       (type default))
     (uuid 82313951-3c82-50c1-a6e5-6ffc9aae687b))
-  (label "V_BUCK"
-    (at 35.56 119.38 270)
+  (label "V_BUS"
+    (at 35.56 120.65 270)
     (fields_autoplaced yes)
     (effects
       (font
@@ -7742,14 +7742,14 @@
     (uuid 65dec7e4-bb8e-5e03-afc7-abad0ac369bc))
   (wire
     (pts
-      (xy 27.94 111.76)
-      (xy 25.4 111.76))
+      (xy 27.94 113.03)
+      (xy 25.4 113.03))
     (stroke
       (width 0)
       (type default))
     (uuid f7648e4b-1779-56cf-a7f3-9e34a174cc69))
   (label "N$2"
-    (at 25.4 111.76 180)
+    (at 25.4 113.03 180)
     (fields_autoplaced yes)
     (effects
       (font
@@ -7758,14 +7758,14 @@
     (uuid 1f0e43f2-f2cb-55e9-b821-93ad850ab2c6))
   (wire
     (pts
-      (xy 35.56 106.68)
-      (xy 35.56 104.14))
+      (xy 35.56 107.95)
+      (xy 35.56 105.41))
     (stroke
       (width 0)
       (type default))
     (uuid 2047f60a-026b-5919-9705-11cfb44739b1))
-  (label "V_BUS"
-    (at 35.56 104.14 90)
+  (label "V_BUCK"
+    (at 35.56 105.41 90)
     (fields_autoplaced yes)
     (effects
       (font
@@ -7835,7 +7835,7 @@
       (width 0)
       (type default))
     (uuid 5315a26b-3e02-54d1-a179-52c1cc186bcc))
-  (label "VBAT"
+  (label "V_BUS"
     (at 54.61 119.38 270)
     (fields_autoplaced yes)
     (effects
@@ -7851,7 +7851,7 @@
       (width 0)
       (type default))
     (uuid 1ef88f2a-013b-51ee-9b10-0224942b1aaa))
-  (label "VBAT"
+  (label "V_BUS"
     (at 54.61 119.38 270)
     (fields_autoplaced yes)
     (effects
@@ -7867,7 +7867,7 @@
       (width 0)
       (type default))
     (uuid 37076354-eba7-5fe5-b0c7-34dae0a34ad3))
-  (label "VBAT"
+  (label "V_BUS"
     (at 54.61 119.38 270)
     (fields_autoplaced yes)
     (effects
@@ -7899,7 +7899,7 @@
       (width 0)
       (type default))
     (uuid fad42748-ef50-5679-b9ea-d7e991f120c0))
-  (label "V_BUS"
+  (label "VBAT"
     (at 54.61 104.14 90)
     (fields_autoplaced yes)
     (effects
@@ -14688,7 +14688,7 @@
         (font
           (size 1.27 1.27))
         (justify left)))
-    (property "Value" "22k"
+    (property "Value" "100k"
       (at 255.27 187.95999999999998 0)
       (effects
         (font
@@ -14729,46 +14729,14 @@
       (width 0)
       (type default))
     (uuid 45e31adb-ba34-570e-ac4f-e617dbab8dd6))
-  (symbol
-    (lib_id "power:+3V3")
-    (at 255.27 179.07 0.0)
-    (unit 1)
-    (exclude_from_sim yes)
-    (in_bom no)
-    (on_board yes)
-    (dnp no)
+  (label "VSYS"
+    (at 255.27 179.07 90)
     (fields_autoplaced yes)
-    (uuid eed60691-5f9e-5bcb-a598-5fb28018878c)
-    (property "Reference" "#PWR068"
-      (at 255.27 177.79999999999998 0)
-      (effects
-        (font
-          (size 1.27 1.27))
-        (hide yes)))
-    (property "Value" "+3V3"
-      (at 255.27 175.26 0)
-      (effects
-        (font
-          (size 1.27 1.27))))
-    (property "Footprint" ""
-      (at 255.27 179.07 0)
-      (effects
-        (font
-          (size 1.27 1.27))
-        (hide yes)))
-    (property "Datasheet" ""
-      (at 255.27 179.07 0)
-      (effects
-        (font
-          (size 1.27 1.27))
-        (hide yes)))
-    (pin "1"
-      (uuid 222e8c26-9257-5207-8868-96b5990e2266))
-    (instances
-      (project "nobreak"
-        (path "/f727316e-3586-5669-8116-0cc4afa3a3fe"
-          (reference "#PWR068")
-          (unit 1)))))
+    (effects
+      (font
+        (size 1.27 1.27))
+      (justify left bottom))
+    (uuid d5e664d6-3cc0-5a51-9026-cb8ae5a0a174))
   (wire
     (pts
       (xy 255.27 189.23)
@@ -14868,7 +14836,7 @@
     (dnp no)
     (fields_autoplaced yes)
     (uuid a26d6492-76bc-5651-a815-cf027c4ffd15)
-    (property "Reference" "#PWR069"
+    (property "Reference" "#PWR068"
       (at 262.89 191.76999999999998 0)
       (effects
         (font
@@ -14896,7 +14864,7 @@
     (instances
       (project "nobreak"
         (path "/f727316e-3586-5669-8116-0cc4afa3a3fe"
-          (reference "#PWR069")
+          (reference "#PWR068")
           (unit 1)))))
   (symbol
     (lib_id "Device:R")
@@ -15062,7 +15030,7 @@
     (dnp no)
     (fields_autoplaced yes)
     (uuid 89c2f39c-38af-5cbb-94b5-7a3e4f3215dc)
-    (property "Reference" "#PWR070"
+    (property "Reference" "#PWR069"
       (at 276.86 196.85 0)
       (effects
         (font
@@ -15090,7 +15058,7 @@
     (instances
       (project "nobreak"
         (path "/f727316e-3586-5669-8116-0cc4afa3a3fe"
-          (reference "#PWR070")
+          (reference "#PWR069")
           (unit 1)))))
   (symbol
     (lib_id "Device:R")
@@ -15159,7 +15127,7 @@
     (dnp no)
     (fields_autoplaced yes)
     (uuid 300f3e54-42cb-5985-b82d-81f3928aa915)
-    (property "Reference" "#PWR071"
+    (property "Reference" "#PWR070"
       (at 284.48 177.79999999999998 0)
       (effects
         (font
@@ -15187,7 +15155,7 @@
     (instances
       (project "nobreak"
         (path "/f727316e-3586-5669-8116-0cc4afa3a3fe"
-          (reference "#PWR071")
+          (reference "#PWR070")
           (unit 1)))))
   (wire
     (pts
@@ -15272,7 +15240,7 @@
     (dnp no)
     (fields_autoplaced yes)
     (uuid c08dac5e-46cc-58a1-aa26-237d87e7f285)
-    (property "Reference" "#PWR072"
+    (property "Reference" "#PWR071"
       (at 290.83 177.79999999999998 0)
       (effects
         (font
@@ -15300,7 +15268,7 @@
     (instances
       (project "nobreak"
         (path "/f727316e-3586-5669-8116-0cc4afa3a3fe"
-          (reference "#PWR072")
+          (reference "#PWR071")
           (unit 1)))))
   (wire
     (pts
@@ -15385,7 +15353,7 @@
     (dnp no)
     (fields_autoplaced yes)
     (uuid ee1f322f-6375-52d6-8f2f-3ca7e6ff1b13)
-    (property "Reference" "#PWR073"
+    (property "Reference" "#PWR072"
       (at 298.45 177.79999999999998 0)
       (effects
         (font
@@ -15413,7 +15381,7 @@
     (instances
       (project "nobreak"
         (path "/f727316e-3586-5669-8116-0cc4afa3a3fe"
-          (reference "#PWR073")
+          (reference "#PWR072")
           (unit 1)))))
   (wire
     (pts
@@ -15676,7 +15644,7 @@
     (dnp no)
     (fields_autoplaced yes)
     (uuid 47cd18e4-6b91-5d77-883f-1ce7971d364b)
-    (property "Reference" "#PWR074"
+    (property "Reference" "#PWR073"
       (at 320.04 195.57999999999998 0)
       (effects
         (font
@@ -15704,7 +15672,7 @@
     (instances
       (project "nobreak"
         (path "/f727316e-3586-5669-8116-0cc4afa3a3fe"
-          (reference "#PWR074")
+          (reference "#PWR073")
           (unit 1)))))
   (symbol
     (lib_id "Device:R")
@@ -15789,7 +15757,7 @@
     (dnp no)
     (fields_autoplaced yes)
     (uuid 910adf1d-4f5f-59a8-8305-23633ef64f2c)
-    (property "Reference" "#PWR075"
+    (property "Reference" "#PWR074"
       (at 326.39 196.85 0)
       (effects
         (font
@@ -15817,7 +15785,7 @@
     (instances
       (project "nobreak"
         (path "/f727316e-3586-5669-8116-0cc4afa3a3fe"
-          (reference "#PWR075")
+          (reference "#PWR074")
           (unit 1)))))
   (symbol
     (lib_id "Device:R")
@@ -15886,7 +15854,7 @@
     (dnp no)
     (fields_autoplaced yes)
     (uuid 4f281546-9a94-5c17-973b-9fa99a5af27e)
-    (property "Reference" "#PWR076"
+    (property "Reference" "#PWR075"
       (at 334.01 177.79999999999998 0)
       (effects
         (font
@@ -15914,7 +15882,7 @@
     (instances
       (project "nobreak"
         (path "/f727316e-3586-5669-8116-0cc4afa3a3fe"
-          (reference "#PWR076")
+          (reference "#PWR075")
           (unit 1)))))
   (wire
     (pts
@@ -16177,7 +16145,7 @@
     (dnp no)
     (fields_autoplaced yes)
     (uuid db296836-9fe0-5600-896e-aa29cbc0a8f0)
-    (property "Reference" "#PWR077"
+    (property "Reference" "#PWR076"
       (at 355.6 193.04 0)
       (effects
         (font
@@ -16205,7 +16173,7 @@
     (instances
       (project "nobreak"
         (path "/f727316e-3586-5669-8116-0cc4afa3a3fe"
-          (reference "#PWR077")
+          (reference "#PWR076")
           (unit 1)))))
   (symbol
     (lib_id "Device:R")
@@ -16371,7 +16339,7 @@
     (dnp no)
     (fields_autoplaced yes)
     (uuid 0251f564-077a-5d6a-a0f8-dbcc5b55c586)
-    (property "Reference" "#PWR078"
+    (property "Reference" "#PWR077"
       (at 369.57 191.76999999999998 0)
       (effects
         (font
@@ -16399,7 +16367,7 @@
     (instances
       (project "nobreak"
         (path "/f727316e-3586-5669-8116-0cc4afa3a3fe"
-          (reference "#PWR078")
+          (reference "#PWR077")
           (unit 1)))))
   (symbol
     (lib_id "Device:R")
@@ -16579,7 +16547,7 @@
         (font
           (size 1.27 1.27))
         (justify left)))
-    (property "Value" "10k 1%"
+    (property "Value" "20k 1%"
       (at 391.16 187.95999999999998 0)
       (effects
         (font
@@ -16630,7 +16598,7 @@
     (dnp no)
     (fields_autoplaced yes)
     (uuid cbc94e6a-e151-56c1-ac46-29ea76fbcf49)
-    (property "Reference" "#PWR079"
+    (property "Reference" "#PWR078"
       (at 391.16 177.79999999999998 0)
       (effects
         (font
@@ -16658,7 +16626,7 @@
     (instances
       (project "nobreak"
         (path "/f727316e-3586-5669-8116-0cc4afa3a3fe"
-          (reference "#PWR079")
+          (reference "#PWR078")
           (unit 1)))))
   (wire
     (pts
@@ -16824,7 +16792,7 @@
     (dnp no)
     (fields_autoplaced yes)
     (uuid 069dc34c-fc16-56b1-89f4-d3370fdc5d96)
-    (property "Reference" "#PWR080"
+    (property "Reference" "#PWR079"
       (at 30.48 215.89999999999998 0)
       (effects
         (font
@@ -16852,7 +16820,7 @@
     (instances
       (project "nobreak"
         (path "/f727316e-3586-5669-8116-0cc4afa3a3fe"
-          (reference "#PWR080")
+          (reference "#PWR079")
           (unit 1)))))
   (wire
     (pts
@@ -16937,7 +16905,7 @@
     (dnp no)
     (fields_autoplaced yes)
     (uuid 85935fbc-ede9-5ba2-9988-cad784999b57)
-    (property "Reference" "#PWR081"
+    (property "Reference" "#PWR080"
       (at 38.1 215.89999999999998 0)
       (effects
         (font
@@ -16965,7 +16933,7 @@
     (instances
       (project "nobreak"
         (path "/f727316e-3586-5669-8116-0cc4afa3a3fe"
-          (reference "#PWR081")
+          (reference "#PWR080")
           (unit 1)))))
   (wire
     (pts
@@ -17050,7 +17018,7 @@
     (dnp no)
     (fields_autoplaced yes)
     (uuid db4adfc8-8a56-5ae9-b8da-1ce2bb064376)
-    (property "Reference" "#PWR082"
+    (property "Reference" "#PWR081"
       (at 44.45 215.89999999999998 0)
       (effects
         (font
@@ -17078,7 +17046,7 @@
     (instances
       (project "nobreak"
         (path "/f727316e-3586-5669-8116-0cc4afa3a3fe"
-          (reference "#PWR082")
+          (reference "#PWR081")
           (unit 1)))))
   (wire
     (pts
@@ -17163,7 +17131,7 @@
     (dnp no)
     (fields_autoplaced yes)
     (uuid 858b4a6d-7846-5462-8c43-8398234a6ad9)
-    (property "Reference" "#PWR083"
+    (property "Reference" "#PWR082"
       (at 52.07 215.89999999999998 0)
       (effects
         (font
@@ -17191,7 +17159,7 @@
     (instances
       (project "nobreak"
         (path "/f727316e-3586-5669-8116-0cc4afa3a3fe"
-          (reference "#PWR083")
+          (reference "#PWR082")
           (unit 1)))))
   (wire
     (pts
@@ -17454,7 +17422,7 @@
     (dnp no)
     (fields_autoplaced yes)
     (uuid c268d452-a51f-5902-9017-8f4c5ea9287c)
-    (property "Reference" "#PWR084"
+    (property "Reference" "#PWR083"
       (at 73.66 228.6 0)
       (effects
         (font
@@ -17482,7 +17450,7 @@
     (instances
       (project "nobreak"
         (path "/f727316e-3586-5669-8116-0cc4afa3a3fe"
-          (reference "#PWR084")
+          (reference "#PWR083")
           (unit 1)))))
   (symbol
     (lib_id "Device:R")
@@ -17567,7 +17535,7 @@
     (dnp no)
     (fields_autoplaced yes)
     (uuid fe8f0d3c-68e0-5ba4-907e-613e8ff0f916)
-    (property "Reference" "#PWR085"
+    (property "Reference" "#PWR084"
       (at 80.01 228.6 0)
       (effects
         (font
@@ -17595,7 +17563,7 @@
     (instances
       (project "nobreak"
         (path "/f727316e-3586-5669-8116-0cc4afa3a3fe"
-          (reference "#PWR085")
+          (reference "#PWR084")
           (unit 1)))))
   (symbol
     (lib_id "Device:R")
@@ -17842,7 +17810,7 @@
     (dnp no)
     (fields_autoplaced yes)
     (uuid 7b3f1676-f8ec-538e-ae0d-abe59e889763)
-    (property "Reference" "#PWR086"
+    (property "Reference" "#PWR085"
       (at 101.6 232.41 0)
       (effects
         (font
@@ -17870,7 +17838,7 @@
     (instances
       (project "nobreak"
         (path "/f727316e-3586-5669-8116-0cc4afa3a3fe"
-          (reference "#PWR086")
+          (reference "#PWR085")
           (unit 1)))))
   (symbol
     (lib_id "Device:R")
@@ -17955,7 +17923,7 @@
     (dnp no)
     (fields_autoplaced yes)
     (uuid f7e9eade-20ee-5ad1-9f40-8b0107a2e160)
-    (property "Reference" "#PWR087"
+    (property "Reference" "#PWR086"
       (at 109.22 233.67999999999998 0)
       (effects
         (font
@@ -17983,7 +17951,7 @@
     (instances
       (project "nobreak"
         (path "/f727316e-3586-5669-8116-0cc4afa3a3fe"
-          (reference "#PWR087")
+          (reference "#PWR086")
           (unit 1)))))
   (symbol
     (lib_id "Device:R")
@@ -18149,7 +18117,7 @@
     (dnp no)
     (fields_autoplaced yes)
     (uuid 4ce0c835-8abb-5cb8-9d7a-9895905242d7)
-    (property "Reference" "#PWR088"
+    (property "Reference" "#PWR087"
       (at 123.19 232.41 0)
       (effects
         (font
@@ -18177,7 +18145,7 @@
     (instances
       (project "nobreak"
         (path "/f727316e-3586-5669-8116-0cc4afa3a3fe"
-          (reference "#PWR088")
+          (reference "#PWR087")
           (unit 1)))))
   (symbol
     (lib_id "Device:R")
@@ -18424,7 +18392,7 @@
     (dnp no)
     (fields_autoplaced yes)
     (uuid 40ded910-f21b-5d0e-a671-79a0cb661940)
-    (property "Reference" "#PWR089"
+    (property "Reference" "#PWR088"
       (at 166.37 215.89999999999998 0)
       (effects
         (font
@@ -18452,7 +18420,7 @@
     (instances
       (project "nobreak"
         (path "/f727316e-3586-5669-8116-0cc4afa3a3fe"
-          (reference "#PWR089")
+          (reference "#PWR088")
           (unit 1)))))
   (symbol
     (lib_id "Switch:SW_Push")
@@ -18537,7 +18505,7 @@
     (dnp no)
     (fields_autoplaced yes)
     (uuid 3869b31f-7bdb-51ee-8c34-6b69dd5d6059)
-    (property "Reference" "#PWR090"
+    (property "Reference" "#PWR089"
       (at 194.31 215.89999999999998 0)
       (effects
         (font
@@ -18565,7 +18533,7 @@
     (instances
       (project "nobreak"
         (path "/f727316e-3586-5669-8116-0cc4afa3a3fe"
-          (reference "#PWR090")
+          (reference "#PWR089")
           (unit 1)))))
   (symbol
     (lib_id "power:PWR_FLAG")
@@ -18632,7 +18600,7 @@
     (dnp no)
     (fields_autoplaced yes)
     (uuid 39c78f1d-6acb-5d8f-a50c-24db905d1285)
-    (property "Reference" "#PWR091"
+    (property "Reference" "#PWR090"
       (at 203.2 218.44 0)
       (effects
         (font
@@ -18660,7 +18628,7 @@
     (instances
       (project "nobreak"
         (path "/f727316e-3586-5669-8116-0cc4afa3a3fe"
-          (reference "#PWR091")
+          (reference "#PWR090")
           (unit 1)))))
   (symbol
     (lib_id "power:PWR_FLAG")
@@ -18727,7 +18695,7 @@
     (dnp no)
     (fields_autoplaced yes)
     (uuid ad88d0ab-1197-518f-9084-5880a8919f20)
-    (property "Reference" "#PWR092"
+    (property "Reference" "#PWR091"
       (at 210.82 218.44 0)
       (effects
         (font
@@ -18755,7 +18723,7 @@
     (instances
       (project "nobreak"
         (path "/f727316e-3586-5669-8116-0cc4afa3a3fe"
-          (reference "#PWR092")
+          (reference "#PWR091")
           (unit 1)))))
   (symbol
     (lib_id "power:PWR_FLAG")
@@ -19389,7 +19357,7 @@
     (dnp no)
     (fields_autoplaced yes)
     (uuid 0a2b03a6-3da8-52c5-b0fe-b620a3b71db1)
-    (property "Reference" "#PWR093"
+    (property "Reference" "#PWR092"
       (at 271.78 218.44 0)
       (effects
         (font
@@ -19417,7 +19385,7 @@
     (instances
       (project "nobreak"
         (path "/f727316e-3586-5669-8116-0cc4afa3a3fe"
-          (reference "#PWR093")
+          (reference "#PWR092")
           (unit 1)))))
   (symbol
     (lib_id "Connector:TestPoint")
@@ -19484,7 +19452,7 @@
     (dnp no)
     (fields_autoplaced yes)
     (uuid 7bd12218-22b0-516c-beef-5b076bec0493)
-    (property "Reference" "#PWR094"
+    (property "Reference" "#PWR093"
       (at 276.86 218.44 0)
       (effects
         (font
@@ -19512,7 +19480,7 @@
     (instances
       (project "nobreak"
         (path "/f727316e-3586-5669-8116-0cc4afa3a3fe"
-          (reference "#PWR094")
+          (reference "#PWR093")
           (unit 1)))))
   (sheet_instances
     (path "/"

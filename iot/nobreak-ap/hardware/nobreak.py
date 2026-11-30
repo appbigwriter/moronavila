@@ -158,8 +158,10 @@ def diodo_ideal(ref_u, ref_q, entrada, saida, ctl):
     u["GND"] += gnd
     u["CTL"] += ctl
     u["STAT"] += NC  # não usado (ver pendências)
-    q["S"] += entrada
-    q["D"] += saida
+    # PMOS de diodo ideal: dreno na entrada, fonte na saída (lado SENSE). Assim
+    # o diodo de corpo conduz entrada -> saída e bloqueia o caminho inverso.
+    q["D"] += entrada
+    q["S"] += saida
     q["G"] += u["GATE"]
     c = C("100nF 50V")
     c[1] += entrada
@@ -184,7 +186,8 @@ for _ in range(2):
 
 # ============================================================ Q3: chave de saída
 # PMOS no lado alto. Q4 (NPN) puxa o gate para GND -> saída ligada.
-# Q4 tem pull-up de base em +3V3: ligado por padrão.
+# Q4 tem pull-up de base em VSYS (não no +3V3): ligado por padrão, mesmo com o
+# regulador de 3,3 V ou o ESP32 em falha.
 # Q5 (NPN) curto-circuita a base de Q4 -> saída desligada. Q5 só conduz
 # enquanto a bomba de carga D7/D8 recebe PWM (~10 kHz) em IO3.
 q3 = Part("Transistor_FET", "DMP3013SFV", ref="Q3")
@@ -201,8 +204,8 @@ g3 & r_g3 & q4["C"]
 q4["E"] += gnd
 b4 = Net("Q4_BASE")
 q4["B"] += b4
-r_b4 = R("22k")
-r_b4[1] += v3
+r_b4 = R("100k")              # ~0,14 mA de base com VSYS a 15 V
+r_b4[1] += vsys
 r_b4[2] += b4
 q5 = Part("Transistor_BJT", "MMBT3904", footprint=FP_SOT23, ref="Q5")
 q5["C"] += b4
@@ -392,7 +395,9 @@ ntc_adc = Net("NTC_ADC")
 j4[1] += ntc_adc
 j4[2] += ts
 j4[3] += gnd
-r_ntc = R("10k 1%")
+# 20k (não 10k): mantém a faixa de -10 a 60 °C abaixo da saturação do ADC do
+# C3 (~2,5 V), e o NTC aberto lê 3,3 V (fora de faixa = sensor inválido).
+r_ntc = R("20k 1%")
 r_ntc[1] += v3
 r_ntc[2] += ntc_adc
 c_ntc = C("100nF")

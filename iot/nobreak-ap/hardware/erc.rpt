@@ -1,4 +1,4 @@
-ERC report (2026-11-30T15:12:25, Encoding UTF8)
+ERC report (2026-11-30T20:08:45, Encoding UTF8)
 Report includes: Errors, Warnings
 
 ***** Sheet /
@@ -13,7 +13,7 @@ Report includes: Errors, Warnings
     @(30.48 mm, 223.52 mm): Symbol R30 [R]
 [lib_symbol_mismatch]: Symbol 'DMP3013SFV' doesn't match copy in library 'Transistor_FET'
     ; warning
-    @(33.02 mm, 111.76 mm): Symbol Q1 [DMP3013SFV]
+    @(33.02 mm, 113.03 mm): Symbol Q1 [DMP3013SFV]
 [lib_symbol_mismatch]: Symbol 'C' doesn't match copy in library 'Device'
     ; warning
     @(34.29 mm, 152.40 mm): Symbol C18 [C]

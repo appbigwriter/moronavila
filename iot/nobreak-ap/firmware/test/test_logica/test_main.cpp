@@ -77,11 +77,49 @@ void test_corte_mede_capacidade_real() {
   ContadorCarga c;
   c.iniciar(0, false);
   c.recalibrarCheio();
+  for (int s = 0; s < 3600; s++) c.atualizar(14.3f, 0.02f, 1.0f, true);  // flutuação antes da queda
   // pacote fraco: entrega 27 Wh entre 100 % e o corte -> 27 / 0,9 = 30 Wh
   for (int s = 0; s < 3600; s++) c.atualizar(13.5f, -2.0f, 1.0f, false);
   c.registrarCorte();
   TEST_ASSERT_FLOAT_WITHIN(0.05f, 30.0f, c.capacidadeMedidaWh());
   TEST_ASSERT_FLOAT_WITHIN(0.01f, 10.0f, c.percentual());  // recalibra na reserva
+}
+
+void test_fim_de_carga_nao_repete_ate_descarregar() {
+  ContadorCarga c;
+  c.iniciar(20.0f, false);
+  int recal = 0;
+  for (int s = 0; s < 600; s++) recal += c.atualizar(14.35f, 0.05f, 1.0f, true);
+  TEST_ASSERT_EQUAL_INT(1, recal);  // 10 min em flutuação: uma vez só
+  for (int s = 0; s < 60; s++) c.atualizar(13.2f, -1.0f, 1.0f, false);
+  for (int s = 0; s < 60; s++) recal += c.atualizar(14.35f, 0.05f, 1.0f, true);
+  TEST_ASSERT_EQUAL_INT(2, recal);  // depois de descarregar, rearma
+}
+
+void test_recarga_parcial_invalida_medicao_de_capacidade() {
+  ContadorCarga c;
+  c.iniciar(0, false);
+  c.recalibrarCheio();
+  for (int s = 0; s < 3600; s++) c.atualizar(14.3f, 0.02f, 1.0f, true);   // flutuação: não invalida
+  for (int s = 0; s < 1800; s++) c.atualizar(13.0f, -2.0f, 1.0f, false);  // 13 Wh
+  for (int s = 0; s < 600; s++) c.atualizar(14.0f, 1.0f, 1.0f, true);     // volta a carregar
+  for (int s = 0; s < 3600; s++) c.atualizar(12.8f, -2.0f, 1.0f, false);
+  c.registrarCorte();
+  TEST_ASSERT_EQUAL_FLOAT(0.0f, c.capacidadeMedidaWh());
+}
+
+void test_medicao_sobrevive_a_reinicio() {
+  ContadorCarga c;
+  c.iniciar(20.0f, true, 10.0f, 35.0f);  // valores restaurados da memória
+  TEST_ASSERT_EQUAL_FLOAT(35.0f, c.capacidadeMedidaWh());
+  for (int s = 0; s < 3600; s++) c.atualizar(12.8f, -1.25f, 1.0f, false);  // +16 Wh
+  c.registrarCorte();
+  TEST_ASSERT_FLOAT_WITHIN(0.05f, 26.0f / 0.9f, c.capacidadeMedidaWh());
+  ContadorCarga d;
+  d.iniciar(20.0f, true);  // sem o acumulado: não mede
+  for (int s = 0; s < 3600; s++) d.atualizar(12.8f, -1.25f, 1.0f, false);
+  d.registrarCorte();
+  TEST_ASSERT_EQUAL_FLOAT(0.0f, d.capacidadeMedidaWh());
 }
 
 void test_corte_sem_calibracao_nao_mede_capacidade() {
@@ -212,9 +250,13 @@ void test_alerta_de_temperatura_acima_de_50() {
 }
 
 void test_ntc_25_graus() {
-  TEST_ASSERT_FLOAT_WITHIN(0.05f, 25.0f, temperaturaNtc(1650.0f));
-  TEST_ASSERT_TRUE(isnan(temperaturaNtc(3300.0f)));  // NTC aberto
+  // 10k com 20k para 3,3 V: 1100 mV a 25 °C
+  TEST_ASSERT_FLOAT_WITHIN(0.05f, 25.0f, temperaturaNtc(1100.0f));
+  TEST_ASSERT_TRUE(isnan(temperaturaNtc(2600.0f)));  // NTC aberto (ADC saturado)
+  TEST_ASSERT_TRUE(isnan(temperaturaNtc(3300.0f)));
   TEST_ASSERT_TRUE(isnan(temperaturaNtc(0.0f)));     // em curto
+  // -10 °C (~42 kOhm) ainda dentro da faixa do ADC
+  TEST_ASSERT_FALSE(isnan(temperaturaNtc(3300.0f * 42.0f / 62.0f)));
 }
 
 // ------------------------------------------------------------ teste de autonomia
@@ -311,6 +353,9 @@ int main(int, char**) {
   RUN_TEST(test_interrupcao_reinicia_contagem_de_cheia);
   RUN_TEST(test_corte_mede_capacidade_real);
   RUN_TEST(test_corte_sem_calibracao_nao_mede_capacidade);
+  RUN_TEST(test_fim_de_carga_nao_repete_ate_descarregar);
+  RUN_TEST(test_recarga_parcial_invalida_medicao_de_capacidade);
+  RUN_TEST(test_medicao_sobrevive_a_reinicio);
   RUN_TEST(test_percentual_por_tensao);
   RUN_TEST(test_media_potencia_janela_de_5_min);
   RUN_TEST(test_media_potencia_parcial);
