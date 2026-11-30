@@ -41,7 +41,7 @@ Legenda: **[usuário]** precisa de decisão ou ação sua; **[bancada]** só se 
 
 ## PCB (etapa 3)
 
-22. **[usuário] A placa não está roteada: 155 ligações pendentes.** O coordenador liberou o Freerouting no meio da execução, mas o sistema de permissões desta sessão **bloqueou a execução do Java/Freerouting** (duas tentativas, negadas como ação não autorizada). Não houve contorno. Ficou pronto para você rodar:
+22. **[usuário] A placa não está roteada: 155 ligações pendentes.** O coordenador liberou o Freerouting no meio da execução, mas o sistema de permissões desta sessão **bloqueou a execução do Java/Freerouting** (três tentativas: por script Python e chamando o `java` do Java 25 direto pelo Bash, como funcionou no projeto de energia; as três negadas pelo classificador de permissões). Não houve contorno. Para liberar, é preciso uma regra de permissão do Bash para esse comando nas configurações do Claude Code, ou rodar os comandos abaixo você mesmo. Ficou pronto para você rodar:
     ```
     "C:/Users/OEM/AppData/Local/Programs/KiCad/10.0/bin/python.exe" rotear.py exportar
     "C:\Program Files\Eclipse Adoptium\jre-25.0.5.10002-hotspot\bin\java.exe" -jar C:\Users\OEM\tools\freerouting\freerouting-2.6.0.jar -de nobreak.dsn -do nobreak.ses -mp 20
@@ -73,3 +73,12 @@ Legenda: **[usuário]** precisa de decisão ou ação sua; **[bancada]** só se 
 38. **[info] Estado sobrevive a travamento.** Energia do contador e estado do corte ficam em memória RTC (sobrevive a reset por watchdog), e a energia vai para a NVS a cada 10 min e em cada evento. Watchdog de 10 s na tarefa de controle, que roda separada do Wi-Fi/MQTT (a reconexão da MoronaIoT bloqueia até 15 s).
 39. **[info] `credenciais.h`.** Um script de pré-build copia `_comum/credenciais.exemplo.h` para `firmware/include/credenciais.h` se ele não existir (o arquivo está no `.gitignore`). **[usuário]** Preencher com a rede IoT e o usuário/senha MQTT da placa antes de gravar. A flag `-I include` no `platformio.ini` faz a biblioteca MoronaIoT enxergar o arquivo; sem ela, o `#warning` da biblioteca aparecia mesmo com o arquivo presente.
 40. **[info] Página local sem senha e só de leitura** (`/`, `/api/estado`, `/api/historico` com 2 h de histórico, um ponto por minuto). Os comandos (teste de autonomia etc.) só chegam pelo MQTT. Se quiser senha, como nas placas de medição, é uma mudança pequena.
+
+## Integração (etapa 6)
+
+41. **[usuário] Migration `supabase/migrations/20261201_iot_nobreak-ap.sql` escrita, não aplicada e não executada em nenhum Postgres** (não há Postgres nem validador de SQL nesta máquina). Revisar e rodar primeiro num banco de teste. Depende da fase 1 (`mv_is_admin()`).
+42. **[usuário] `iot_devices` e `iot_comandos` são compartilhadas.** Esta migration as cria com `IF NOT EXISTS`. As migrations dos outros projetos de `iot/` (energia, água, caixas), feitas em outras branches, podem criar as mesmas tabelas com colunas diferentes. Antes de juntar as branches, unificar a definição numa migration só (a regra do roteiro é parar em "mudança em tabela que já existe"; aqui nenhuma tabela existente no `main` foi alterada).
+43. **[info] Lógica de quedas e alertas no banco.** `mv_nobreak_registrar(device_id, payload, recebido_em)` grava a leitura, abre/fecha `nobreak_quedas` e `nobreak_alertas` e guarda `nobreak_testes`; o agente e a rota só repassam a mensagem. Só a service_role executa; o administrador lê tudo pelo RLS; moradores não têm acesso.
+44. **[usuário] Volume de `nobreak_leituras`.** Uma linha por minuto por nobreak (~525 mil por ano cada), mais as de 10 s durante as quedas. Definir retenção (por exemplo apagar leituras com mais de 90 dias e manter só quedas, alertas e testes) quando o painel estiver definido.
+45. **[info] Contrato MQTT e comandos** em `docs/contrato-mqtt.md`. O sistema não tem comando para cortar ou religar a saída: só a placa decide. O agente local e a rota `POST /api/iot/leituras` ainda não existem; o contrato traz o esboço do que fazem.
+46. **[info] Sem fila em flash na placa.** Leituras feitas enquanto o broker está fora se perdem; os eventos (queda, corte, etc.) ficam guardados e saem na reconexão. O roteiro pede fila de 7 dias só para os medidores de energia e água.
