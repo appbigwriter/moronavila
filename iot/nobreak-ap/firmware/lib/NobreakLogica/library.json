@@ -1,0 +1,7 @@
+{
+  "name": "NobreakLogica",
+  "version": "0.1.0",
+  "description": "Lógica pura do mini nobreak (contador de carga, autonomia, corte, teste). Sem dependência de hardware.",
+  "frameworks": "*",
+  "platforms": "*"
+}

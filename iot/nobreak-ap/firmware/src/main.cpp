@@ -1,16 +1,469 @@
-// Mini nobreak para os Access Points
-// Esqueleto inicial: conecta Wi-Fi/MQTT pela biblioteca comum e publica telemetria.
+// Mini nobreak 12 V (rev. A): monitoramento e controle.
+//
+// Duas tarefas:
+//  - controle (prioridade alta, a cada 1 s): lê o INA226, a rede e o NTC,
+//    integra o contador de carga, decide corte da saída, carga e teste de
+//    autonomia. Não depende da rede: a reconexão Wi-Fi da MoronaIoT pode
+//    bloquear por até 15 s e isso não atrasa o corte.
+//  - loop do Arduino: Wi-Fi/MQTT, página local, publicação e comandos.
+//
+// Segurança (hardware): a saída só é cortada enquanto IO3 gera PWM. ESP32
+// travado, em reset ou desligado = saída ligada; quem protege a bateria
+// nesse caso é o BMS do pacote.
 #include <Arduino.h>
+#include <INA226.h>
 #include <MoronaIoT.h>
+#include <Preferences.h>
+#include <WebServer.h>
+#include <Wire.h>
+#include <esp_task_wdt.h>
+#include <math.h>
+
+#include "config.h"
+#include "nobreak_logica.h"
+#include "pagina.h"
+
+using namespace nobreak;
 
 MoronaIoT iot(MORONA_DISPOSITIVO);
+INA226 ina(INA226_ENDERECO, &Wire);
+WebServer servidor(80);
+Preferences prefs;
 
+// ------------------------------------------------------------ estado compartilhado
+struct Leitura {
+  bool ina_ok = false;
+  float vbat = NAN;
+  float ibat = NAN;
+  float vin = NAN;
+  float temp_c = NAN;
+  bool sobrecorrente = false;
+};
+
+struct PontoHistorico {
+  float vbat;
+  float pct;
+  bool rede;
+};
+
+// Eventos pendentes para a tarefa de rede (bits).
+enum : uint32_t {
+  EV_QUEDA = 1u << 0,
+  EV_VOLTA = 1u << 1,
+  EV_CORTE = 1u << 2,
+  EV_RELIGA = 1u << 3,
+  EV_ALERTA = 1u << 4,
+  EV_TESTE_INICIO = 1u << 5,
+  EV_TESTE_FIM = 1u << 6,
+  EV_CHEIA = 1u << 7,
+};
+
+static SemaphoreHandle_t mtx;
+static Leitura leitura;
+static ContadorCarga contador;
+static MediaPotencia media;
+static DetectorRede rede;
+static ChaveSaida chave;
+static ControleTemperatura temperatura;
+static TesteAutonomia teste;
+static AvaliadorAlertas alertas;
+static PoliticaPublicacao politica;
+static bool carregador_habilitado = false;
+static float potencia_ref_w = 0;   // média da última descarga (autonomia com rede presente)
+static uint32_t eventos = 0;
+static const size_t kHistorico = 120;
+static PontoHistorico historico[kHistorico];
+static size_t hist_n = 0, hist_prox = 0;
+
+// Pedidos vindos do MQTT (aplicados pela tarefa de controle).
+static volatile uint32_t pedido_teste_s = 0;
+static volatile bool pedido_cancelar = false;
+static char ultima_recusa[32] = "";
+
+// Sobrevive a reset por watchdog/pânico (não a falta de energia):
+// a saída cortada continua cortada depois de um travamento.
+RTC_NOINIT_ATTR static uint32_t rtc_magico;
+RTC_NOINIT_ATTR static float rtc_energia;
+RTC_NOINIT_ATTR static uint8_t rtc_calibrado;
+RTC_NOINIT_ATTR static uint8_t rtc_cortada;
+static const uint32_t kMagico = 0x4E42524Bu;  // "NBRK"
+
+class Trava {
+ public:
+  Trava() { xSemaphoreTake(mtx, portMAX_DELAY); }
+  ~Trava() { xSemaphoreGive(mtx); }
+};
+
+// ------------------------------------------------------------ hardware
+static void aplicarSaida(bool ligada) {
+  // Corte = PWM 50 %. Ligada = pino parado em 0 (a bomba de carga descarrega).
+  ledcWrite(PIN_SAIDA_PWM, ligada ? 0 : 128);
+}
+
+static void aplicarCarregador(bool habilitar) {
+  digitalWrite(PIN_CARGA_DESL, habilitar ? LOW : HIGH);
+}
+
+static void aplicarBuck(bool ligado) {
+  digitalWrite(PIN_BUCK_DESL, ligado ? LOW : HIGH);
+}
+
+static Leitura medir() {
+  Leitura l;
+  l.ina_ok = ina.isConnected();
+  if (l.ina_ok) {
+    l.vbat = ina.getBusVoltage();
+    l.ibat = ina.getCurrent();
+  }
+  l.vin = analogReadMilliVolts(PIN_VIN) * DIVISOR_VIN / 1000.0f;
+  l.temp_c = temperaturaNtc((float)analogReadMilliVolts(PIN_NTC));
+  l.sobrecorrente = digitalRead(PIN_INA_ALERT) == LOW;
+  return l;
+}
+
+static void salvarNvs() {
+  prefs.putFloat("energia", contador.energiaWh());
+  prefs.putBool("calibrado", contador.calibrado());
+  prefs.putFloat("cap_medida", contador.capacidadeMedidaWh());
+  prefs.putFloat("pot_ref", potencia_ref_w);
+}
+
+// ------------------------------------------------------------ tarefa de controle
+static void tarefaControle(void*) {
+  esp_task_wdt_add(nullptr);
+  TickType_t proximo = xTaskGetTickCount();
+  uint32_t ultimo_salvar = millis();
+  uint32_t ultimo_hist = 0;
+  bool primeira = true;
+
+  for (;;) {
+    vTaskDelayUntil(&proximo, pdMS_TO_TICKS(PERIODO_LEITURA_MS));
+    esp_task_wdt_reset();
+    const float dt = PERIODO_LEITURA_MS / 1000.0f;
+    Leitura l = medir();
+
+    Trava t;
+    leitura = l;
+    if (primeira) {
+      primeira = false;
+      rede.iniciar(l.vin >= LimitesRede().v_presente);
+      if (!(rtc_magico == kMagico) && l.ina_ok && contador.energiaWh() <= 0) {
+        contador.iniciarPorTensao(l.vbat);
+      }
+    }
+
+    // Rede
+    Evento er = rede.atualizar(l.vin, dt);
+    if (er == Evento::Queda) eventos |= EV_QUEDA;
+    if (er == Evento::Volta) eventos |= EV_VOLTA;
+
+    // Pedidos de teste vindos do MQTT
+    if (pedido_cancelar) {
+      pedido_cancelar = false;
+      if (teste.ativo()) {
+        teste.cancelar();
+        eventos |= EV_TESTE_FIM;
+      }
+    }
+    if (pedido_teste_s) {
+      const char* r = teste.iniciar(pedido_teste_s, rede.presente(), l.vbat, contador.percentual());
+      strlcpy(ultima_recusa, r, sizeof(ultima_recusa));
+      eventos |= *r ? EV_ALERTA : EV_TESTE_INICIO;
+      pedido_teste_s = 0;
+    }
+
+    if (l.ina_ok) {
+      // Corte da saída. Sem leitura válida do INA226 não há decisão de corte
+      // (a saída fica como está; o BMS continua protegendo).
+      Evento ec = chave.atualizar(l.vbat, rede.presente(), dt);
+      if (ec == Evento::Corte) {
+        contador.registrarCorte();
+        eventos |= EV_CORTE;
+        if (teste.ativo()) {
+          teste.cancelar();
+          eventos |= EV_TESTE_FIM;
+        }
+      }
+      if (ec == Evento::Religamento) eventos |= EV_RELIGA;
+
+      if (contador.atualizar(l.vbat, l.ibat, dt, carregador_habilitado)) eventos |= EV_CHEIA;
+
+      // Potência de descarga para a autonomia (só quando a carga está na bateria)
+      if (l.ibat < -0.02f) {
+        media.adicionar(l.vbat * -l.ibat);
+        if (media.amostras() >= 60) potencia_ref_w = media.media();
+      } else if (rede.presente() && !teste.ativo() && media.amostras() > 0) {
+        media.limpar();  // nova queda começa uma janela nova; potencia_ref_w guarda a última
+      }
+
+      if (teste.ativo()) {
+        float reserva_pct = contador.params().reserva_frac * 100.0f;
+        if (teste.atualizar(dt, l.vbat, l.ibat, contador.percentual(), rede.presente(), reserva_pct)) {
+          eventos |= EV_TESTE_FIM;
+        }
+      }
+    }
+
+    // Carga: temperatura dentro de 0-45 °C e fora do teste de autonomia.
+    // (O BQ24650 tem o próprio NTC e também corta fora da janela.)
+    temperatura.atualizar(l.temp_c);
+    carregador_habilitado = temperatura.cargaPermitida() && !teste.ativo();
+    aplicarCarregador(carregador_habilitado);
+    aplicarBuck(!teste.ativo());
+    aplicarSaida(chave.ligada());
+
+    if (alertas.atualizar(contador.percentual(), temperatura, chave.ligada(), contador.capacidadeMedidaWh(),
+                          contador.params().capacidade_wh)) {
+      eventos |= EV_ALERTA;
+    }
+
+    // LEDs: verde aceso com rede, piscando na bateria; vermelho com alerta.
+    bool pisca = (millis() / 1000) & 1;
+    digitalWrite(PIN_LED_VERDE, rede.presente() ? HIGH : (pisca ? HIGH : LOW));
+    const Alertas& a = alertas.atual();
+    digitalWrite(PIN_LED_VERMELHO,
+                 (a.bateria_baixa || a.temperatura_alta || a.saida_cortada || a.trocar_celulas || a.sensor_temp ||
+                  !l.ina_ok) ? HIGH : LOW);
+
+    // Persistência
+    rtc_magico = kMagico;
+    rtc_energia = contador.energiaWh();
+    rtc_calibrado = contador.calibrado();
+    rtc_cortada = !chave.ligada();
+    uint32_t agora = millis();
+    if (agora - ultimo_salvar >= PERIODO_SALVAR_MS || (eventos & (EV_CORTE | EV_CHEIA | EV_QUEDA))) {
+      ultimo_salvar = agora;
+      salvarNvs();
+    }
+    if (agora - ultimo_hist >= PERIODO_HISTORICO_MS || hist_n == 0) {
+      ultimo_hist = agora;
+      historico[hist_prox] = {l.vbat, contador.percentual(), rede.presente()};
+      hist_prox = (hist_prox + 1) % kHistorico;
+      if (hist_n < kHistorico) hist_n++;
+    }
+  }
+}
+
+// ------------------------------------------------------------ JSON
+static int autonomiaAtual(float* potencia_usada) {
+  float p = media.amostras() >= 60 ? media.media() : potencia_ref_w;
+  if (potencia_usada) *potencia_usada = p;
+  float reserva = contador.params().capacidade_wh * contador.params().reserva_frac;
+  return autonomiaMinutos(contador.energiaWh(), reserva, p);
+}
+
+static void montarEstado(JsonDocument& doc) {
+  // chamar com a trava
+  doc["id"] = iot.id();
+  doc["fw"] = VERSAO_FW;
+  doc["rede"] = rede.presente();
+  if (leitura.ina_ok) {
+    doc["bateria_v"] = roundf(leitura.vbat * 100) / 100;
+    doc["corrente_a"] = roundf(leitura.ibat * 100) / 100;
+  } else {
+    doc["bateria_v"] = nullptr;
+    doc["corrente_a"] = nullptr;
+  }
+  doc["bateria_pct"] = (int)roundf(contador.percentual());
+  float carga = (leitura.ina_ok && leitura.ibat < 0) ? leitura.vbat * -leitura.ibat : 0;
+  doc["carga_w"] = roundf(carga * 10) / 10;  // potência tirada da bateria
+  if (isnan(leitura.temp_c)) doc["temp_c"] = nullptr;
+  else doc["temp_c"] = roundf(leitura.temp_c * 10) / 10;
+  float p_usada = 0;
+  int aut = autonomiaAtual(&p_usada);
+  if (aut < 0) doc["autonomia_min"] = nullptr;
+  else doc["autonomia_min"] = aut;
+  doc["potencia_ref_w"] = roundf(p_usada * 10) / 10;
+  doc["saida"] = chave.ligada();
+  doc["carregador"] = carregador_habilitado;
+  doc["vin_v"] = roundf(leitura.vin * 10) / 10;
+  doc["energia_wh"] = roundf(contador.energiaWh() * 100) / 100;
+  doc["calibrado"] = contador.calibrado();
+  if (contador.capacidadeMedidaWh() > 0) doc["capacidade_medida_wh"] = roundf(contador.capacidadeMedidaWh() * 10) / 10;
+  doc["wh_carregados"] = roundf(contador.whCarregados() * 10) / 10;
+  doc["wh_descarregados"] = roundf(contador.whDescarregados() * 10) / 10;
+  JsonObject t = doc["teste"].to<JsonObject>();
+  t["ativo"] = teste.ativo();
+  if (teste.ativo()) {
+    t["decorrido_s"] = (int)teste.decorrido();
+    t["duracao_s"] = teste.duracao();
+  }
+  const Alertas& a = alertas.atual();
+  JsonObject al = doc["alertas"].to<JsonObject>();
+  al["bateria_baixa"] = a.bateria_baixa;
+  al["temperatura_alta"] = a.temperatura_alta;
+  al["saida_cortada"] = a.saida_cortada;
+  al["trocar_celulas"] = a.trocar_celulas;
+  al["sensor_temperatura"] = a.sensor_temp;
+  al["medidor"] = !leitura.ina_ok;
+  al["sobrecorrente"] = leitura.sobrecorrente;
+}
+
+static void montarResultadoTeste(JsonDocument& doc) {
+  const ResultadoTeste& r = teste.resultado();
+  JsonObject o = doc["resultado_teste"].to<JsonObject>();
+  o["valido"] = r.valido;
+  o["motivo_fim"] = r.motivo_fim;
+  o["duracao_s"] = (int)r.duracao_s;
+  o["wh_consumidos"] = roundf(r.wh_consumidos * 100) / 100;
+  o["potencia_media_w"] = roundf(r.potencia_media_w * 10) / 10;
+  o["v_inicial"] = r.v_inicial;
+  o["v_final"] = r.v_final;
+  o["pct_inicial"] = (int)roundf(r.pct_inicial);
+  o["pct_final"] = (int)roundf(r.pct_final);
+  if (r.autonomia_projetada_min >= 0) o["autonomia_projetada_min"] = r.autonomia_projetada_min;
+}
+
+// ------------------------------------------------------------ comandos MQTT
+// {"cmd":"teste_autonomia","minutos":30} | {"cmd":"cancelar_teste"}
+// {"cmd":"publicar"} | {"cmd":"reiniciar"}
+static volatile bool pedido_publicar = false;
+
+static void aoComando(JsonDocument& doc) {
+  const char* cmd = doc["cmd"] | "";
+  if (!strcmp(cmd, "teste_autonomia")) {
+    uint32_t min = doc["minutos"] | 30;
+    pedido_teste_s = min * 60UL;
+  } else if (!strcmp(cmd, "cancelar_teste")) {
+    pedido_cancelar = true;
+  } else if (!strcmp(cmd, "publicar")) {
+    pedido_publicar = true;
+  } else if (!strcmp(cmd, "reiniciar")) {
+    {
+      Trava t;
+      salvarNvs();
+    }
+    ESP.restart();
+  }
+}
+
+// ------------------------------------------------------------ página local
+static void rotaEstado() {
+  JsonDocument doc;
+  {
+    Trava t;
+    montarEstado(doc);
+  }
+  String s;
+  serializeJson(doc, s);
+  servidor.send(200, "application/json", s);
+}
+
+static void rotaHistorico() {
+  JsonDocument doc;
+  JsonArray arr = doc.to<JsonArray>();
+  {
+    Trava t;
+    for (size_t k = 0; k < hist_n; k++) {
+      const PontoHistorico& p = historico[(hist_prox + kHistorico - hist_n + k) % kHistorico];
+      JsonObject o = arr.add<JsonObject>();
+      o["v"] = roundf(p.vbat * 100) / 100;
+      o["pct"] = (int)roundf(p.pct);
+      o["rede"] = p.rede;
+    }
+  }
+  String s;
+  serializeJson(doc, s);
+  servidor.send(200, "application/json", s);
+}
+
+// ------------------------------------------------------------ setup / loop
 void setup() {
+  // Primeiro os pinos de potência, no estado seguro: saída ligada, buck ligado,
+  // carga desligada até a primeira leitura de temperatura.
+  pinMode(PIN_CARGA_DESL, OUTPUT);
+  aplicarCarregador(false);
+  pinMode(PIN_BUCK_DESL, OUTPUT);
+  aplicarBuck(true);
+  ledcAttach(PIN_SAIDA_PWM, PWM_SAIDA_HZ, 8);
+  aplicarSaida(true);
+  pinMode(PIN_LED_VERDE, OUTPUT);
+  pinMode(PIN_LED_VERMELHO, OUTPUT);
+  pinMode(PIN_INA_ALERT, INPUT);  // pull-up de 10k na placa
+  analogSetPinAttenuation(PIN_VIN, ADC_11db);
+  analogSetPinAttenuation(PIN_NTC, ADC_11db);
+
   Serial.begin(115200);
-  iot.begin();  // Wi-Fi e MQTT (credenciais em include/credenciais.h)
+  mtx = xSemaphoreCreateMutex();
+
+  // Estado salvo: RTC (reset por travamento) tem prioridade sobre a NVS.
+  prefs.begin("nobreak", false);
+  potencia_ref_w = prefs.getFloat("pot_ref", 0);
+  if (rtc_magico == kMagico) {
+    contador.iniciar(rtc_energia, rtc_calibrado);
+    chave.restaurar(rtc_cortada);
+    aplicarSaida(chave.ligada());
+  } else if (prefs.isKey("energia")) {
+    contador.iniciar(prefs.getFloat("energia", 0), prefs.getBool("calibrado", false));
+  }
+
+  Wire.begin(PIN_SDA, PIN_SCL);
+  if (ina.begin()) {
+    ina.setMaxCurrentShunt(CORRENTE_MAX_A, SHUNT_OHM);
+    ina.setAverage(INA226_64_SAMPLES);
+    // ALERT: tensão de shunt abaixo de -60 mV = descarga acima de 6 A.
+    ina.setAlertRegister(INA226_SHUNT_UNDER_VOLTAGE);
+    ina.setAlertLimit((uint16_t)(int16_t)(-CORRENTE_ALERTA_A * SHUNT_OHM / 2.5e-6f));
+  } else {
+    Serial.println("[nobreak] INA226 não respondeu");
+  }
+
+  // Watchdog: a tarefa de controle precisa dar sinal a cada 10 s.
+  esp_task_wdt_config_t wdt = {};
+  wdt.timeout_ms = WDT_TIMEOUT_MS;
+  wdt.trigger_panic = true;
+  if (esp_task_wdt_reconfigure(&wdt) != ESP_OK) esp_task_wdt_init(&wdt);
+  xTaskCreate(tarefaControle, "controle", 4096, nullptr, 5, nullptr);
+
+  iot.aoReceberComando(aoComando);
+  iot.begin();
+
+  servidor.on("/", []() { servidor.send_P(200, "text/html; charset=utf-8", PAGINA_HTML); });
+  servidor.on("/api/estado", rotaEstado);
+  servidor.on("/api/historico", rotaHistorico);
+  servidor.begin();
 }
 
 void loop() {
   iot.loop();
-  // TODO: ler sensores e publicar com iot.publicarTelemetria(doc);
+  servidor.handleClient();
+
+  // Sem broker, os eventos ficam acumulados nos bits e saem na reconexão.
+  if (!iot.conectado()) {
+    delay(10);
+    return;
+  }
+  uint32_t ev;
+  bool deve;
+  JsonDocument doc;
+  {
+    Trava t;
+    ev = eventos;
+    deve = politica.devePublicar(millis(), rede.presente(), ev != 0 || pedido_publicar);
+    if (deve) {
+      montarEstado(doc);
+      if (ev & EV_TESTE_FIM) montarResultadoTeste(doc);
+      if (*ultima_recusa) doc["teste_recusado"] = ultima_recusa;
+    }
+  }
+  if (deve) {
+    // Eventos acumulados no mesmo ciclo vão juntos na lista.
+    JsonArray lista = doc["eventos"].to<JsonArray>();
+    if (ev & EV_QUEDA) lista.add("queda");
+    if (ev & EV_VOLTA) lista.add("volta");
+    if (ev & EV_CORTE) lista.add("corte");
+    if (ev & EV_RELIGA) lista.add("religamento");
+    if (ev & EV_ALERTA) lista.add("alerta");
+    if (ev & EV_TESTE_INICIO) lista.add("teste_inicio");
+    if (ev & EV_TESTE_FIM) lista.add("teste_fim");
+    if (ev & EV_CHEIA) lista.add("carga_completa");
+    if (iot.publicarTelemetria(doc)) {
+      Trava t;
+      eventos &= ~ev;  // só apaga o que foi publicado
+      ultima_recusa[0] = '\0';
+      pedido_publicar = false;
+      politica.publicado(millis());
+    }
+  }
+  delay(10);
 }
