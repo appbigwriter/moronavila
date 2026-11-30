@@ -1,0 +1,59 @@
+# Copie para config.toml (fora do git: tem senha e chaves) e preencha.
+# python -m leitor_tuya config.toml
+
+[mqtt]
+host = "192.168.40.10"   # broker no servidor local de segurança (VLAN 40); conferir o IP reservado
+porta = 1883
+usuario = "leitor-tuya-energia"
+senha = ""
+
+[servico]
+intervalo_leitura_s = 60   # leitura de cada disjuntor
+intervalo_envio_s = 300    # mensagem no MQTT a cada 5 min (contrato medicao-por-unidade.md)
+pasta_dados = "dados"      # estado.json e fila.sqlite (7 dias por medidor)
+
+# ---------------------------------------------------------------------------
+# Data points (DPs) do Aitek Alpha-705: A CONFIRMAR COM O APARELHO.
+# Nenhum valor abaixo foi conferido. Descobrir na bancada com:
+#   python -m tinytuya scan        (acha o aparelho e a versão do protocolo)
+#   python -m tinytuya wizard      (baixa a local_key pela conta de desenvolvedor Tuya)
+#   e ler status() variando a carga para ver qual DP sobe.
+# escala = casas decimais: valor = bruto / 10**escala.
+# O serviço não inicia enquanto o DP de energia e tipo_energia não forem preenchidos.
+# ---------------------------------------------------------------------------
+[aparelho]
+# "total": o DP de energia é o total acumulado do aparelho (único modo suportado).
+# Se o Alpha-705 só informar o incremento desde o último envio, o serviço precisa mudar.
+tipo_energia = ""            # a confirmar com o aparelho
+atualizar_dps = []           # DPs a pedir refresh antes de ler (alguns aparelhos exigem); a confirmar
+
+[aparelho.dps.energia]
+dp = ""        # a confirmar com o aparelho
+escala = ""    # a confirmar com o aparelho
+unidade = "kWh"
+
+[aparelho.dps.potencia]
+dp = ""        # a confirmar com o aparelho
+escala = ""
+
+[aparelho.dps.corrente]
+dp = ""        # a confirmar com o aparelho
+escala = ""
+
+[aparelho.dps.tensao]
+dp = ""        # a confirmar com o aparelho
+escala = ""
+
+# ---------------------------------------------------------------------------
+# Um bloco por disjuntor. medidor + canal = (iot_devices.codigo, iot_meter_points.canal).
+# Sugestão: um "medidor" por quadro (ex.: "quadro-3andar") com até 8 canais, ou um por
+# disjuntor com canal 1. A local_key é secreta.
+# ---------------------------------------------------------------------------
+[[disjuntor]]
+medidor = "quadro1"
+canal = 1
+nome = "quarto 1 - tomadas e luz"
+dev_id = ""
+ip = "192.168.40.101"
+local_key = ""
+versao = 3.3   # a confirmar com tinytuya scan
