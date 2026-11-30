@@ -1,0 +1,6 @@
+# gerados pelo SKiDL a cada execução
+energia_sklib.py
+*.erc
+*-backups/
+fp-info-cache
+*.kicad_prl
