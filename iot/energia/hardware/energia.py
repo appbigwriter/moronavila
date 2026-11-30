@@ -62,8 +62,12 @@ REDE_OK = Net("REDE_PRESENTE")
 
 # Redes alimentadas só por componentes passivos (borne, fusível, diodo): marcadas
 # como fonte para o ERC (equivale ao PWR_FLAG do esquemático, sem virar peça na PCB).
-for rede in (L_F, N_AC, V5):
+for rede in (L_F, N_AC, V5, VBUS):
     rede.drive = POWER  # noqa: F405
+    # No esquemático (--sch) o ERC do KiCad precisa do símbolo PWR_FLAG; ele não tem
+    # footprint, por isso só entra quando o esquemático é gerado, nunca na netlist da PCB.
+    if "--sch" in sys.argv:
+        Part("power", "PWR_FLAG")[1] += rede
 
 # ---------------------------------------------------------------- área da rede (AC)
 j1 = Part("Connector", "Screw_Terminal_01x02", ref="J1", value="L N 127/220V",
@@ -261,7 +265,28 @@ for _p in default_circuit.parts:  # noqa: F405
 
 if __name__ == "__main__":
     ERC()
-    generate_netlist(file_=os.path.join(AQUI, "energia.net"))
     if "--sch" in sys.argv:
+        # Esquemático só com rótulos de rede (sem fios desenhados): o modo com fios do
+        # schematizer não terminou em 30 min nesta placa. Conectividade idêntica à netlist.
         generate_schematic(filepath=os.path.join(AQUI, "sch"), top_name="energia",
-                           title="MoronaVila medidor de energia rev. A")
+                           title="MoronaVila medidor de energia rev. A", mode="labels")
+        # tabelas de bibliotecas do projeto do esquemático (bibliotecas padrão do KiCad 10)
+        libs_sym = sorted({p.lib.filename for p in default_circuit.parts} | {"power"})  # noqa: F405
+        libs_fp = sorted({p.footprint.split(":")[0] for p in default_circuit.parts if p.footprint})  # noqa: F405
+        with open(os.path.join(AQUI, "sch", "sym-lib-table"), "w", encoding="utf8") as f:
+            f.write("(sym_lib_table\n  (version 7)\n")
+            for lib in libs_sym:
+                f.write(f'  (lib (name "{lib}")(type "KiCad")(uri "${{KICAD10_SYMBOL_DIR}}/{lib}.kicad_sym")'
+                        '(options "")(descr ""))\n')
+            f.write(")\n")
+        with open(os.path.join(AQUI, "sch", "fp-lib-table"), "w", encoding="utf8") as f:
+            f.write("(fp_lib_table\n  (version 7)\n")
+            for lib in libs_fp:
+                f.write(f'  (lib (name "{lib}")(type "KiCad")(uri "${{KICAD10_FOOTPRINT_DIR}}/{lib}.pretty")'
+                        '(options "")(descr ""))\n')
+            f.write(")\n")
+        # projeto mínimo: sem ele o kicad-cli não lê as tabelas acima
+        with open(os.path.join(AQUI, "sch", "energia.kicad_pro"), "w", encoding="utf8") as f:
+            f.write('{ "meta": { "filename": "energia.kicad_pro", "version": 3 } }\n')
+    else:
+        generate_netlist(file_=os.path.join(AQUI, "energia.net"))

@@ -2,7 +2,7 @@
   (version "D")
   (design
     (source "energia.py")
-    (date "11/30/2026 10:29 AM")
+    (date "11/30/2026 03:12 PM")
     (tool "SKiDL (3.0.0)")
     (sheet
       (number 1)
@@ -225,7 +225,7 @@
         (field
           (name "SKiDL Tag") "D1")
         (field
-          (name "SKiDL Line") "energia.py:93"))
+          (name "SKiDL Line") "energia.py:97"))
       (libsource
         (lib "Diode")
         (part "SS14"))
@@ -249,7 +249,7 @@
         (field
           (name "SKiDL Tag") "D2")
         (field
-          (name "SKiDL Line") "energia.py:96"))
+          (name "SKiDL Line") "energia.py:100"))
       (libsource
         (lib "Diode")
         (part "SS14"))
@@ -273,7 +273,7 @@
         (field
           (name "SKiDL Tag") "D3")
         (field
-          (name "SKiDL Line") "energia.py:244"))
+          (name "SKiDL Line") "energia.py:248"))
       (libsource
         (lib "Diode")
         (part "SMAJ6.5CA"))
@@ -297,7 +297,7 @@
         (field
           (name "SKiDL Tag") "D4")
         (field
-          (name "SKiDL Line") "energia.py:244"))
+          (name "SKiDL Line") "energia.py:248"))
       (libsource
         (lib "Diode")
         (part "SMAJ6.5CA"))
@@ -321,7 +321,7 @@
         (field
           (name "SKiDL Tag") "F1")
         (field
-          (name "SKiDL Line") "energia.py:75"))
+          (name "SKiDL Line") "energia.py:79"))
       (libsource
         (lib "Device")
         (part "Fuse"))
@@ -345,7 +345,7 @@
         (field
           (name "SKiDL Tag") "J1")
         (field
-          (name "SKiDL Line") "energia.py:69"))
+          (name "SKiDL Line") "energia.py:73"))
       (libsource
         (lib "Connector")
         (part "Screw_Terminal_01x02"))
@@ -369,7 +369,7 @@
         (field
           (name "SKiDL Tag") "J2")
         (field
-          (name "SKiDL Line") "energia.py:110"))
+          (name "SKiDL Line") "energia.py:114"))
       (libsource
         (lib "Connector")
         (part "USB_C_Receptacle_USB2.0_16P"))
@@ -393,7 +393,7 @@
         (field
           (name "SKiDL Tag") "J3")
         (field
-          (name "SKiDL Line") "energia.py:247"))
+          (name "SKiDL Line") "energia.py:251"))
       (libsource
         (lib "Connector")
         (part "Screw_Terminal_01x03"))
@@ -417,7 +417,7 @@
         (field
           (name "SKiDL Tag") "J4")
         (field
-          (name "SKiDL Line") "energia.py:203"))
+          (name "SKiDL Line") "energia.py:207"))
       (libsource
         (lib "Connector_Generic_MountingPin")
         (part "Conn_01x04_MountingPin"))
@@ -441,7 +441,7 @@
         (field
           (name "SKiDL Tag") "JP1")
         (field
-          (name "SKiDL Line") "energia.py:236"))
+          (name "SKiDL Line") "energia.py:240"))
       (libsource
         (lib "Jumper")
         (part "SolderJumper_2_Open"))
@@ -465,7 +465,7 @@
         (field
           (name "SKiDL Tag") "LED1")
         (field
-          (name "SKiDL Line") "energia.py:192"))
+          (name "SKiDL Line") "energia.py:196"))
       (libsource
         (lib "Device")
         (part "LED"))
@@ -489,7 +489,7 @@
         (field
           (name "SKiDL Tag") "LED2")
         (field
-          (name "SKiDL Line") "energia.py:192"))
+          (name "SKiDL Line") "energia.py:196"))
       (libsource
         (lib "Device")
         (part "LED"))
@@ -513,7 +513,7 @@
         (field
           (name "SKiDL Tag") "PS1")
         (field
-          (name "SKiDL Line") "energia.py:85"))
+          (name "SKiDL Line") "energia.py:89"))
       (libsource
         (lib "Converter_ACDC")
         (part "HLK-PM01"))
@@ -921,7 +921,7 @@
         (field
           (name "SKiDL Tag") "RV1")
         (field
-          (name "SKiDL Line") "energia.py:80"))
+          (name "SKiDL Line") "energia.py:84"))
       (libsource
         (lib "Device")
         (part "Varistor"))
@@ -945,7 +945,7 @@
         (field
           (name "SKiDL Tag") "SW1")
         (field
-          (name "SKiDL Line") "energia.py:181"))
+          (name "SKiDL Line") "energia.py:185"))
       (libsource
         (lib "Switch")
         (part "SW_Push"))
@@ -969,7 +969,7 @@
         (field
           (name "SKiDL Tag") "SW2")
         (field
-          (name "SKiDL Line") "energia.py:175"))
+          (name "SKiDL Line") "energia.py:179"))
       (libsource
         (lib "Switch")
         (part "SW_Push"))
@@ -993,7 +993,7 @@
         (field
           (name "SKiDL Tag") "U1")
         (field
-          (name "SKiDL Line") "energia.py:142"))
+          (name "SKiDL Line") "energia.py:146"))
       (libsource
         (lib "RF_Module")
         (part "ESP32-C3-WROOM-02U"))
@@ -1017,7 +1017,7 @@
         (field
           (name "SKiDL Tag") "U2")
         (field
-          (name "SKiDL Line") "energia.py:130"))
+          (name "SKiDL Line") "energia.py:134"))
       (libsource
         (lib "Regulator_Linear")
         (part "AP2112K-3.3"))
@@ -1041,7 +1041,7 @@
         (field
           (name "SKiDL Tag") "U3")
         (field
-          (name "SKiDL Line") "energia.py:212"))
+          (name "SKiDL Line") "energia.py:216"))
       (libsource
         (lib "Interface_UART")
         (part "SP3485EN"))
