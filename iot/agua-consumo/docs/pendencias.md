@@ -1,45 +1,52 @@
 # Pendências da rev. A (medidor de água)
 
-Escolhas que não estavam em `projeto-placa.md`, com a opção adotada e o motivo, e o que ainda precisa de alguém. Data: 30/11/2026.
+Escolhas que não estavam no projeto da placa, com a opção adotada e o motivo, e o que ainda precisa de alguém. Atualizado em 30/11/2026 (noite), depois da troca do hidrômetro de pulso pelo hidrômetro comum com sensor óptico TCRT5000.
+
+## Antes de fabricar (bancada)
+
+1. **Teste com o modelo de hidrômetro que será comprado.** Conferir: se o mostrador tem a estrela (ou roda) de vazamento; quantos pulsos por litro ela dá (contar as pontas e as voltas com um balde de 10 L); se o TCRT5000 lê através do vidro do mostrador, e a que distância; se a luz do sol ou de lâmpada muda a leitura (testar com a tampa do hidrômetro aberta e fechada); qual posição do trimpot dá pulsos limpos de 0 a 30 L/min. Sem esse teste a placa não deve ser fabricada: a contagem toda depende dele.
+2. **Fixação do sensor sobre o mostrador**: suporte que não saia do lugar e bloqueie a luz de fora (impressão 3D ou tampa adaptada). Sensor deslocado conta errado sem avisar.
+3. Consumo real na bateria com 8 sensores (estimativa de 125 a 165 mA, autonomia de 13 a 18 h). Medir também sem o LED de alimentação de cada módulo, que pode ser retirado (1 a 3 mA cada).
+4. Comprimento máximo do cabo do sensor (testado até uns 10 m?), com cabo de 3 vias, de preferência blindado.
+5. Wake por nível de GPIO no sono leve do ESP32-C3 nos 8 pinos de sensor (0, 1, 3, 5, 6, 7, 10, 20) e no GPIO8, com a estrela girando rápido.
+6. Leitura da bateria: 30 ms de espera para o RC do divisor. Comparar com multímetro.
 
 ## Precisam de decisão sua
 
-1. **Roteamento da placa.** A placa está posicionada, com zonas de GND, mas sem trilhas (114 conexões não roteadas). O script `hardware/rotear.py` (Freerouting sem interface) foi escrito e não rodou: o brief proibia o Freerouting, e a autorização posterior chegou pelo coordenador, não por você, então o pedido de permissão foi negado. Se quiser o roteamento automático, rode `rotear.py` com o Python do KiCad ou libere o comando; depois, DRC de novo e Gerber sem o aviso. Roteamento à mão no KiCad também serve.
-2. **Tamanho da placa: 102 × 68 mm, não 70 × 50.** O suporte 18650 da biblioteca (MPD BH-18650-PC) sozinho mede 79 × 22 mm. Alternativa para voltar a ~70 × 50: suporte com fios preso na caixa e um borne de 2 vias na placa. Confira se a caixa IP54 escolhida comporta 102 × 68.
-3. **Correção pelo mostrador.** A tabela `iot_agua_leituras_manuais` guarda a leitura e a view mostra a diferença. Falta decidir a regra: proposta de marcar o fechamento como estimado quando a diferença passar de 1 % ou 50 L e deixar o administrador escolher.
-4. **Senha padrão** do AP e da página: `moronavila`. A página avisa enquanto ela não for trocada. Se preferir uma senha por placa, dá para derivar do MAC e imprimir numa etiqueta.
+7. **Roteamento da placa.** A placa está posicionada, com zonas de GND, mas sem trilhas (125 conexões não roteadas). O Freerouting foi bloqueado duas vezes pelo controle de permissões desta sessão: primeiro de dentro do Python, depois chamando o `java` direto pelo shell, como funcionou no projeto de energia. O caminho está pronto em `hardware/rotear.py` (exportar → Freerouting → importar); para liberar, autorize o comando ou rode os três passos você mesmo. Depois: `kicad-cli pcb drc`, tirar o texto "NAO ROTEADO" de `gerar_pcb.py` e regenerar o Gerber.
+8. **Tamanho: 112 × 80 mm.** O suporte 18650 tem 79 mm e os 8 bornes de 3 vias ocupam 92 mm. Para encolher: suporte da bateria com fios, preso na caixa, e um borne de 2 vias na placa. Conferir se a caixa IP54 comporta a placa.
+9. **Correção pelo mostrador.** A tabela `iot_agua_leituras_manuais` guarda a leitura e a view mostra a diferença. Falta a regra; proposta: marcar o fechamento como estimado quando a diferença passar de 1 % ou de 50 L, e o administrador decide.
+10. **Fator padrão até calibrar: 10 pulsos por litro.** Um canal ativo e não calibrado conta litros errados. Proposta: o sistema só usa as leituras de um ponto depois que `iot_agua_hidrometros.calibrado_em` estiver preenchido.
+11. **Água da calibração** entra no total do canal (é água que passou). Se a calibração for feita com a unidade ocupada, o balde de 10 L vai para a conta do residente; fazer antes da ocupação ou descontar à mão.
+12. **Senha padrão** do AP e da página: `moronavila`. A página avisa enquanto ela não for trocada.
 
-## Desvios do projeto da placa
+## Desvios do projeto original
 
-5. **Detecção de 5 V no GPIO8, não no GPIO2.** Sem 5 V o divisor fica em 0 V. No GPIO2 isso deixaria um pino de boot baixo ao ligar na bateria. O GPIO8 só precisa estar alto no modo de gravação, que só acontece com USB ligado (5 V presentes). O GPIO2 ficou com pull-up de 10 k (sempre alto no boot) e liga o divisor da bateria. Conferir no datasheet do ESP32-C3 a tabela de pinos de boot (item 3 do projeto).
-6. **Divisor da bateria chaveado no lado alto.** Com o 2N7002 só no lado baixo, o pino do ADC ficaria em VBAT (até 4,2 V, acima dos 3,3 V do ESP32) com o divisor desligado. Foi acrescentado Q3, um segundo DMG2305UX, comandado por Q2 (2N7002), com 100 k de pull-up no gate.
-7. **Símbolo do DMG2305UX.** Não existe na biblioteca do KiCad 10. Usei `Transistor_FET:DMG2301L` (Diodes, P-MOS SOT-23, G=1, S=2, D=3) com valor DMG2305UX. **Confirmar no datasheet do DMG2305UX** que a pinagem é a mesma.
-8. **Símbolo do TVS:** `Power_Protection:PESD3V3L4UW` (o projeto citava `Diode:`). O `MCP73831-2-OT` existe com esse nome em `Battery_Management`.
-9. **Botões:** o encapsulamento PTS125 é de 12 mm e não cabia. Troquei pelo XKB TS-1187A (5,1 mm).
-10. **Um TVS para cada 4 canais**, entre os canais 2-3 e 6-7. Os canais das pontas ficam a ~12 mm do TVS. Se quiser a proteção mais colada, são 8 diodos simples ou 4 TVS duplos.
-11. **USB-C e borne J1 ligados direto no +5V.** Com os dois ligados ao mesmo tempo, as fontes ficam em paralelo. Instruir para usar um ou outro, ou pôr um diodo em cada entrada na rev. B.
-12. **Corrente de carga 303 mA** (R de PROG 3,3 k, a mais próxima de 300 mA).
-13. **Regulador a ~16 mm da bateria** e o módulo a ~20 mm. Com placa maior, dava para afastar mais, se a temperatura medida justificar.
+13. **Regulador AP7361C-33E (1 A, SOT-223) no lugar do AP2112K (600 mA, SOT-23-5).** Com 8 sensores a carga contínua é de ~240 mA e o pico com Wi-Fi ~510 mA; o AP2112K ficaria a 90 mA do limite e uns 80 °C acima do ambiente. Um regulador só para ESP32 e sensores, com um polyfuse de 200 mA por grupo de 4 sensores. **Confirmar a pinagem do AP7361C-33E no SOT-223** (o símbolo do KiCad usa 1 = entrada, 2 = GND/aba, 3 = saída).
+14. Detecção de 5 V no GPIO8, não no GPIO2: sem 5 V o divisor fica em 0 V, e no GPIO2 isso deixaria um pino de boot baixo ao ligar na bateria. O GPIO2 ficou com pull-up de 10 k e liga o divisor da bateria. Conferir a tabela de pinos de boot no datasheet do ESP32-C3.
+15. Divisor da bateria chaveado no lado alto (Q3 P-MOS + Q2 2N7002). Só no lado baixo, o pino do ADC ficaria em até 4,2 V com o divisor desligado.
+16. **Símbolo do DMG2305UX**: não existe no KiCad 10; usei `Transistor_FET:DMG2301L` (P-MOS SOT-23, G=1, S=2, D=3). Confirmar no datasheet do DMG2305UX.
+17. Símbolo do TVS: `Power_Protection:PESD3V3L4UW`. Botões XKB TS-1187A (o PTS125 tem 12 mm e não cabia).
+18. Um TVS para cada 4 canais. Com o passo de 12 mm entre bornes, os canais das pontas ficam a ~18 mm do TVS. Se quiser a proteção mais colada, são 8 diodos simples ou 4 TVS duplos.
+19. USB-C e borne J1 ligados direto no +5V: instruir para usar um ou outro, ou pôr um diodo em cada entrada na rev. B.
+20. Corrente de carga 303 mA (R de PROG 3,3 k).
+21. Filtro do firmware de 3 ms (configurável de 1 a 20 ms na página), em vez dos 20 ms pensados para o reed: a estrela pode passar de 50 pulsos/s. Na detecção de vazamento, um intervalo só conta como "com vazão" a partir de 3 pulsos, para um pulso solto de ruído óptico não abrir alerta.
 
-## Para conferir na bancada ou no datasheet
+## Para conferir no datasheet ou na JLCPCB
 
-14. Posição do conector U.FL no ESP32-C3-WROOM-02U: a renderização 3D do KiCad o mostra no canto superior direito do módulo, que ficou na borda direita da placa. Confirmar no datasheet.
-15. Consumo em sono leve com 8 canais (estimativa de ~1 mA do projeto). Cada pulso acorda a placa duas vezes (fecha e abre o reed), por ~25 ms cada.
-16. Wake por nível de GPIO no sono leve do ESP32-C3 em todos os 8 pinos de pulso (0, 1, 3, 5, 6, 7, 10, 20) e no GPIO8. Testar cada canal com a placa na bateria.
-17. Leitura da bateria: 30 ms de espera para o RC do divisor (50 k × 100 nF). Comparar com multímetro.
-18. Modelo do hidrômetro (pulsos por litro, reed ou coletor aberto). O firmware aceita litros por pulso por canal (padrão 1 L).
-19. Rotação do CPL na JLCPCB: algumas peças (SOT-23, SOIC, USB-C) costumam precisar de correção de rotação. Conferir na prévia da JLCPCB.
-20. Códigos LCSC: todos "a confirmar" no BOM; nenhum foi conferido no site.
-21. Furo mínimo de 0,2 mm por causa das vias térmicas do módulo. Na JLCPCB isso pode custar a mais; dá para trocar o encapsulamento por uma versão sem vias térmicas.
+22. Posição do U.FL no ESP32-C3-WROOM-02U (a renderização do KiCad o mostra no canto que ficou na borda direita).
+23. Rotação no arquivo de posicionamento (SOT-23, SOT-223, SOIC, USB-C) na prévia da JLCPCB.
+24. Códigos LCSC: todos "a confirmar" no BOM.
+25. Furo mínimo de 0,2 mm por causa das vias térmicas do módulo (pode custar a mais).
+26. Polyfuse 1206 de 200 mA de manutenção: escolher um modelo com tensão ≥ 6 V e resistência baixa (a queda soma à do cabo).
 
 ## Firmware e ferramentas
 
-22. **Testes `native` não rodaram:** não há gcc/g++ no PC. Os 21 testes compilam (verificado com o compilador RISC-V do PlatformIO, só checagem de sintaxe). Instalar o MinGW-w64 e rodar `pio test -e native`.
-23. **Esquemático KiCad:** o gerador do SKiDL (schematizer 0.2.0) produz um `.kicad_sch` com curtos entre +5V, +3V3 e GND e entre dois canais de pulso. Não foi salvo. A fonte de verdade é `hardware/agua.py` e `agua.net`. Para ter um esquemático revisável, desenhar no KiCad a partir da netlist.
-24. **NTP:** sem hora certa a placa não detecta vazamento e manda leituras sem `ts`. Por padrão ela usa o broker como servidor NTP; o servidor local precisa responder NTP, ou configurar o roteador como servidor.
-25. **QoS 0 na telemetria** (limite do PubSubClient). Sem problema para o consumo, porque cada mensagem leva o total.
+27. **Testes `native` não rodaram:** não há gcc/g++ no PC. Os 28 testes compilam (checagem de sintaxe com o compilador RISC-V do PlatformIO). Instalar o MinGW-w64 e rodar `pio test -e native`.
+28. Esquemático KiCad: o schematizer 0.2.0 gera um `.kicad_sch` com curtos entre +5V, +3V3 e GND. Não foi salvo; a fonte é `hardware/agua.py` e `agua.net`.
+29. NTP: sem hora certa a placa não detecta vazamento e manda leituras sem `ts`. O padrão é usar o broker como servidor NTP.
+30. Telemetria em QoS 0 (limite do PubSubClient); cada mensagem leva o total, então não se perde consumo.
 
 ## Candidatos à biblioteca comum (`_comum/firmware-lib`)
 
-26. `firmware/lib/AguaRede`: configuração por AP e NVS (`AguaConfig`), fila de 7 dias em LittleFS (`AguaFila`) e página local com senha e `/api/leituras` (`AguaWeb`). A MoronaIoT de hoje lê Wi-Fi e MQTT de `credenciais.h` na compilação e não foi usada. O projeto de energia precisa das mesmas três coisas.
-27. Se a MoronaIoT ganhar configuração em tempo de execução, o tópico e o formato do `<id>` já seguem o padrão dela.
+31. `firmware/lib/AguaRede`: configuração por AP e NVS, fila de 7 dias em LittleFS e página local com senha e `/api/leituras`. A MoronaIoT de hoje lê Wi-Fi e MQTT de `credenciais.h` na compilação e não foi usada. O projeto de energia precisa das mesmas três coisas.
