@@ -1,10 +1,15 @@
 // Medidor de consumo de agua MoronaVila (rev. A)
-// ESP32-C3-WROOM-02U, 1 a 8 hidrometros com saida de pulso (reed).
+// ESP32-C3-WROOM-02U, 1 a 8 hidrometros comuns de 3/4", cada um com um modulo
+// TCRT5000 + LM393 lendo a estrela do indicador de vazamento.
 //
-// - Conta pulsos por interrupcao, com debounce de 20 ms (por estabilidade).
-// - Total acumulado por canal em mililitros, gravado na NVS.
+// - Conta pulsos por interrupcao, com filtro de estabilidade (padrao 3 ms,
+//   configuravel), suficiente para a estrela a ~30 L/min.
+// - Fator "pulsos por litro" decimal por canal, com modo de calibracao pela
+//   pagina local (volume conhecido).
+// - Total acumulado por canal em microlitros, gravado na NVS.
 // - Sem 5 V (bateria 18650): Wi-Fi desligado, sono leve, acorda a cada borda
-//   de pulso (wake por nivel no GPIO) e quando os 5 V voltam.
+//   de pulso (wake por nivel no GPIO) e quando os 5 V voltam. Os sensores
+//   continuam acesos (~15-20 mA cada): ver a autonomia em docs/projeto-placa.md.
 // - Com 5 V: MQTT no broker local a cada 5 min (fila em LittleFS se o broker
 //   estiver fora), pagina local com senha e /api/leituras.
 // - Alerta de vazao continua de madrugada (precisa de hora certa via NTP).
@@ -44,7 +49,9 @@ static const uint8_t PINO_BAT_EN = 2;
 static const uint8_t PINO_DET_5V = 8;
 static const uint8_t PINO_BOOT = 9;
 static const uint8_t PINO_LED = 21;
-static const bool NIVEL_ATIVO = true;  // reed fechado -> 74HC14 inverte -> nivel alto
+// DO do LM393 vai a 0 com a ponta da estrela sob o sensor; o 74HC14 inverte.
+// Conta-se um pulso por ponta (borda de subida no GPIO).
+static const bool NIVEL_ATIVO = true;
 
 static const uint32_t ENVIO_MS = 5UL * 60UL * 1000UL;
 static const uint32_t SONO_TIMER_US = 60UL * 1000000UL;
@@ -64,6 +71,7 @@ static Config cfg;
 static Debounce deb[MAX_CANAIS];
 static Acumulador acc[MAX_CANAIS];
 static DetectorVazamento vaz[MAX_CANAIS];
+static Calibracao cal[MAX_CANAIS];
 static PoliticaGravacao gravacao;
 static FilaLeituras fila;
 
@@ -125,7 +133,8 @@ static String topico(const char* sufixo) {
 
 static void aplicar_config() {
   for (uint8_t i = 0; i < MAX_CANAIS; i++) {
-    acc[i].configurar(cfg.ml_por_pulso[i]);
+    acc[i].configurar(cfg.pulsos_por_litro[i]);
+    deb[i].configurar(cfg.debounce_ms ? cfg.debounce_ms : DEBOUNCE_MS);
     vaz[i].configurar(cfg.vazamento);
   }
 }
@@ -207,7 +216,7 @@ static void verificar_intervalo() {
   uint16_t minuto = static_cast<uint16_t>(lt.tm_hour * 60 + lt.tm_min);
   for (uint8_t i = 0; i < MAX_CANAIS; i++) {
     if (!cfg.canal_ativo(i)) continue;
-    vazao_ultima[i] = vazao_lpm(pulsos_intervalo[i], acc[i].ml_por_pulso(), passo);
+    vazao_ultima[i] = vazao_lpm(pulsos_intervalo[i], acc[i].pulsos_por_litro(), passo);
     if (vaz[i].registrar_intervalo(minuto, pulsos_intervalo[i])) alerta_pendente[i] = true;
     pulsos_intervalo[i] = 0;
   }
@@ -234,7 +243,10 @@ static void montar_telemetria(JsonDocument& doc, bool completo) {
     c["pulsos"] = acc[i].pulsos();
     c["vazao_lpm"] = serialized(String(vazao_ultima[i], 2));
     c["vazamento"] = vaz[i].em_alerta();
-    if (completo) c["litros_por_pulso"] = acc[i].ml_por_pulso() / 1000.0;
+    if (completo) {
+      c["pulsos_por_litro"] = acc[i].pulsos_por_litro();
+      if (cal[i].ativa()) c["calibrando"] = cal[i].pulsos_desde_inicio(acc[i].pulsos());
+    }
   }
   if (completo) {
     doc["firmware"] = FIRMWARE;
@@ -293,6 +305,41 @@ static void ao_receber(char* topic, byte* payload, unsigned int len) {
   } else if (strcmp(acao, "publicar") == 0) {
     enviar_ao_conectar = true;
   }
+}
+
+// ---------------------------------------------------------------- calibracao
+static String calibrar(uint8_t i, const String& acao, double litros) {
+  String n = String(i + 1);
+  if (!cfg.canal_ativo(i)) return "Canal " + n + " desativado.";
+  if (acao == "iniciar") {
+    cal[i].iniciar(acc[i].pulsos());
+    return "Canal " + n + ": calibracao iniciada. Passe o volume conhecido e informe os litros.";
+  }
+  if (acao == "cancelar") {
+    cal[i].cancelar();
+    return "Canal " + n + ": calibracao cancelada.";
+  }
+  if (acao != "concluir") return "Acao invalida.";
+  double ppl = 0.0;
+  uint64_t contados = cal[i].pulsos_desde_inicio(acc[i].pulsos());
+  switch (cal[i].concluir(acc[i].pulsos(), litros, ppl)) {
+    case ResultadoCalibracao::OK:
+      cfg.pulsos_por_litro[i] = ppl;
+      salvar_config(cfg);
+      aplicar_config();
+      return "Canal " + n + ": " + String(static_cast<unsigned long>(contados)) + " pulsos em " +
+             String(litros, 2) + " L = " + String(ppl, 3) + " pulsos por litro (gravado).";
+    case ResultadoCalibracao::NAO_INICIADA:
+      return "Canal " + n + ": calibracao nao iniciada.";
+    case ResultadoCalibracao::VOLUME_INVALIDO:
+      return "Canal " + n + ": informe o volume em litros.";
+    case ResultadoCalibracao::POUCOS_PULSOS:
+      return "Canal " + n + ": so " + String(static_cast<unsigned long>(contados)) +
+             " pulsos; passe mais agua (minimo 20) e conclua de novo.";
+    case ResultadoCalibracao::FATOR_INVALIDO:
+      return "Canal " + n + ": fator fora da faixa; confira o sensor.";
+  }
+  return "";
 }
 
 // ---------------------------------------------------------------- rede
@@ -385,7 +432,7 @@ static void ciclo_bateria() {
       pendente |= deb[i].pendente();
     }
     if (!pendente || agora - inicio > 200) break;
-    delay(2);
+    delay(1);
   }
   verificar_intervalo();
   if (gravacao.deve_gravar(agora_ms(), true)) {
@@ -464,7 +511,7 @@ void setup() {
   gravacao.gravou(agora_ms());
   medir_bateria();
 
-  pagina = new PaginaLocal(web, cfg, [](JsonDocument& d) { montar_telemetria(d, true); });
+  pagina = new PaginaLocal(web, cfg, [](JsonDocument& d) { montar_telemetria(d, true); }, calibrar);
 
   bool forcar_ap = g_forcar_ap == MAGICO_AP;
   g_forcar_ap = 0;

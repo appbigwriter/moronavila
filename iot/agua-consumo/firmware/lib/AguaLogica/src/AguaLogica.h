@@ -1,26 +1,43 @@
 // Logica pura do medidor de agua (sem Arduino): debounce, total acumulado,
-// politica de gravacao, deteccao de vazamento e tensao da bateria.
+// calibracao, politica de gravacao, deteccao de vazamento e bateria.
 // Compila no ESP32 e no PC (testes "native").
+//
+// Sensor: modulo TCRT5000 + LM393 lendo a estrela (indicador de vazamento) de
+// um hidrometro comum de 3/4". Cada ponta da estrela que passa gera um pulso.
+// O fator e "pulsos por litro", decimal, por canal (depende do modelo do
+// hidrometro); o modo de calibracao calcula esse fator com um volume conhecido.
 #pragma once
 
+#include <math.h>
 #include <stddef.h>
 #include <stdint.h>
 
 namespace agua {
 
 constexpr uint8_t MAX_CANAIS = 8;
-constexpr uint32_t DEBOUNCE_MS = 20;
+
+// Janela padrao do debounce. A estrela gira rapido: com 30 L/min e, por
+// exemplo, 100 pulsos por litro, sao 50 pulsos/s (meio periodo de 10 ms). Com
+// 3 ms de estabilidade o filtro aceita ate ~160 pulsos/s e ainda descarta a
+// oscilacao do comparador LM393 na transicao (alguns microssegundos a ~1 ms).
+constexpr uint32_t DEBOUNCE_MS = 3;
+constexpr double PPL_PADRAO = 10.0;  // pulsos por litro ate calibrar
+constexpr double PPL_MIN = 0.01;
+constexpr double PPL_MAX = 10000.0;
 
 // ---------------------------------------------------------------- debounce
 // Debounce por estabilidade: uma mudanca de nivel so vale depois de ficar
 // parada pelo tempo da janela. Um pulso e contado quando o nivel estavel
-// passa para o nivel ativo (reed fechado). O repique na abertura do reed nao
-// conta, porque o nivel estavel ja e o ativo ou volta a ser inativo.
-// O tempo e em ms de um relogio que pode dar a volta (uint32_t).
+// passa para o nivel ativo. Oscilacao na transicao nao conta, porque o nivel
+// so e aceito depois de estavel. O tempo e em ms de um relogio que pode dar a
+// volta (uint32_t).
 class Debounce {
  public:
   explicit Debounce(uint32_t janela_ms = DEBOUNCE_MS, bool nivel_ativo = true)
       : janela_(janela_ms), ativo_(nivel_ativo) {}
+
+  void configurar(uint32_t janela_ms) { janela_ = janela_ms; }
+  uint32_t janela() const { return janela_; }
 
   // Sincroniza com o nivel atual, sem contar pulso.
   void reiniciar(bool nivel, uint32_t agora_ms) {
@@ -56,42 +73,96 @@ class Debounce {
   uint32_t t_borda_ = 0;
 };
 
+// ---------------------------------------------------------------- fator
+inline bool ppl_valido(double ppl) { return ppl >= PPL_MIN && ppl <= PPL_MAX && !isnan(ppl); }
+
+// Microlitros por pulso (inteiro), a partir de pulsos por litro.
+inline uint32_t ul_por_pulso(double ppl) {
+  if (!ppl_valido(ppl)) ppl = PPL_PADRAO;
+  double ul = 1e6 / ppl;
+  if (ul < 1.0) ul = 1.0;
+  return static_cast<uint32_t>(ul + 0.5);
+}
+
 // ---------------------------------------------------------------- acumulado
-// Total do canal em mililitros (inteiro, sem erro de arredondamento) e numero
-// de pulsos. Mudar os litros por pulso so afeta os pulsos seguintes.
+// Total do canal em microlitros (inteiro) e numero de pulsos. Com fator
+// decimal (ex.: 37 pulsos/L = 27 027 uL por pulso) o erro de arredondamento e
+// menor que 0,5 uL por pulso. Mudar o fator so afeta os pulsos seguintes.
 class Acumulador {
  public:
-  void configurar(uint32_t ml_por_pulso) { ml_por_pulso_ = ml_por_pulso ? ml_por_pulso : 1; }
-  uint32_t ml_por_pulso() const { return ml_por_pulso_; }
+  void configurar(double pulsos_por_litro) {
+    ppl_ = ppl_valido(pulsos_por_litro) ? pulsos_por_litro : PPL_PADRAO;
+    ul_por_pulso_ = ul_por_pulso(ppl_);
+  }
+  double pulsos_por_litro() const { return ppl_; }
+  uint32_t microlitros_por_pulso() const { return ul_por_pulso_; }
 
   void pulso(uint32_t n = 1) {
     pulsos_ += n;
-    ml_ += static_cast<uint64_t>(n) * ml_por_pulso_;
+    ul_ += static_cast<uint64_t>(n) * ul_por_pulso_;
   }
 
-  void restaurar(uint64_t ml, uint64_t pulsos) {
-    ml_ = ml;
+  void restaurar(uint64_t ul, uint64_t pulsos) {
+    ul_ = ul;
     pulsos_ = pulsos;
   }
 
-  uint64_t mililitros() const { return ml_; }
+  uint64_t microlitros() const { return ul_; }
   uint64_t pulsos() const { return pulsos_; }
-  double litros() const { return static_cast<double>(ml_) / 1000.0; }
+  double litros() const { return static_cast<double>(ul_) / 1e6; }
 
  private:
-  uint32_t ml_por_pulso_ = 1000;  // 1 pulso = 1 L
-  uint64_t ml_ = 0;
+  double ppl_ = PPL_PADRAO;
+  uint32_t ul_por_pulso_ = ul_por_pulso(PPL_PADRAO);
+  uint64_t ul_ = 0;
   uint64_t pulsos_ = 0;
+};
+
+// ---------------------------------------------------------------- calibracao
+// O instalador inicia a calibracao do canal, passa um volume conhecido (ex.:
+// um balde de 10 L) e informa o volume. Fator = pulsos contados / litros.
+// Os litros da calibracao entram no total normalmente (foi agua de verdade).
+enum class ResultadoCalibracao : uint8_t { OK, NAO_INICIADA, VOLUME_INVALIDO, POUCOS_PULSOS, FATOR_INVALIDO };
+
+class Calibracao {
+ public:
+  static constexpr uint64_t PULSOS_MINIMOS = 20;  // abaixo disso o erro passa de 5 %
+
+  void iniciar(uint64_t pulsos_agora) {
+    inicio_ = pulsos_agora;
+    ativa_ = true;
+  }
+  void cancelar() { ativa_ = false; }
+  bool ativa() const { return ativa_; }
+  uint64_t pulsos_desde_inicio(uint64_t pulsos_agora) const { return ativa_ ? pulsos_agora - inicio_ : 0; }
+
+  // Conclui e devolve o fator em `ppl`. So encerra a calibracao se der certo.
+  ResultadoCalibracao concluir(uint64_t pulsos_agora, double litros, double& ppl) {
+    if (!ativa_) return ResultadoCalibracao::NAO_INICIADA;
+    if (!(litros > 0.0) || litros > 10000.0) return ResultadoCalibracao::VOLUME_INVALIDO;
+    uint64_t n = pulsos_agora - inicio_;
+    if (n < PULSOS_MINIMOS) return ResultadoCalibracao::POUCOS_PULSOS;
+    double f = static_cast<double>(n) / litros;
+    if (!ppl_valido(f)) return ResultadoCalibracao::FATOR_INVALIDO;
+    ppl = f;
+    ativa_ = false;
+    return ResultadoCalibracao::OK;
+  }
+
+ private:
+  bool ativa_ = false;
+  uint64_t inicio_ = 0;
 };
 
 // ---------------------------------------------------------------- gravacao
 // Quando gravar o total na memoria (NVS): com energia, a cada envio (5 min);
-// na bateria, a cada N pulsos ou a cada T minutos com pulso pendente, para
-// perder pouco se a bateria acabar sem gravar menos vezes que o necessario.
+// na bateria, a cada N pulsos ou a cada T minutos com pulso pendente.
+// Com a estrela sao muitos pulsos por litro, entao o limite na bateria e alto
+// (padrao 2000 pulsos, ~20 L com 100 pulsos/L) para nao gastar a flash.
 struct ConfigGravacao {
   uint32_t intervalo_rede_ms = 5UL * 60UL * 1000UL;
-  uint32_t pulsos_bateria = 20;
-  uint32_t intervalo_bateria_ms = 30UL * 60UL * 1000UL;
+  uint32_t pulsos_bateria = 2000;
+  uint32_t intervalo_bateria_ms = 10UL * 60UL * 1000UL;
 };
 
 class PoliticaGravacao {
@@ -122,7 +193,8 @@ class PoliticaGravacao {
 
 // ---------------------------------------------------------------- vazamento
 // Vazao continua de madrugada: o dia e dividido em intervalos (padrao 10 min).
-// Cada intervalo com pelo menos 1 pulso conta como "com vazao". Com N
+// Um intervalo conta como "com vazao" quando tem pelo menos `pulsos_minimos`
+// pulsos (padrao 3, para um pulso solto de ruido optico nao contar). Com N
 // intervalos seguidos com vazao (padrao 6, ou seja 1 h) e o fim do intervalo
 // dentro da janela da madrugada, abre o alerta. Um intervalo sem vazao fecha.
 struct ConfigVazamento {
@@ -130,6 +202,7 @@ struct ConfigVazamento {
   uint16_t fim_min = 5 * 60;        // 05:00 (exclusivo); pode cruzar a meia-noite
   uint16_t intervalo_min = 10;
   uint16_t intervalos_alerta = 6;
+  uint16_t pulsos_minimos = 3;
 };
 
 inline bool dentro_da_janela(uint16_t minuto, uint16_t inicio, uint16_t fim) {
@@ -147,7 +220,8 @@ class DetectorVazamento {
   // Chamar no fim de cada intervalo, com o minuto do dia (hora local) e os
   // pulsos do intervalo. Devolve true so quando o alerta acabou de abrir.
   bool registrar_intervalo(uint16_t minuto_do_dia, uint32_t pulsos) {
-    if (pulsos == 0) {
+    uint32_t minimo = c_.pulsos_minimos ? c_.pulsos_minimos : 1;
+    if (pulsos < minimo) {
       seguidos_ = 0;
       alerta_ = false;
       return false;
@@ -186,9 +260,15 @@ inline uint8_t bateria_pct(uint16_t mv) {
 inline bool bateria_fraca(uint16_t mv) { return mv < BATERIA_FRACA_MV; }
 
 // Vazao media do intervalo em L/min.
-inline double vazao_lpm(uint32_t pulsos, uint32_t ml_por_pulso, uint32_t minutos) {
-  if (minutos == 0) return 0.0;
-  return static_cast<double>(pulsos) * ml_por_pulso / 1000.0 / minutos;
+inline double vazao_lpm(uint32_t pulsos, double pulsos_por_litro, uint32_t minutos) {
+  if (minutos == 0 || !ppl_valido(pulsos_por_litro)) return 0.0;
+  return static_cast<double>(pulsos) / pulsos_por_litro / minutos;
+}
+
+// Autonomia estimada em horas (bateria em mAh utilizaveis, corrente em mA).
+inline double autonomia_h(double capacidade_mah, double corrente_ma) {
+  if (corrente_ma <= 0.0) return 0.0;
+  return capacidade_mah / corrente_ma;
 }
 
 }  // namespace agua

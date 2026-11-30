@@ -16,9 +16,11 @@ namespace agua {
 class PaginaLocal {
  public:
   using Leituras = std::function<void(JsonDocument&)>;
+  // acao: "iniciar", "concluir" (com litros) ou "cancelar"; devolve a mensagem
+  using Calibrar = std::function<String(uint8_t canal, const String& acao, double litros)>;
 
-  PaginaLocal(WebServer& srv, Config& cfg, Leituras leituras)
-      : srv_(srv), cfg_(cfg), leituras_(leituras) {}
+  PaginaLocal(WebServer& srv, Config& cfg, Leituras leituras, Calibrar calibrar)
+      : srv_(srv), cfg_(cfg), leituras_(leituras), calibrar_(calibrar) {}
 
   // modo_ap: qualquer endereco desconhecido volta para "/" (portal cativo)
   void begin(bool modo_ap);
@@ -29,10 +31,12 @@ class PaginaLocal {
   void api();
   void configurar();
   void reiniciar();
+  void calibrar();
 
   WebServer& srv_;
   Config& cfg_;
   Leituras leituras_;
+  Calibrar calibrar_;
   bool modo_ap_ = false;
 };
 

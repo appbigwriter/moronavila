@@ -25,8 +25,11 @@ void carregar_config(Config& c) {
   c.web_senha = p.getString("websenha", AGUA_SENHA_PADRAO);
   c.canais_ativos = p.getUChar("canais", 0xFF);
   for (uint8_t i = 0; i < MAX_CANAIS; i++) {
-    c.ml_por_pulso[i] = p.getULong(chave("mlp", i).c_str(), 1000);
+    double ppl = p.getDouble(chave("ppl", i).c_str(), PPL_PADRAO);
+    c.pulsos_por_litro[i] = ppl_valido(ppl) ? ppl : PPL_PADRAO;
   }
+  c.debounce_ms = p.getUShort("deb_ms", DEBOUNCE_MS);
+  c.vazamento.pulsos_minimos = p.getUShort("vz_min", 3);
   c.vazamento.inicio_min = p.getUShort("vz_ini", 0);
   c.vazamento.fim_min = p.getUShort("vz_fim", 300);
   c.vazamento.intervalo_min = p.getUShort("vz_int", 10);
@@ -48,8 +51,10 @@ void salvar_config(const Config& c) {
   p.putString("websenha", c.web_senha);
   p.putUChar("canais", c.canais_ativos);
   for (uint8_t i = 0; i < MAX_CANAIS; i++) {
-    p.putULong(chave("mlp", i).c_str(), c.ml_por_pulso[i]);
+    p.putDouble(chave("ppl", i).c_str(), c.pulsos_por_litro[i]);
   }
+  p.putUShort("deb_ms", c.debounce_ms);
+  p.putUShort("vz_min", c.vazamento.pulsos_minimos);
   p.putUShort("vz_ini", c.vazamento.inicio_min);
   p.putUShort("vz_fim", c.vazamento.fim_min);
   p.putUShort("vz_int", c.vazamento.intervalo_min);
@@ -68,7 +73,7 @@ void carregar_totais(Acumulador* acc, uint8_t n) {
   Preferences p;
   p.begin(NS_TOTAIS, true);
   for (uint8_t i = 0; i < n; i++) {
-    acc[i].restaurar(p.getULong64(chave("ml", i).c_str(), 0), p.getULong64(chave("pl", i).c_str(), 0));
+    acc[i].restaurar(p.getULong64(chave("ul", i).c_str(), 0), p.getULong64(chave("pl", i).c_str(), 0));
   }
   p.end();
 }
@@ -78,9 +83,9 @@ void salvar_totais(const Acumulador* acc, uint8_t n) {
   p.begin(NS_TOTAIS, false);
   for (uint8_t i = 0; i < n; i++) {
     // so grava o que mudou (poupa a flash)
-    String k = chave("ml", i);
-    if (p.getULong64(k.c_str(), 0) != acc[i].mililitros()) {
-      p.putULong64(k.c_str(), acc[i].mililitros());
+    String k = chave("ul", i);
+    if (p.getULong64(k.c_str(), 0) != acc[i].microlitros()) {
+      p.putULong64(k.c_str(), acc[i].microlitros());
       p.putULong64(chave("pl", i).c_str(), acc[i].pulsos());
     }
   }

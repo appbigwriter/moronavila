@@ -40,6 +40,7 @@ void PaginaLocal::begin(bool modo_ap) {
   srv_.on("/api/leituras", HTTP_GET, [this]() { api(); });
   srv_.on("/config", HTTP_POST, [this]() { configurar(); });
   srv_.on("/reiniciar", HTTP_POST, [this]() { reiniciar(); });
+  srv_.on("/calibrar", HTTP_POST, [this]() { calibrar(); });
   srv_.onNotFound([this]() {
     if (modo_ap_) {
       srv_.sendHeader("Location", "/", true);
@@ -88,15 +89,30 @@ void PaginaLocal::raiz() {
        " V | energia " + String((doc["energia"] | false) ? "rede" : "bateria") + " | ultimo envio " +
        esc(doc["ultimo_envio"] | String("nunca")) + " | fila " + String(doc["fila"] | 0) + "</p>";
 
-  h += "<table><tr><th>Canal</th><th>Acumulado (L)</th><th>Pulsos</th><th>L/pulso</th>"
-       "<th>Vazao (L/min)</th><th>Vazamento</th></tr>";
+  if (srv_.hasArg("msg")) h += "<p class='aviso'>" + esc(srv_.arg("msg")) + "</p>";
+  h += "<table><tr><th>Canal</th><th>Acumulado (L)</th><th>Pulsos</th><th>Pulsos/L</th>"
+       "<th>Vazao (L/min)</th><th>Vazamento</th><th>Calibracao</th></tr>";
   for (JsonObject c : doc["canais"].as<JsonArray>()) {
-    h += "<tr><td>" + String(c["canal"].as<int>()) + "</td><td>" + String(c["acumulado"].as<double>(), 3) +
-         "</td><td>" + String(c["pulsos"].as<unsigned long>()) + "</td><td>" +
-         String(c["litros_por_pulso"].as<double>(), 3) + "</td><td>" + String(c["vazao_lpm"].as<double>(), 2) +
-         "</td><td>" + String(c["vazamento"].as<bool>() ? "SIM" : "nao") + "</td></tr>";
+    String n = String(c["canal"].as<int>());
+    h += "<tr><td>" + n + "</td><td>" + String(c["acumulado"].as<double>(), 3) + "</td><td>" +
+         String(c["pulsos"].as<unsigned long long>()) + "</td><td>" + String(c["pulsos_por_litro"].as<double>(), 3) +
+         "</td><td>" + String(c["vazao_lpm"].as<double>(), 2) + "</td><td>" +
+         String(c["vazamento"].as<bool>() ? "SIM" : "nao") + "</td><td>";
+    if (c["calibrando"].is<unsigned long long>()) {
+      // calibracao em andamento: mostra os pulsos e pede o volume
+      h += String(c["calibrando"].as<unsigned long long>()) +
+           " pulsos<form method='post' action='/calibrar'><input type='hidden' name='canal' value='" + n +
+           "'><input type='number' step='0.01' name='litros' placeholder='litros passados'>"
+           "<button name='acao' value='concluir'>Concluir</button>"
+           "<button name='acao' value='cancelar'>Cancelar</button></form>";
+    } else {
+      h += "<form method='post' action='/calibrar'><input type='hidden' name='canal' value='" + n +
+           "'><button name='acao' value='iniciar'>Calibrar</button></form>";
+    }
+    h += "</td></tr>";
   }
-  h += "</table>";
+  h += "</table><p>Calibrar: clique em Calibrar, passe um volume conhecido (ex.: um balde de 10 L) "
+       "pelo hidrometro, digite o volume e clique em Concluir. Minimo de 20 pulsos.</p>";
 
   h += "<form method='post' action='/config'><fieldset><legend>Rede</legend>";
   h += campo("Wi-Fi (SSID)", "ssid", cfg_.wifi_ssid);
@@ -111,14 +127,17 @@ void PaginaLocal::raiz() {
   for (uint8_t i = 0; i < MAX_CANAIS; i++) {
     String n = String(i + 1);
     h += "<label>Canal " + n + ": ativo <input type='checkbox' style='width:auto' name='at" + n + "'" +
-         (cfg_.canal_ativo(i) ? " checked" : "") + "> litros por pulso <input type='number' step='0.001' name='lp" +
-         n + "' value='" + String(cfg_.ml_por_pulso[i] / 1000.0, 3) + "'></label>";
+         (cfg_.canal_ativo(i) ? " checked" : "") + "> pulsos por litro <input type='number' step='0.001' name='pp" +
+         n + "' value='" + String(cfg_.pulsos_por_litro[i], 3) + "'></label>";
   }
   h += campo("Madrugada: inicio (min do dia)", "vz_ini", String(cfg_.vazamento.inicio_min), "number");
   h += campo("Madrugada: fim (min do dia)", "vz_fim", String(cfg_.vazamento.fim_min), "number");
   h += campo("Intervalo (min)", "vz_int", String(cfg_.vazamento.intervalo_min), "number");
   h += campo("Intervalos seguidos com vazao para alertar", "vz_n", String(cfg_.vazamento.intervalos_alerta),
              "number");
+  h += campo("Pulsos minimos por intervalo para contar como vazao", "vz_min",
+             String(cfg_.vazamento.pulsos_minimos), "number");
+  h += campo("Filtro do sensor (ms de estabilidade, 1 a 20)", "deb_ms", String(cfg_.debounce_ms), "number");
   h += campo("Nova senha da pagina (min. 8, vazio = manter)", "websenha", "", "password");
   h += "</fieldset><button type='submit'>Salvar</button></form>";
   h += "<form method='post' action='/reiniciar'><button type='submit'>Reiniciar</button></form>";
@@ -157,9 +176,9 @@ void PaginaLocal::configurar() {
   for (uint8_t i = 0; i < MAX_CANAIS; i++) {
     String n = String(i + 1);
     if (srv_.hasArg("at" + n)) ativos |= static_cast<uint8_t>(1U << i);
-    if (srv_.hasArg("lp" + n)) {
-      double lp = srv_.arg("lp" + n).toDouble();
-      if (lp > 0.0 && lp <= 1000.0) cfg_.ml_por_pulso[i] = static_cast<uint32_t>(lp * 1000.0 + 0.5);
+    if (srv_.hasArg("pp" + n)) {
+      double pp = srv_.arg("pp" + n).toDouble();
+      if (ppl_valido(pp)) cfg_.pulsos_por_litro[i] = pp;
     }
   }
   if (srv_.hasArg("nome")) cfg_.canais_ativos = ativos;  // formulario completo enviado
@@ -172,6 +191,8 @@ void PaginaLocal::configurar() {
   numero("vz_fim", cfg_.vazamento.fim_min, 0, 1439);
   numero("vz_int", cfg_.vazamento.intervalo_min, 1, 120);
   numero("vz_n", cfg_.vazamento.intervalos_alerta, 1, 144);
+  numero("vz_min", cfg_.vazamento.pulsos_minimos, 1, 10000);
+  numero("deb_ms", cfg_.debounce_ms, 1, 20);
   if (srv_.hasArg("websenha")) {
     String s = srv_.arg("websenha");
     if (s.length() >= 8) cfg_.web_senha = s;
@@ -184,6 +205,28 @@ void PaginaLocal::configurar() {
     ESP.restart();
   }
   srv_.sendHeader("Location", "/", true);
+  srv_.send(303, "text/plain", "");
+}
+
+void PaginaLocal::calibrar() {
+  if (!autenticar()) return;
+  long canal = srv_.arg("canal").toInt();
+  String msg = "canal invalido";
+  if (canal >= 1 && canal <= MAX_CANAIS) {
+    msg = calibrar_(static_cast<uint8_t>(canal - 1), srv_.arg("acao"), srv_.arg("litros").toDouble());
+  }
+  String url = "/?msg=";
+  for (size_t i = 0; i < msg.length(); i++) {  // codifica o basico para a URL
+    char c = msg[i];
+    if (isalnum(static_cast<unsigned char>(c)) || c == '.' || c == ',' || c == '-') {
+      url += c;
+    } else {
+      char b[4];
+      snprintf(b, sizeof(b), "%%%02X", static_cast<unsigned char>(c));
+      url += b;
+    }
+  }
+  srv_.sendHeader("Location", url, true);
   srv_.send(303, "text/plain", "");
 }
 
