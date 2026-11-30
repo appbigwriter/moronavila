@@ -20,7 +20,7 @@ NET = os.path.join(AQUI, "agua.net")
 SAIDA = os.path.join(AQUI, "agua.kicad_pcb")
 
 # Placa (mm). Origem da placa em (ORX, ORY) na folha.
-W, H = 102.0, 68.0
+W, H = 112.0, 80.0
 ORX, ORY = 50.0, 50.0
 
 
@@ -59,7 +59,7 @@ POS = {
     # entrada de energia na borda direita (aberturas para fora)
     "J2": (W - 6.4, 14.0, 90),   # USB-C
     "J1": (W - 7.0, 30.5, 90),   # borne 5 V
-    # carregador, caminho de energia e regulador (abaixo da bateria)
+    # carregador e caminho de energia (abaixo da bateria)
     "C1": (89.0, 27.5, 90),
     "D1": (85.0, 28.0, 90),
     "R5": (89.0, 31.5, 90),
@@ -70,26 +70,26 @@ POS = {
     "LED2": (80.5, 34.0, 0),
     "R4": (77.0, 34.0, 0),
     "C3": (72.5, 28.0, 90),
-    # regulador mais abaixo, longe da bateria
-    "U3": (68.0, 41.0, 0),
-    "C4": (68.0, 37.5, 0),
-    "C5": (68.0, 44.5, 0),
+    # regulador (SOT-223) mais abaixo, longe da bateria
+    "U3": (66.0, 40.0, 0),
+    "C4": (60.5, 40.0, 90),
+    "C5": (71.5, 40.0, 90),
     # USB CC
-    "R1": (92.5, 22.0, 90),
-    "R2": (90.5, 22.0, 90),
+    "R1": (W - 9.5, 22.0, 90),
+    "R2": (W - 11.5, 22.0, 90),
     # ESP32-C3 na borda direita (U.FL na borda)
-    "U1": (W - 0.5 - 9.75, 52.5, 0),
-    "C6": (79.0, 39.0, 90),
-    "C7": (81.0, 39.0, 90),
-    "R8": (85.5, 39.0, 90),
-    "R9": (87.5, 39.0, 90),
-    "R6": (77.0, 44.0, 90),
-    "C8": (75.0, 44.0, 90),
-    "SW2": (77.5, 49.5, 0),
-    "R7": (73.0, 44.0, 90),
-    "SW1": (77.5, 56.5, 0),
-    "LED1": (91.0, H - 2.5, 0),
-    "R10": (87.5, H - 2.5, 0),
+    "U1": (W - 0.5 - 9.75, 44.0, 0),
+    "C6": (80.0, 39.0, 90),
+    "C7": (82.0, 39.0, 90),
+    "R8": (86.5, 39.0, 90),
+    "R9": (88.5, 39.0, 90),
+    "R6": (80.0, 43.5, 90),
+    "C8": (78.0, 43.5, 90),
+    "R7": (76.0, 43.5, 90),
+    "SW2": (86.0, 47.5, 0),
+    "SW1": (86.0, 54.5, 0),
+    "LED1": (W - 9.0, 54.5, 0),
+    "R10": (W - 12.5, 54.5, 0),
     # tensao da bateria
     "R11": (60.0, 28.0, 90),
     "Q2": (60.0, 32.0, 0),
@@ -99,27 +99,33 @@ POS = {
     "R14": (49.5, 28.0, 90),
     "C9": (47.5, 28.0, 90),
     # Schmitt triggers
-    "U5": (28.0, 38.5, 90),
-    "C10": (28.0, 33.5, 0),
-    "U6": (58.0, 38.5, 90),
-    "C11": (63.5, 38.5, 90),
+    "U5": (30.0, 50.0, 90),
+    "C10": (30.0, 45.0, 0),
+    "U6": (68.0, 50.0, 90),
+    "C11": (73.5, 50.0, 90),
+    # alimentacao dos sensores: polyfuse + 10 uF por grupo de 4
+    "F1": (14.0, 50.0, 0),
+    "C12": (14.0, 53.5, 0),
+    "F2": (52.0, 50.0, 0),
+    "C13": (52.0, 53.5, 0),
 }
 
-# Bornes dos hidrometros na borda de baixo, canal 1 a 8 da esquerda para a direita,
-# cada um com a protecao (pull-up, R serie, C) logo acima e os TVS entre canais.
-PASSO = 8.2
-X0 = 10.25            # pino 1 do canal 1
+# Bornes dos sensores (3 vias: 3V3, GND, sinal) na borda de baixo, canal 1 a 8
+# da esquerda para a direita, cada um com a protecao (pull-up, R serie, C)
+# logo acima e os TVS entre canais.
+PASSO = 12.0
+X0 = 10.75            # pino 1 do canal 1
 Y_BORNE = H - 5.6     # linha dos pinos; abertura do borne voltada para a borda
 for ch in range(1, 9):
     x1 = X0 + PASSO * (ch - 1)
-    cx = x1 + 1.75
+    cx = x1 + 7.0     # coluna da protecao sobre o pino de sinal (pino 3)
     POS[f"J{ch + 2}"] = (x1, Y_BORNE, 0)
-    POS[f"R{13 + 2 * ch}"] = (cx - 1.3, 52.5, 90)   # pull-up 10 k
-    POS[f"R{14 + 2 * ch}"] = (cx + 1.3, 52.5, 90)   # serie 1 k
-    POS[f"C{11 + ch}"] = (cx, 47.5, 0)              # filtro 100 nF
-CX = [X0 + PASSO * i + 1.75 for i in range(8)]
-POS["U7"] = ((CX[1] + CX[2]) / 2, 52.5, 0)   # canais 1-4
-POS["U8"] = ((CX[5] + CX[6]) / 2, 52.5, 0)   # canais 5-8
+    POS[f"R{13 + 2 * ch}"] = (cx - 1.3, 64.5, 90)   # pull-up 10 k
+    POS[f"R{14 + 2 * ch}"] = (cx + 1.3, 64.5, 90)   # serie 1 k
+    POS[f"C{13 + ch}"] = (cx, 59.5, 0)              # filtro 100 nF
+CX = [X0 + PASSO * i + 7.0 for i in range(8)]
+POS["U7"] = ((CX[1] + CX[2]) / 2, 64.5, 0)   # canais 1-4
+POS["U8"] = ((CX[5] + CX[6]) / 2, 64.5, 0)   # canais 5-8
 
 
 def main():
@@ -169,8 +175,8 @@ def main():
             n = nets.get((ref, pad.GetNumber()))
             if n:
                 pad.SetNet(netinfo[n])
-                # pads de GND do USB-C sao estreitos demais para alivio termico
-                if ref == "J2" and n == "GND":
+                # GND do USB-C (pads estreitos) e do regulador (dissipa pelo cobre): ligacao cheia
+                if ref in ("J2", "U3") and n == "GND":
                     pad.SetLocalZoneConnection(pcbnew.ZONE_CONNECTION_FULL)
         # bornes dos hidrometros: o numero do canal no silk substitui a referencia
         if ref in {f"J{c + 2}" for c in range(1, 9)}:
@@ -217,10 +223,11 @@ def main():
         board.Add(t)
 
     for ch in range(1, 9):
-        texto(str(ch), X0 + PASSO * (ch - 1) + 1.75, Y_BORNE - 4.6, 1.2)
-    texto("MoronaVila agua rev. A", 22.0, 27.5, 1.0)
-    texto("NAO ROTEADO - NAO FABRICAR", 22.0, 30.0, 1.0)
-    texto("5V", W - 3.0, 36.0, 1.0)
+        texto(str(ch), X0 + PASSO * (ch - 1) + 3.5, Y_BORNE - 4.6, 1.2)
+    texto("MoronaVila agua rev. A (TCRT5000)", 24.0, 28.5, 1.0)
+    # remover depois de rotear (rotear.py) e conferir o DRC
+    texto("NAO ROTEADO - NAO FABRICAR", 24.0, 31.0, 1.0)
+    texto("5V", W - 2.5, 36.0, 1.0)
 
     filler = pcbnew.ZONE_FILLER(board)
     filler.Fill(board.Zones())

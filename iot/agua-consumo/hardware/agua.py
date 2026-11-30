@@ -11,6 +11,11 @@ ATENCAO: o --sch (schematizer 0.2.0) gera um esquematico com curtos entre
 do .kicad_sch com o kicad-cli e comparando com agua.net). Nao usar esse
 esquematico; a fonte de verdade e este arquivo e agua.net.
 
+Sensor (decisao de 30/11/2026): hidrometro comum de 3/4" com um modulo
+TCRT5000 + LM393 lendo a estrela do indicador de vazamento. Cada entrada tem
+borne de 3 vias (3V3, GND, sinal); os sensores sao alimentados pelo +3V3 por
+um polyfuse a cada 4 entradas. Regulador trocado por AP7361C-33E (1 A).
+
 Desvios em relacao a projeto-placa.md (detalhes em docs/pendencias.md):
   - Q1 DMG2305UX nao existe na biblioteca do KiCad 10: usado o simbolo
     Transistor_FET:DMG2301L (mesmo fabricante, P-MOS SOT-23, G=1 S=2 D=3),
@@ -57,7 +62,8 @@ FP_C0805 = "Capacitor_SMD:C_0805_2012Metric"
 FP_LED = "LED_SMD:LED_0603_1608Metric"
 FP_SOT23 = "Package_TO_SOT_SMD:SOT-23"
 FP_BORNE = "TerminalBlock_Phoenix:TerminalBlock_Phoenix_PT-1,5-2-3.5-H_1x02_P3.50mm_Horizontal"
-FP_BOTAO = "Button_Switch_SMD:SW_Push_1P1T_XKB_TS-1187A"
+FP_BORNE3 = "TerminalBlock_Phoenix:TerminalBlock_Phoenix_PT-1,5-3-3.5-H_1x03_P3.50mm_Horizontal"
+FP_BOTAO ="Button_Switch_SMD:SW_Push_1P1T_XKB_TS-1187A"
 FP_FURO = "MountingHole:MountingHole_3.2mm_M3"
 
 r_t = Part("Device", "R", dest=TEMPLATE, footprint=FP_R)
@@ -167,14 +173,16 @@ c_vsys = C("10uF", FP_C0805)
 c_vsys[1, 2] += vsys, gnd
 
 # ---------------------------------------------------------------- regulador 3,3 V
-u3 = Part("Regulator_Linear", "AP2112K-3.3", ref="U3", value="AP2112K-3.3",
-          footprint="Package_TO_SOT_SMD:SOT-23-5")
-u3.fields["MPN"] = "AP2112K-3.3TRG1"
-u3["VIN"] += vsys
-u3["EN"] += vsys
+# AP7361C (1 A, SOT-223) no lugar do AP2112K (600 mA, SOT-23-5): com 8 sensores
+# TCRT5000 (~20 mA cada, sempre acesos) a carga continua passa de ~240 mA e o pico
+# com o Wi-Fi transmitindo chega a ~510 mA. Ver docs/projeto-placa.md, secao 2.
+u3 = Part("Regulator_Linear", "AP7361C-33E", ref="U3", value="AP7361C-33E",
+          footprint="Package_TO_SOT_SMD:SOT-223-3_TabPin2")
+u3.fields["MPN"] = "AP7361C-33E-13"
+u3["VI"] += vsys
 u3["GND"] += gnd
-u3["VOUT"] += v33
-c_in3 = C("1uF")
+u3["VO"] += v33
+c_in3 = C("10uF", FP_C0805)
 c_in3[1, 2] += vsys, gnd
 c_out3 = C("10uF", FP_C0805)
 c_out3[1, 2] += v33, gnd
@@ -285,15 +293,28 @@ for u in (u7, u8):
 TVS = [(u7, "K1"), (u7, "K2"), (u7, "K3"), (u7, "K4"),
        (u8, "K1"), (u8, "K2"), (u8, "K3"), (u8, "K4")]
 
+# Alimentacao dos sensores TCRT5000: 3,3 V do mesmo regulador, um polyfuse por
+# grupo de 4 entradas (4 x 20 mA = 80 mA; fusivel de 200 mA de manutencao).
+SENS = []
+for g, (ref_f, nome) in enumerate((("F1", "+3V3_SENS_A"), ("F2", "+3V3_SENS_B"))):
+    rail = Net(nome)
+    f = Part("Device", "Polyfuse", ref=ref_f, value="200mA", footprint="Fuse:Fuse_1206_3216Metric")
+    f.fields["MPN"] = "PTC 1206 0,2 A manutencao, 6 V"
+    f[1, 2] += v33, rail
+    c = C("10uF", FP_C0805)
+    c[1, 2] += rail, gnd
+    SENS.append(rail)
+
 for ch in range(1, 9):
-    ext = Net(f"HM{ch}_EXT")     # no borne
+    ext = Net(f"HM{ch}_EXT")     # no borne (DO do modulo TCRT5000/LM393)
     rc = Net(f"HM{ch}_RC")       # apos o filtro RC
     gpio = Net(f"HM{ch}")        # saida do Schmitt -> GPIO
-    j = Part("Connector", "Screw_Terminal_01x02", ref=f"J{ch + 2}", value=f"HIDROMETRO_{ch}",
-             footprint=FP_BORNE)
-    j.fields["MPN"] = "Borne 3,5 mm 2 vias"
-    j[1] += ext
+    j = Part("Connector", "Screw_Terminal_01x03", ref=f"J{ch + 2}", value=f"SENSOR_{ch}",
+             footprint=FP_BORNE3)
+    j.fields["MPN"] = "Borne 3,5 mm 3 vias"
+    j[1] += SENS[0 if ch <= 4 else 1]   # 3V3 do sensor
     j[2] += gnd
+    j[3] += ext                         # sinal
     r_pu = R("10k")
     r_pu[1, 2] += v33, ext
     tvs, k = TVS[ch - 1]

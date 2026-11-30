@@ -1,12 +1,14 @@
 Comment,Designator,Footprint,LCSC Part #,MPN,Qtd
 18650,BT1,BatteryHolder_MPD_BH-18650-PC,a confirmar,MPD BH-18650-PC,1
 4.7uF,"C1,C2",C_0805_2012Metric,a confirmar,0805 4.7uF >=10V X5R/X7R,2
-10uF,"C3,C5,C6",C_0805_2012Metric,a confirmar,0805 10uF >=10V X5R/X7R,3
-1uF,"C4,C8",C_0603_1608Metric,a confirmar,0603 1uF >=10V X5R/X7R,2
-100nF,"C7,C9,C10,C11,C12,C13,C14,C15,C16,C17,C18,C19",C_0603_1608Metric,a confirmar,0603 100nF >=10V X5R/X7R,12
+10uF,"C3,C4,C5,C6,C12,C13",C_0805_2012Metric,a confirmar,0805 10uF >=10V X5R/X7R,6
+100nF,"C7,C9,C10,C11,C14,C15,C16,C17,C18,C19,C20,C21",C_0603_1608Metric,a confirmar,0603 100nF >=10V X5R/X7R,12
+1uF,C8,C_0603_1608Metric,a confirmar,0603 1uF >=10V X5R/X7R,1
 SS14,D1,D_SMA,a confirmar,SS14,1
-"Borne 3,5 mm 2 vias","J1,J3,J4,J5,J6,J7,J8,J9,J10","TerminalBlock_Phoenix_PT-1,5-2-3.5-H_1x02_P3.50mm_Horizontal",a confirmar,"Borne 3,5 mm 2 vias",9
+200mA,"F1,F2",Fuse_1206_3216Metric,a confirmar,"PTC 1206 0,2 A manutencao, 6 V",2
+"Borne 3,5 mm 2 vias",J1,"TerminalBlock_Phoenix_PT-1,5-2-3.5-H_1x02_P3.50mm_Horizontal",a confirmar,"Borne 3,5 mm 2 vias",1
 USB-C,J2,USB_C_Receptacle_HRO_TYPE-C-31-M-12,a confirmar,HRO TYPE-C-31-M-12,1
+"Borne 3,5 mm 3 vias","J3,J4,J5,J6,J7,J8,J9,J10","TerminalBlock_Phoenix_PT-1,5-3-3.5-H_1x03_P3.50mm_Horizontal",a confirmar,"Borne 3,5 mm 3 vias",8
 STATUS,LED1,LED_0603_1608Metric,a confirmar,LED 0603 verde,1
 CARGA,LED2,LED_0603_1608Metric,a confirmar,LED 0603 vermelho,1
 DMG2305UX,"Q1,Q3",SOT-23,a confirmar,DMG2305UX-7,2
@@ -20,7 +22,7 @@ DMG2305UX,"Q1,Q3",SOT-23,a confirmar,DMG2305UX-7,2
 BOOT,SW1,SW_Push_1P1T_XKB_TS-1187A,a confirmar,XKB TS-1187A-B-A-B,1
 RESET,SW2,SW_Push_1P1T_XKB_TS-1187A,a confirmar,XKB TS-1187A-B-A-B,1
 ESP32-C3-WROOM-02U,U1,ESP32-C3-WROOM-02U,a confirmar,ESP32-C3-WROOM-02U-N4,1
-AP2112K-3.3,U3,SOT-23-5,a confirmar,AP2112K-3.3TRG1,1
+AP7361C-33E,U3,SOT-223-3_TabPin2,a confirmar,AP7361C-33E-13,1
 MCP73831-2-OT,U4,SOT-23-5,a confirmar,MCP73831T-2ACI/OT,1
 74HC14,"U5,U6",SOIC-14_3.9x8.7mm_P1.27mm,a confirmar,74HC14D,2
 PESD3V3L4UW,"U7,U8",SOT-665,a confirmar,PESD3V3L4UW,2

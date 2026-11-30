@@ -2,7 +2,7 @@
   (version "D")
   (design
     (source "agua.py")
-    (date "11/30/2026 10:31 AM")
+    (date "11/30/2026 08:02 PM")
     (tool "SKiDL (3.0.0)")
     (sheet
       (number 1)
@@ -59,7 +59,7 @@
         (field
           (name "SKiDL Tag") "BT1")
         (field
-          (name "SKiDL Line") "agua.py:150"))
+          (name "SKiDL Line") "agua.py:156"))
       (libsource
         (lib "Device")
         (part "Battery_Cell"))
@@ -85,7 +85,7 @@
         (field
           (name "SKiDL Tag") "C1")
         (field
-          (name "SKiDL Line") "agua.py:74"))
+          (name "SKiDL Line") "agua.py:80"))
       (libsource
         (lib "Device")
         (part "C"))
@@ -111,7 +111,7 @@
         (field
           (name "SKiDL Tag") "C10")
         (field
-          (name "SKiDL Line") "agua.py:74"))
+          (name "SKiDL Line") "agua.py:80"))
       (libsource
         (lib "Device")
         (part "C"))
@@ -137,7 +137,7 @@
         (field
           (name "SKiDL Tag") "C11")
         (field
-          (name "SKiDL Line") "agua.py:74"))
+          (name "SKiDL Line") "agua.py:80"))
       (libsource
         (lib "Device")
         (part "C"))
@@ -148,22 +148,22 @@
       (tstamps "d4017ae0-ca40-581e-bf8a-e168323602ea"))
     (comp
       (ref "C12")
-      (value "100nF")
+      (value "10uF")
       (description "Unpolarized capacitor")
-      (footprint "Capacitor_SMD:C_0603_1608Metric")
+      (footprint "Capacitor_SMD:C_0805_2012Metric")
       (fields
         (field
-          (name "MPN") "0603 100nF >=10V X5R/X7R")
+          (name "MPN") "0805 10uF >=10V X5R/X7R")
         (field
           (name "Description") "Unpolarized capacitor")
         (field
-          (name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
+          (name "Footprint") "Capacitor_SMD:C_0805_2012Metric")
         (field
           (name "Datasheet"))
         (field
           (name "SKiDL Tag") "C12")
         (field
-          (name "SKiDL Line") "agua.py:74"))
+          (name "SKiDL Line") "agua.py:80"))
       (libsource
         (lib "Device")
         (part "C"))
@@ -174,22 +174,22 @@
       (tstamps "2932345d-4f49-56ea-874e-6a87a258356f"))
     (comp
       (ref "C13")
-      (value "100nF")
+      (value "10uF")
       (description "Unpolarized capacitor")
-      (footprint "Capacitor_SMD:C_0603_1608Metric")
+      (footprint "Capacitor_SMD:C_0805_2012Metric")
       (fields
         (field
-          (name "MPN") "0603 100nF >=10V X5R/X7R")
+          (name "MPN") "0805 10uF >=10V X5R/X7R")
         (field
           (name "Description") "Unpolarized capacitor")
         (field
-          (name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
+          (name "Footprint") "Capacitor_SMD:C_0805_2012Metric")
         (field
           (name "Datasheet"))
         (field
           (name "SKiDL Tag") "C13")
         (field
-          (name "SKiDL Line") "agua.py:74"))
+          (name "SKiDL Line") "agua.py:80"))
       (libsource
         (lib "Device")
         (part "C"))
@@ -215,7 +215,7 @@
         (field
           (name "SKiDL Tag") "C14")
         (field
-          (name "SKiDL Line") "agua.py:74"))
+          (name "SKiDL Line") "agua.py:80"))
       (libsource
         (lib "Device")
         (part "C"))
@@ -241,7 +241,7 @@
         (field
           (name "SKiDL Tag") "C15")
         (field
-          (name "SKiDL Line") "agua.py:74"))
+          (name "SKiDL Line") "agua.py:80"))
       (libsource
         (lib "Device")
         (part "C"))
@@ -267,7 +267,7 @@
         (field
           (name "SKiDL Tag") "C16")
         (field
-          (name "SKiDL Line") "agua.py:74"))
+          (name "SKiDL Line") "agua.py:80"))
       (libsource
         (lib "Device")
         (part "C"))
@@ -293,7 +293,7 @@
         (field
           (name "SKiDL Tag") "C17")
         (field
-          (name "SKiDL Line") "agua.py:74"))
+          (name "SKiDL Line") "agua.py:80"))
       (libsource
         (lib "Device")
         (part "C"))
@@ -319,7 +319,7 @@
         (field
           (name "SKiDL Tag") "C18")
         (field
-          (name "SKiDL Line") "agua.py:74"))
+          (name "SKiDL Line") "agua.py:80"))
       (libsource
         (lib "Device")
         (part "C"))
@@ -345,7 +345,7 @@
         (field
           (name "SKiDL Tag") "C19")
         (field
-          (name "SKiDL Line") "agua.py:74"))
+          (name "SKiDL Line") "agua.py:80"))
       (libsource
         (lib "Device")
         (part "C"))
@@ -371,7 +371,7 @@
         (field
           (name "SKiDL Tag") "C2")
         (field
-          (name "SKiDL Line") "agua.py:74"))
+          (name "SKiDL Line") "agua.py:80"))
       (libsource
         (lib "Device")
         (part "C"))
@@ -380,6 +380,58 @@
         (tstamps "/"))
       (component_classes)
       (tstamps "507fddd0-e494-5270-a7e4-2511aa140519"))
+    (comp
+      (ref "C20")
+      (value "100nF")
+      (description "Unpolarized capacitor")
+      (footprint "Capacitor_SMD:C_0603_1608Metric")
+      (fields
+        (field
+          (name "MPN") "0603 100nF >=10V X5R/X7R")
+        (field
+          (name "Description") "Unpolarized capacitor")
+        (field
+          (name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
+        (field
+          (name "Datasheet"))
+        (field
+          (name "SKiDL Tag") "C20")
+        (field
+          (name "SKiDL Line") "agua.py:80"))
+      (libsource
+        (lib "Device")
+        (part "C"))
+      (sheetpath
+        (names "/")
+        (tstamps "/"))
+      (component_classes)
+      (tstamps "de69f183-3e24-5ca0-bc14-716aaad4df38"))
+    (comp
+      (ref "C21")
+      (value "100nF")
+      (description "Unpolarized capacitor")
+      (footprint "Capacitor_SMD:C_0603_1608Metric")
+      (fields
+        (field
+          (name "MPN") "0603 100nF >=10V X5R/X7R")
+        (field
+          (name "Description") "Unpolarized capacitor")
+        (field
+          (name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
+        (field
+          (name "Datasheet"))
+        (field
+          (name "SKiDL Tag") "C21")
+        (field
+          (name "SKiDL Line") "agua.py:80"))
+      (libsource
+        (lib "Device")
+        (part "C"))
+      (sheetpath
+        (names "/")
+        (tstamps "/"))
+      (component_classes)
+      (tstamps "ea3a15b0-5646-5a4b-ba8f-ee6aa1cf1128"))
     (comp
       (ref "C3")
       (value "10uF")
@@ -397,7 +449,7 @@
         (field
           (name "SKiDL Tag") "C3")
         (field
-          (name "SKiDL Line") "agua.py:74"))
+          (name "SKiDL Line") "agua.py:80"))
       (libsource
         (lib "Device")
         (part "C"))
@@ -408,22 +460,22 @@
       (tstamps "299afff0-b6cf-50c0-a677-db76bcc001ee"))
     (comp
       (ref "C4")
-      (value "1uF")
+      (value "10uF")
       (description "Unpolarized capacitor")
-      (footprint "Capacitor_SMD:C_0603_1608Metric")
+      (footprint "Capacitor_SMD:C_0805_2012Metric")
       (fields
         (field
-          (name "MPN") "0603 1uF >=10V X5R/X7R")
+          (name "MPN") "0805 10uF >=10V X5R/X7R")
         (field
           (name "Description") "Unpolarized capacitor")
         (field
-          (name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
+          (name "Footprint") "Capacitor_SMD:C_0805_2012Metric")
         (field
           (name "Datasheet"))
         (field
           (name "SKiDL Tag") "C4")
         (field
-          (name "SKiDL Line") "agua.py:74"))
+          (name "SKiDL Line") "agua.py:80"))
       (libsource
         (lib "Device")
         (part "C"))
@@ -449,7 +501,7 @@
         (field
           (name "SKiDL Tag") "C5")
         (field
-          (name "SKiDL Line") "agua.py:74"))
+          (name "SKiDL Line") "agua.py:80"))
       (libsource
         (lib "Device")
         (part "C"))
@@ -475,7 +527,7 @@
         (field
           (name "SKiDL Tag") "C6")
         (field
-          (name "SKiDL Line") "agua.py:74"))
+          (name "SKiDL Line") "agua.py:80"))
       (libsource
         (lib "Device")
         (part "C"))
@@ -501,7 +553,7 @@
         (field
           (name "SKiDL Tag") "C7")
         (field
-          (name "SKiDL Line") "agua.py:74"))
+          (name "SKiDL Line") "agua.py:80"))
       (libsource
         (lib "Device")
         (part "C"))
@@ -527,7 +579,7 @@
         (field
           (name "SKiDL Tag") "C8")
         (field
-          (name "SKiDL Line") "agua.py:74"))
+          (name "SKiDL Line") "agua.py:80"))
       (libsource
         (lib "Device")
         (part "C"))
@@ -553,7 +605,7 @@
         (field
           (name "SKiDL Tag") "C9")
         (field
-          (name "SKiDL Line") "agua.py:74"))
+          (name "SKiDL Line") "agua.py:80"))
       (libsource
         (lib "Device")
         (part "C"))
@@ -579,7 +631,7 @@
         (field
           (name "SKiDL Tag") "D1")
         (field
-          (name "SKiDL Line") "agua.py:121"))
+          (name "SKiDL Line") "agua.py:127"))
       (libsource
         (lib "Diode")
         (part "SS14"))
@@ -588,6 +640,58 @@
         (tstamps "/"))
       (component_classes)
       (tstamps "730dc923-5f42-5190-a58b-2dbed3a5d5b0"))
+    (comp
+      (ref "F1")
+      (value "200mA")
+      (description "Resettable fuse, polymeric positive temperature coefficient")
+      (footprint "Fuse:Fuse_1206_3216Metric")
+      (fields
+        (field
+          (name "MPN") "PTC 1206 0,2 A manutencao, 6 V")
+        (field
+          (name "Description") "Resettable fuse, polymeric positive temperature coefficient")
+        (field
+          (name "Footprint") "Fuse:Fuse_1206_3216Metric")
+        (field
+          (name "Datasheet"))
+        (field
+          (name "SKiDL Tag") "F1")
+        (field
+          (name "SKiDL Line") "agua.py:301"))
+      (libsource
+        (lib "Device")
+        (part "Polyfuse"))
+      (sheetpath
+        (names "/")
+        (tstamps "/"))
+      (component_classes)
+      (tstamps "c8376089-30f9-5993-9f79-3ca96ebaa282"))
+    (comp
+      (ref "F2")
+      (value "200mA")
+      (description "Resettable fuse, polymeric positive temperature coefficient")
+      (footprint "Fuse:Fuse_1206_3216Metric")
+      (fields
+        (field
+          (name "MPN") "PTC 1206 0,2 A manutencao, 6 V")
+        (field
+          (name "Description") "Resettable fuse, polymeric positive temperature coefficient")
+        (field
+          (name "Footprint") "Fuse:Fuse_1206_3216Metric")
+        (field
+          (name "Datasheet"))
+        (field
+          (name "SKiDL Tag") "F2")
+        (field
+          (name "SKiDL Line") "agua.py:301"))
+      (libsource
+        (lib "Device")
+        (part "Polyfuse"))
+      (sheetpath
+        (names "/")
+        (tstamps "/"))
+      (component_classes)
+      (tstamps "ca28ddcd-8ef6-5d51-abce-9da7a8ae6416"))
     (comp
       (ref "H1")
       (value "M3")
@@ -605,7 +709,7 @@
         (field
           (name "SKiDL Tag") "H1")
         (field
-          (name "SKiDL Line") "agua.py:312"))
+          (name "SKiDL Line") "agua.py:333"))
       (libsource
         (lib "Mechanical")
         (part "MountingHole"))
@@ -631,7 +735,7 @@
         (field
           (name "SKiDL Tag") "H2")
         (field
-          (name "SKiDL Line") "agua.py:312"))
+          (name "SKiDL Line") "agua.py:333"))
       (libsource
         (lib "Mechanical")
         (part "MountingHole"))
@@ -657,7 +761,7 @@
         (field
           (name "SKiDL Tag") "H3")
         (field
-          (name "SKiDL Line") "agua.py:312"))
+          (name "SKiDL Line") "agua.py:333"))
       (libsource
         (lib "Mechanical")
         (part "MountingHole"))
@@ -683,7 +787,7 @@
         (field
           (name "SKiDL Tag") "H4")
         (field
-          (name "SKiDL Line") "agua.py:312"))
+          (name "SKiDL Line") "agua.py:333"))
       (libsource
         (lib "Mechanical")
         (part "MountingHole"))
@@ -709,7 +813,7 @@
         (field
           (name "SKiDL Tag") "J1")
         (field
-          (name "SKiDL Line") "agua.py:97"))
+          (name "SKiDL Line") "agua.py:103"))
       (libsource
         (lib "Connector")
         (part "Screw_Terminal_01x02"))
@@ -720,25 +824,25 @@
       (tstamps "d7608689-a7d2-514c-aa16-0f8bde5cf213"))
     (comp
       (ref "J10")
-      (value "HIDROMETRO_8")
-      (description "Generic screw terminal, single row, 01x02, script generated (kicad-library-utils/schlib/autogen/connector/)")
-      (footprint "TerminalBlock_Phoenix:TerminalBlock_Phoenix_PT-1,5-2-3.5-H_1x02_P3.50mm_Horizontal")
+      (value "SENSOR_8")
+      (description "Generic screw terminal, single row, 01x03, script generated (kicad-library-utils/schlib/autogen/connector/)")
+      (footprint "TerminalBlock_Phoenix:TerminalBlock_Phoenix_PT-1,5-3-3.5-H_1x03_P3.50mm_Horizontal")
       (fields
         (field
-          (name "MPN") "Borne 3,5 mm 2 vias")
+          (name "MPN") "Borne 3,5 mm 3 vias")
         (field
-          (name "Description") "Generic screw terminal, single row, 01x02, script generated (kicad-library-utils/schlib/autogen/connector/)")
+          (name "Description") "Generic screw terminal, single row, 01x03, script generated (kicad-library-utils/schlib/autogen/connector/)")
         (field
-          (name "Footprint") "TerminalBlock_Phoenix:TerminalBlock_Phoenix_PT-1,5-2-3.5-H_1x02_P3.50mm_Horizontal")
+          (name "Footprint") "TerminalBlock_Phoenix:TerminalBlock_Phoenix_PT-1,5-3-3.5-H_1x03_P3.50mm_Horizontal")
         (field
           (name "Datasheet"))
         (field
           (name "SKiDL Tag") "J10")
         (field
-          (name "SKiDL Line") "agua.py:292"))
+          (name "SKiDL Line") "agua.py:312"))
       (libsource
         (lib "Connector")
-        (part "Screw_Terminal_01x02"))
+        (part "Screw_Terminal_01x03"))
       (sheetpath
         (names "/")
         (tstamps "/"))
@@ -761,7 +865,7 @@
         (field
           (name "SKiDL Tag") "J2")
         (field
-          (name "SKiDL Line") "agua.py:102"))
+          (name "SKiDL Line") "agua.py:108"))
       (libsource
         (lib "Connector")
         (part "USB_C_Receptacle_USB2.0_16P"))
@@ -772,25 +876,25 @@
       (tstamps "5e0b731b-c654-5cf6-8847-00f2f042255c"))
     (comp
       (ref "J3")
-      (value "HIDROMETRO_1")
-      (description "Generic screw terminal, single row, 01x02, script generated (kicad-library-utils/schlib/autogen/connector/)")
-      (footprint "TerminalBlock_Phoenix:TerminalBlock_Phoenix_PT-1,5-2-3.5-H_1x02_P3.50mm_Horizontal")
+      (value "SENSOR_1")
+      (description "Generic screw terminal, single row, 01x03, script generated (kicad-library-utils/schlib/autogen/connector/)")
+      (footprint "TerminalBlock_Phoenix:TerminalBlock_Phoenix_PT-1,5-3-3.5-H_1x03_P3.50mm_Horizontal")
       (fields
         (field
-          (name "MPN") "Borne 3,5 mm 2 vias")
+          (name "MPN") "Borne 3,5 mm 3 vias")
         (field
-          (name "Description") "Generic screw terminal, single row, 01x02, script generated (kicad-library-utils/schlib/autogen/connector/)")
+          (name "Description") "Generic screw terminal, single row, 01x03, script generated (kicad-library-utils/schlib/autogen/connector/)")
         (field
-          (name "Footprint") "TerminalBlock_Phoenix:TerminalBlock_Phoenix_PT-1,5-2-3.5-H_1x02_P3.50mm_Horizontal")
+          (name "Footprint") "TerminalBlock_Phoenix:TerminalBlock_Phoenix_PT-1,5-3-3.5-H_1x03_P3.50mm_Horizontal")
         (field
           (name "Datasheet"))
         (field
           (name "SKiDL Tag") "J3")
         (field
-          (name "SKiDL Line") "agua.py:292"))
+          (name "SKiDL Line") "agua.py:312"))
       (libsource
         (lib "Connector")
-        (part "Screw_Terminal_01x02"))
+        (part "Screw_Terminal_01x03"))
       (sheetpath
         (names "/")
         (tstamps "/"))
@@ -798,25 +902,25 @@
       (tstamps "feeefe1a-2e42-5bb8-adfa-cd7486f50a6d"))
     (comp
       (ref "J4")
-      (value "HIDROMETRO_2")
-      (description "Generic screw terminal, single row, 01x02, script generated (kicad-library-utils/schlib/autogen/connector/)")
-      (footprint "TerminalBlock_Phoenix:TerminalBlock_Phoenix_PT-1,5-2-3.5-H_1x02_P3.50mm_Horizontal")
+      (value "SENSOR_2")
+      (description "Generic screw terminal, single row, 01x03, script generated (kicad-library-utils/schlib/autogen/connector/)")
+      (footprint "TerminalBlock_Phoenix:TerminalBlock_Phoenix_PT-1,5-3-3.5-H_1x03_P3.50mm_Horizontal")
       (fields
         (field
-          (name "MPN") "Borne 3,5 mm 2 vias")
+          (name "MPN") "Borne 3,5 mm 3 vias")
         (field
-          (name "Description") "Generic screw terminal, single row, 01x02, script generated (kicad-library-utils/schlib/autogen/connector/)")
+          (name "Description") "Generic screw terminal, single row, 01x03, script generated (kicad-library-utils/schlib/autogen/connector/)")
         (field
-          (name "Footprint") "TerminalBlock_Phoenix:TerminalBlock_Phoenix_PT-1,5-2-3.5-H_1x02_P3.50mm_Horizontal")
+          (name "Footprint") "TerminalBlock_Phoenix:TerminalBlock_Phoenix_PT-1,5-3-3.5-H_1x03_P3.50mm_Horizontal")
         (field
           (name "Datasheet"))
         (field
           (name "SKiDL Tag") "J4")
         (field
-          (name "SKiDL Line") "agua.py:292"))
+          (name "SKiDL Line") "agua.py:312"))
       (libsource
         (lib "Connector")
-        (part "Screw_Terminal_01x02"))
+        (part "Screw_Terminal_01x03"))
       (sheetpath
         (names "/")
         (tstamps "/"))
@@ -824,25 +928,25 @@
       (tstamps "c449faf0-e5d1-5f09-ba34-b969c94251c8"))
     (comp
       (ref "J5")
-      (value "HIDROMETRO_3")
-      (description "Generic screw terminal, single row, 01x02, script generated (kicad-library-utils/schlib/autogen/connector/)")
-      (footprint "TerminalBlock_Phoenix:TerminalBlock_Phoenix_PT-1,5-2-3.5-H_1x02_P3.50mm_Horizontal")
+      (value "SENSOR_3")
+      (description "Generic screw terminal, single row, 01x03, script generated (kicad-library-utils/schlib/autogen/connector/)")
+      (footprint "TerminalBlock_Phoenix:TerminalBlock_Phoenix_PT-1,5-3-3.5-H_1x03_P3.50mm_Horizontal")
       (fields
         (field
-          (name "MPN") "Borne 3,5 mm 2 vias")
+          (name "MPN") "Borne 3,5 mm 3 vias")
         (field
-          (name "Description") "Generic screw terminal, single row, 01x02, script generated (kicad-library-utils/schlib/autogen/connector/)")
+          (name "Description") "Generic screw terminal, single row, 01x03, script generated (kicad-library-utils/schlib/autogen/connector/)")
         (field
-          (name "Footprint") "TerminalBlock_Phoenix:TerminalBlock_Phoenix_PT-1,5-2-3.5-H_1x02_P3.50mm_Horizontal")
+          (name "Footprint") "TerminalBlock_Phoenix:TerminalBlock_Phoenix_PT-1,5-3-3.5-H_1x03_P3.50mm_Horizontal")
         (field
           (name "Datasheet"))
         (field
           (name "SKiDL Tag") "J5")
         (field
-          (name "SKiDL Line") "agua.py:292"))
+          (name "SKiDL Line") "agua.py:312"))
       (libsource
         (lib "Connector")
-        (part "Screw_Terminal_01x02"))
+        (part "Screw_Terminal_01x03"))
       (sheetpath
         (names "/")
         (tstamps "/"))
@@ -850,25 +954,25 @@
       (tstamps "f5689b7a-fac2-5a8c-aa11-b3b9d837b29f"))
     (comp
       (ref "J6")
-      (value "HIDROMETRO_4")
-      (description "Generic screw terminal, single row, 01x02, script generated (kicad-library-utils/schlib/autogen/connector/)")
-      (footprint "TerminalBlock_Phoenix:TerminalBlock_Phoenix_PT-1,5-2-3.5-H_1x02_P3.50mm_Horizontal")
+      (value "SENSOR_4")
+      (description "Generic screw terminal, single row, 01x03, script generated (kicad-library-utils/schlib/autogen/connector/)")
+      (footprint "TerminalBlock_Phoenix:TerminalBlock_Phoenix_PT-1,5-3-3.5-H_1x03_P3.50mm_Horizontal")
       (fields
         (field
-          (name "MPN") "Borne 3,5 mm 2 vias")
+          (name "MPN") "Borne 3,5 mm 3 vias")
         (field
-          (name "Description") "Generic screw terminal, single row, 01x02, script generated (kicad-library-utils/schlib/autogen/connector/)")
+          (name "Description") "Generic screw terminal, single row, 01x03, script generated (kicad-library-utils/schlib/autogen/connector/)")
         (field
-          (name "Footprint") "TerminalBlock_Phoenix:TerminalBlock_Phoenix_PT-1,5-2-3.5-H_1x02_P3.50mm_Horizontal")
+          (name "Footprint") "TerminalBlock_Phoenix:TerminalBlock_Phoenix_PT-1,5-3-3.5-H_1x03_P3.50mm_Horizontal")
         (field
           (name "Datasheet"))
         (field
           (name "SKiDL Tag") "J6")
         (field
-          (name "SKiDL Line") "agua.py:292"))
+          (name "SKiDL Line") "agua.py:312"))
       (libsource
         (lib "Connector")
-        (part "Screw_Terminal_01x02"))
+        (part "Screw_Terminal_01x03"))
       (sheetpath
         (names "/")
         (tstamps "/"))
@@ -876,25 +980,25 @@
       (tstamps "0e3756c0-0751-5147-8013-57cbcb656651"))
     (comp
       (ref "J7")
-      (value "HIDROMETRO_5")
-      (description "Generic screw terminal, single row, 01x02, script generated (kicad-library-utils/schlib/autogen/connector/)")
-      (footprint "TerminalBlock_Phoenix:TerminalBlock_Phoenix_PT-1,5-2-3.5-H_1x02_P3.50mm_Horizontal")
+      (value "SENSOR_5")
+      (description "Generic screw terminal, single row, 01x03, script generated (kicad-library-utils/schlib/autogen/connector/)")
+      (footprint "TerminalBlock_Phoenix:TerminalBlock_Phoenix_PT-1,5-3-3.5-H_1x03_P3.50mm_Horizontal")
       (fields
         (field
-          (name "MPN") "Borne 3,5 mm 2 vias")
+          (name "MPN") "Borne 3,5 mm 3 vias")
         (field
-          (name "Description") "Generic screw terminal, single row, 01x02, script generated (kicad-library-utils/schlib/autogen/connector/)")
+          (name "Description") "Generic screw terminal, single row, 01x03, script generated (kicad-library-utils/schlib/autogen/connector/)")
         (field
-          (name "Footprint") "TerminalBlock_Phoenix:TerminalBlock_Phoenix_PT-1,5-2-3.5-H_1x02_P3.50mm_Horizontal")
+          (name "Footprint") "TerminalBlock_Phoenix:TerminalBlock_Phoenix_PT-1,5-3-3.5-H_1x03_P3.50mm_Horizontal")
         (field
           (name "Datasheet"))
         (field
           (name "SKiDL Tag") "J7")
         (field
-          (name "SKiDL Line") "agua.py:292"))
+          (name "SKiDL Line") "agua.py:312"))
       (libsource
         (lib "Connector")
-        (part "Screw_Terminal_01x02"))
+        (part "Screw_Terminal_01x03"))
       (sheetpath
         (names "/")
         (tstamps "/"))
@@ -902,25 +1006,25 @@
       (tstamps "d3f28a6c-17c1-5c6b-aaa4-b24b96f23d33"))
     (comp
       (ref "J8")
-      (value "HIDROMETRO_6")
-      (description "Generic screw terminal, single row, 01x02, script generated (kicad-library-utils/schlib/autogen/connector/)")
-      (footprint "TerminalBlock_Phoenix:TerminalBlock_Phoenix_PT-1,5-2-3.5-H_1x02_P3.50mm_Horizontal")
+      (value "SENSOR_6")
+      (description "Generic screw terminal, single row, 01x03, script generated (kicad-library-utils/schlib/autogen/connector/)")
+      (footprint "TerminalBlock_Phoenix:TerminalBlock_Phoenix_PT-1,5-3-3.5-H_1x03_P3.50mm_Horizontal")
       (fields
         (field
-          (name "MPN") "Borne 3,5 mm 2 vias")
+          (name "MPN") "Borne 3,5 mm 3 vias")
         (field
-          (name "Description") "Generic screw terminal, single row, 01x02, script generated (kicad-library-utils/schlib/autogen/connector/)")
+          (name "Description") "Generic screw terminal, single row, 01x03, script generated (kicad-library-utils/schlib/autogen/connector/)")
         (field
-          (name "Footprint") "TerminalBlock_Phoenix:TerminalBlock_Phoenix_PT-1,5-2-3.5-H_1x02_P3.50mm_Horizontal")
+          (name "Footprint") "TerminalBlock_Phoenix:TerminalBlock_Phoenix_PT-1,5-3-3.5-H_1x03_P3.50mm_Horizontal")
         (field
           (name "Datasheet"))
         (field
           (name "SKiDL Tag") "J8")
         (field
-          (name "SKiDL Line") "agua.py:292"))
+          (name "SKiDL Line") "agua.py:312"))
       (libsource
         (lib "Connector")
-        (part "Screw_Terminal_01x02"))
+        (part "Screw_Terminal_01x03"))
       (sheetpath
         (names "/")
         (tstamps "/"))
@@ -928,25 +1032,25 @@
       (tstamps "18f973cb-a59f-57ca-8fcc-4553ee8b8f10"))
     (comp
       (ref "J9")
-      (value "HIDROMETRO_7")
-      (description "Generic screw terminal, single row, 01x02, script generated (kicad-library-utils/schlib/autogen/connector/)")
-      (footprint "TerminalBlock_Phoenix:TerminalBlock_Phoenix_PT-1,5-2-3.5-H_1x02_P3.50mm_Horizontal")
+      (value "SENSOR_7")
+      (description "Generic screw terminal, single row, 01x03, script generated (kicad-library-utils/schlib/autogen/connector/)")
+      (footprint "TerminalBlock_Phoenix:TerminalBlock_Phoenix_PT-1,5-3-3.5-H_1x03_P3.50mm_Horizontal")
       (fields
         (field
-          (name "MPN") "Borne 3,5 mm 2 vias")
+          (name "MPN") "Borne 3,5 mm 3 vias")
         (field
-          (name "Description") "Generic screw terminal, single row, 01x02, script generated (kicad-library-utils/schlib/autogen/connector/)")
+          (name "Description") "Generic screw terminal, single row, 01x03, script generated (kicad-library-utils/schlib/autogen/connector/)")
         (field
-          (name "Footprint") "TerminalBlock_Phoenix:TerminalBlock_Phoenix_PT-1,5-2-3.5-H_1x02_P3.50mm_Horizontal")
+          (name "Footprint") "TerminalBlock_Phoenix:TerminalBlock_Phoenix_PT-1,5-3-3.5-H_1x03_P3.50mm_Horizontal")
         (field
           (name "Datasheet"))
         (field
           (name "SKiDL Tag") "J9")
         (field
-          (name "SKiDL Line") "agua.py:292"))
+          (name "SKiDL Line") "agua.py:312"))
       (libsource
         (lib "Connector")
-        (part "Screw_Terminal_01x02"))
+        (part "Screw_Terminal_01x03"))
       (sheetpath
         (names "/")
         (tstamps "/"))
@@ -969,7 +1073,7 @@
         (field
           (name "SKiDL Tag") "LED1")
         (field
-          (name "SKiDL Line") "agua.py:223"))
+          (name "SKiDL Line") "agua.py:231"))
       (libsource
         (lib "Device")
         (part "LED"))
@@ -995,7 +1099,7 @@
         (field
           (name "SKiDL Tag") "LED2")
         (field
-          (name "SKiDL Line") "agua.py:145"))
+          (name "SKiDL Line") "agua.py:151"))
       (libsource
         (lib "Device")
         (part "LED"))
@@ -1021,7 +1125,7 @@
         (field
           (name "SKiDL Tag") "Q1")
         (field
-          (name "SKiDL Line") "agua.py:159"))
+          (name "SKiDL Line") "agua.py:165"))
       (libsource
         (lib "Transistor_FET")
         (part "DMG2301L"))
@@ -1047,7 +1151,7 @@
         (field
           (name "SKiDL Tag") "Q2")
         (field
-          (name "SKiDL Line") "agua.py:236"))
+          (name "SKiDL Line") "agua.py:244"))
       (libsource
         (lib "Transistor_FET")
         (part "2N7002"))
@@ -1073,7 +1177,7 @@
         (field
           (name "SKiDL Tag") "Q3")
         (field
-          (name "SKiDL Line") "agua.py:242"))
+          (name "SKiDL Line") "agua.py:250"))
       (libsource
         (lib "Transistor_FET")
         (part "DMG2301L"))
@@ -1099,7 +1203,7 @@
         (field
           (name "SKiDL Tag") "R1")
         (field
-          (name "SKiDL Line") "agua.py:68"))
+          (name "SKiDL Line") "agua.py:74"))
       (libsource
         (lib "Device")
         (part "R"))
@@ -1125,7 +1229,7 @@
         (field
           (name "SKiDL Tag") "R10")
         (field
-          (name "SKiDL Line") "agua.py:68"))
+          (name "SKiDL Line") "agua.py:74"))
       (libsource
         (lib "Device")
         (part "R"))
@@ -1151,7 +1255,7 @@
         (field
           (name "SKiDL Tag") "R11")
         (field
-          (name "SKiDL Line") "agua.py:68"))
+          (name "SKiDL Line") "agua.py:74"))
       (libsource
         (lib "Device")
         (part "R"))
@@ -1177,7 +1281,7 @@
         (field
           (name "SKiDL Tag") "R12")
         (field
-          (name "SKiDL Line") "agua.py:68"))
+          (name "SKiDL Line") "agua.py:74"))
       (libsource
         (lib "Device")
         (part "R"))
@@ -1203,7 +1307,7 @@
         (field
           (name "SKiDL Tag") "R13")
         (field
-          (name "SKiDL Line") "agua.py:68"))
+          (name "SKiDL Line") "agua.py:74"))
       (libsource
         (lib "Device")
         (part "R"))
@@ -1229,7 +1333,7 @@
         (field
           (name "SKiDL Tag") "R14")
         (field
-          (name "SKiDL Line") "agua.py:68"))
+          (name "SKiDL Line") "agua.py:74"))
       (libsource
         (lib "Device")
         (part "R"))
@@ -1255,7 +1359,7 @@
         (field
           (name "SKiDL Tag") "R15")
         (field
-          (name "SKiDL Line") "agua.py:68"))
+          (name "SKiDL Line") "agua.py:74"))
       (libsource
         (lib "Device")
         (part "R"))
@@ -1281,7 +1385,7 @@
         (field
           (name "SKiDL Tag") "R16")
         (field
-          (name "SKiDL Line") "agua.py:68"))
+          (name "SKiDL Line") "agua.py:74"))
       (libsource
         (lib "Device")
         (part "R"))
@@ -1307,7 +1411,7 @@
         (field
           (name "SKiDL Tag") "R17")
         (field
-          (name "SKiDL Line") "agua.py:68"))
+          (name "SKiDL Line") "agua.py:74"))
       (libsource
         (lib "Device")
         (part "R"))
@@ -1333,7 +1437,7 @@
         (field
           (name "SKiDL Tag") "R18")
         (field
-          (name "SKiDL Line") "agua.py:68"))
+          (name "SKiDL Line") "agua.py:74"))
       (libsource
         (lib "Device")
         (part "R"))
@@ -1359,7 +1463,7 @@
         (field
           (name "SKiDL Tag") "R19")
         (field
-          (name "SKiDL Line") "agua.py:68"))
+          (name "SKiDL Line") "agua.py:74"))
       (libsource
         (lib "Device")
         (part "R"))
@@ -1385,7 +1489,7 @@
         (field
           (name "SKiDL Tag") "R2")
         (field
-          (name "SKiDL Line") "agua.py:68"))
+          (name "SKiDL Line") "agua.py:74"))
       (libsource
         (lib "Device")
         (part "R"))
@@ -1411,7 +1515,7 @@
         (field
           (name "SKiDL Tag") "R20")
         (field
-          (name "SKiDL Line") "agua.py:68"))
+          (name "SKiDL Line") "agua.py:74"))
       (libsource
         (lib "Device")
         (part "R"))
@@ -1437,7 +1541,7 @@
         (field
           (name "SKiDL Tag") "R21")
         (field
-          (name "SKiDL Line") "agua.py:68"))
+          (name "SKiDL Line") "agua.py:74"))
       (libsource
         (lib "Device")
         (part "R"))
@@ -1463,7 +1567,7 @@
         (field
           (name "SKiDL Tag") "R22")
         (field
-          (name "SKiDL Line") "agua.py:68"))
+          (name "SKiDL Line") "agua.py:74"))
       (libsource
         (lib "Device")
         (part "R"))
@@ -1489,7 +1593,7 @@
         (field
           (name "SKiDL Tag") "R23")
         (field
-          (name "SKiDL Line") "agua.py:68"))
+          (name "SKiDL Line") "agua.py:74"))
       (libsource
         (lib "Device")
         (part "R"))
@@ -1515,7 +1619,7 @@
         (field
           (name "SKiDL Tag") "R24")
         (field
-          (name "SKiDL Line") "agua.py:68"))
+          (name "SKiDL Line") "agua.py:74"))
       (libsource
         (lib "Device")
         (part "R"))
@@ -1541,7 +1645,7 @@
         (field
           (name "SKiDL Tag") "R25")
         (field
-          (name "SKiDL Line") "agua.py:68"))
+          (name "SKiDL Line") "agua.py:74"))
       (libsource
         (lib "Device")
         (part "R"))
@@ -1567,7 +1671,7 @@
         (field
           (name "SKiDL Tag") "R26")
         (field
-          (name "SKiDL Line") "agua.py:68"))
+          (name "SKiDL Line") "agua.py:74"))
       (libsource
         (lib "Device")
         (part "R"))
@@ -1593,7 +1697,7 @@
         (field
           (name "SKiDL Tag") "R27")
         (field
-          (name "SKiDL Line") "agua.py:68"))
+          (name "SKiDL Line") "agua.py:74"))
       (libsource
         (lib "Device")
         (part "R"))
@@ -1619,7 +1723,7 @@
         (field
           (name "SKiDL Tag") "R28")
         (field
-          (name "SKiDL Line") "agua.py:68"))
+          (name "SKiDL Line") "agua.py:74"))
       (libsource
         (lib "Device")
         (part "R"))
@@ -1645,7 +1749,7 @@
         (field
           (name "SKiDL Tag") "R29")
         (field
-          (name "SKiDL Line") "agua.py:68"))
+          (name "SKiDL Line") "agua.py:74"))
       (libsource
         (lib "Device")
         (part "R"))
@@ -1671,7 +1775,7 @@
         (field
           (name "SKiDL Tag") "R3")
         (field
-          (name "SKiDL Line") "agua.py:68"))
+          (name "SKiDL Line") "agua.py:74"))
       (libsource
         (lib "Device")
         (part "R"))
@@ -1697,7 +1801,7 @@
         (field
           (name "SKiDL Tag") "R30")
         (field
-          (name "SKiDL Line") "agua.py:68"))
+          (name "SKiDL Line") "agua.py:74"))
       (libsource
         (lib "Device")
         (part "R"))
@@ -1723,7 +1827,7 @@
         (field
           (name "SKiDL Tag") "R4")
         (field
-          (name "SKiDL Line") "agua.py:68"))
+          (name "SKiDL Line") "agua.py:74"))
       (libsource
         (lib "Device")
         (part "R"))
@@ -1749,7 +1853,7 @@
         (field
           (name "SKiDL Tag") "R5")
         (field
-          (name "SKiDL Line") "agua.py:68"))
+          (name "SKiDL Line") "agua.py:74"))
       (libsource
         (lib "Device")
         (part "R"))
@@ -1775,7 +1879,7 @@
         (field
           (name "SKiDL Tag") "R6")
         (field
-          (name "SKiDL Line") "agua.py:68"))
+          (name "SKiDL Line") "agua.py:74"))
       (libsource
         (lib "Device")
         (part "R"))
@@ -1801,7 +1905,7 @@
         (field
           (name "SKiDL Tag") "R7")
         (field
-          (name "SKiDL Line") "agua.py:68"))
+          (name "SKiDL Line") "agua.py:74"))
       (libsource
         (lib "Device")
         (part "R"))
@@ -1827,7 +1931,7 @@
         (field
           (name "SKiDL Tag") "R8")
         (field
-          (name "SKiDL Line") "agua.py:68"))
+          (name "SKiDL Line") "agua.py:74"))
       (libsource
         (lib "Device")
         (part "R"))
@@ -1853,7 +1957,7 @@
         (field
           (name "SKiDL Tag") "R9")
         (field
-          (name "SKiDL Line") "agua.py:68"))
+          (name "SKiDL Line") "agua.py:74"))
       (libsource
         (lib "Device")
         (part "R"))
@@ -1879,7 +1983,7 @@
         (field
           (name "SKiDL Tag") "SW1")
         (field
-          (name "SKiDL Line") "agua.py:207"))
+          (name "SKiDL Line") "agua.py:215"))
       (libsource
         (lib "Switch")
         (part "SW_Push"))
@@ -1905,7 +2009,7 @@
         (field
           (name "SKiDL Tag") "SW2")
         (field
-          (name "SKiDL Line") "agua.py:199"))
+          (name "SKiDL Line") "agua.py:207"))
       (libsource
         (lib "Switch")
         (part "SW_Push"))
@@ -1931,7 +2035,7 @@
         (field
           (name "SKiDL Tag") "U1")
         (field
-          (name "SKiDL Line") "agua.py:183"))
+          (name "SKiDL Line") "agua.py:191"))
       (libsource
         (lib "RF_Module")
         (part "ESP32-C3-WROOM-02U"))
@@ -1942,25 +2046,25 @@
       (tstamps "f8fce87b-acde-5341-b554-4e93a034d648"))
     (comp
       (ref "U3")
-      (value "AP2112K-3.3")
-      (description "600mA low dropout linear regulator, with enable pin, 3.8V-6V input voltage range, 3.3V fixed positive output, SOT-23-5")
-      (footprint "Package_TO_SOT_SMD:SOT-23-5")
+      (value "AP7361C-33E")
+      (description "1A Low Dropout regulator, positive, 3.3V fixed output, SOT-223")
+      (footprint "Package_TO_SOT_SMD:SOT-223-3_TabPin2")
       (fields
         (field
-          (name "MPN") "AP2112K-3.3TRG1")
+          (name "MPN") "AP7361C-33E-13")
         (field
-          (name "Description") "600mA low dropout linear regulator, with enable pin, 3.8V-6V input voltage range, 3.3V fixed positive output, SOT-23-5")
+          (name "Description") "1A Low Dropout regulator, positive, 3.3V fixed output, SOT-223")
         (field
-          (name "Footprint") "Package_TO_SOT_SMD:SOT-23-5")
+          (name "Footprint") "Package_TO_SOT_SMD:SOT-223-3_TabPin2")
         (field
-          (name "Datasheet") "https://www.diodes.com/assets/Datasheets/AP2112.pdf")
+          (name "Datasheet") "https://www.diodes.com/assets/Datasheets/AP7361C.pdf")
         (field
           (name "SKiDL Tag") "U3")
         (field
-          (name "SKiDL Line") "agua.py:170"))
+          (name "SKiDL Line") "agua.py:179"))
       (libsource
         (lib "Regulator_Linear")
-        (part "AP2112K-3.3"))
+        (part "AP7361C-33E"))
       (sheetpath
         (names "/")
         (tstamps "/"))
@@ -1983,7 +2087,7 @@
         (field
           (name "SKiDL Tag") "U4")
         (field
-          (name "SKiDL Line") "agua.py:130"))
+          (name "SKiDL Line") "agua.py:136"))
       (libsource
         (lib "Battery_Management")
         (part "MCP73831-2-OT"))
@@ -2009,7 +2113,7 @@
         (field
           (name "SKiDL Tag") "U5")
         (field
-          (name "SKiDL Line") "agua.py:263"))
+          (name "SKiDL Line") "agua.py:271"))
       (libsource
         (lib "74xx")
         (part "74HC14"))
@@ -2035,7 +2139,7 @@
         (field
           (name "SKiDL Tag") "U6")
         (field
-          (name "SKiDL Line") "agua.py:264"))
+          (name "SKiDL Line") "agua.py:272"))
       (libsource
         (lib "74xx")
         (part "74HC14"))
@@ -2061,7 +2165,7 @@
         (field
           (name "SKiDL Tag") "U7")
         (field
-          (name "SKiDL Line") "agua.py:278"))
+          (name "SKiDL Line") "agua.py:286"))
       (libsource
         (lib "Power_Protection")
         (part "PESD3V3L4UW"))
@@ -2087,7 +2191,7 @@
         (field
           (name "SKiDL Tag") "U8")
         (field
-          (name "SKiDL Line") "agua.py:280"))
+          (name "SKiDL Line") "agua.py:288"))
       (libsource
         (lib "Power_Protection")
         (part "PESD3V3L4UW"))
@@ -2119,6 +2223,14 @@
         (pintype "PASSIVE"))
       (node
         (ref "C7")
+        (pin "1")
+        (pintype "PASSIVE"))
+      (node
+        (ref "F1")
+        (pin "1")
+        (pintype "PASSIVE"))
+      (node
+        (ref "F2")
         (pin "1")
         (pintype "PASSIVE"))
       (node
@@ -2171,7 +2283,7 @@
         (pintype "POWER-IN"))
       (node
         (ref "U3")
-        (pin "5")
+        (pin "3")
         (pintype "POWER-OUT"))
       (node
         (ref "U5")
@@ -2183,6 +2295,62 @@
         (pintype "POWER-IN")))
     (net
       (code 2)
+      (name "+3V3_SENS_A")
+      (class "Default")
+      (node
+        (ref "C12")
+        (pin "1")
+        (pintype "PASSIVE"))
+      (node
+        (ref "F1")
+        (pin "2")
+        (pintype "PASSIVE"))
+      (node
+        (ref "J3")
+        (pin "1")
+        (pintype "PASSIVE"))
+      (node
+        (ref "J4")
+        (pin "1")
+        (pintype "PASSIVE"))
+      (node
+        (ref "J5")
+        (pin "1")
+        (pintype "PASSIVE"))
+      (node
+        (ref "J6")
+        (pin "1")
+        (pintype "PASSIVE")))
+    (net
+      (code 3)
+      (name "+3V3_SENS_B")
+      (class "Default")
+      (node
+        (ref "C13")
+        (pin "1")
+        (pintype "PASSIVE"))
+      (node
+        (ref "F2")
+        (pin "2")
+        (pintype "PASSIVE"))
+      (node
+        (ref "J10")
+        (pin "1")
+        (pintype "PASSIVE"))
+      (node
+        (ref "J7")
+        (pin "1")
+        (pintype "PASSIVE"))
+      (node
+        (ref "J8")
+        (pin "1")
+        (pintype "PASSIVE"))
+      (node
+        (ref "J9")
+        (pin "1")
+        (pintype "PASSIVE")))
+    (net
+      (code 4)
       (name "+5V")
       (class "Default")
       (node
@@ -2234,7 +2402,7 @@
         (pin "4")
         (pintype "POWER-IN")))
     (net
-      (code 3)
+      (code 5)
       (name "ADC_BAT")
       (class "Default")
       (node
@@ -2254,7 +2422,7 @@
         (pin "3")
         (pintype "BIDIRECTIONAL")))
     (net
-      (code 4)
+      (code 6)
       (name "BAT_EN")
       (class "Default")
       (node
@@ -2270,7 +2438,7 @@
         (pin "16")
         (pintype "BIDIRECTIONAL")))
     (net
-      (code 5)
+      (code 7)
       (name "BAT_G")
       (class "Default")
       (node
@@ -2286,7 +2454,7 @@
         (pin "2")
         (pintype "PASSIVE")))
     (net
-      (code 6)
+      (code 8)
       (name "BOOT")
       (class "Default")
       (node
@@ -2302,7 +2470,7 @@
         (pin "8")
         (pintype "BIDIRECTIONAL")))
     (net
-      (code 7)
+      (code 9)
       (name "CC1")
       (class "Default")
       (node
@@ -2314,7 +2482,7 @@
         (pin "1")
         (pintype "PASSIVE")))
     (net
-      (code 8)
+      (code 10)
       (name "CC2")
       (class "Default")
       (node
@@ -2326,7 +2494,7 @@
         (pin "1")
         (pintype "PASSIVE")))
     (net
-      (code 9)
+      (code 11)
       (name "CHG_PROG")
       (class "Default")
       (node
@@ -2338,7 +2506,7 @@
         (pin "5")
         (pintype "INPUT")))
     (net
-      (code 10)
+      (code 12)
       (name "CHG_STAT")
       (class "Default")
       (node
@@ -2350,7 +2518,7 @@
         (pin "1")
         (pintype "TRISTATE")))
     (net
-      (code 11)
+      (code 13)
       (name "DET_5V")
       (class "Default")
       (node
@@ -2366,7 +2534,7 @@
         (pin "7")
         (pintype "BIDIRECTIONAL")))
     (net
-      (code 12)
+      (code 14)
       (name "EN")
       (class "Default")
       (node
@@ -2386,7 +2554,7 @@
         (pin "2")
         (pintype "INPUT")))
     (net
-      (code 13)
+      (code 15)
       (name "GND")
       (class "Default")
       (node
@@ -2439,6 +2607,14 @@
         (pintype "PASSIVE"))
       (node
         (ref "C2")
+        (pin "2")
+        (pintype "PASSIVE"))
+      (node
+        (ref "C20")
+        (pin "2")
+        (pintype "PASSIVE"))
+      (node
+        (ref "C21")
         (pin "2")
         (pintype "PASSIVE"))
       (node
@@ -2614,7 +2790,7 @@
         (pin "2")
         (pintype "PASSIVE")))
     (net
-      (code 14)
+      (code 16)
       (name "HM1")
       (class "Default")
       (node
@@ -2626,12 +2802,12 @@
         (pin "2")
         (pintype "OUTPUT")))
     (net
-      (code 15)
+      (code 17)
       (name "HM1_EXT")
       (class "Default")
       (node
         (ref "J3")
-        (pin "1")
+        (pin "3")
         (pintype "PASSIVE"))
       (node
         (ref "R15")
@@ -2646,11 +2822,11 @@
         (pin "1")
         (pintype "PASSIVE")))
     (net
-      (code 16)
+      (code 18)
       (name "HM1_RC")
       (class "Default")
       (node
-        (ref "C12")
+        (ref "C14")
         (pin "1")
         (pintype "PASSIVE"))
       (node
@@ -2662,7 +2838,7 @@
         (pin "1")
         (pintype "INPUT")))
     (net
-      (code 17)
+      (code 19)
       (name "HM2")
       (class "Default")
       (node
@@ -2674,12 +2850,12 @@
         (pin "4")
         (pintype "OUTPUT")))
     (net
-      (code 18)
+      (code 20)
       (name "HM2_EXT")
       (class "Default")
       (node
         (ref "J4")
-        (pin "1")
+        (pin "3")
         (pintype "PASSIVE"))
       (node
         (ref "R17")
@@ -2694,11 +2870,11 @@
         (pin "3")
         (pintype "PASSIVE")))
     (net
-      (code 19)
+      (code 21)
       (name "HM2_RC")
       (class "Default")
       (node
-        (ref "C13")
+        (ref "C15")
         (pin "1")
         (pintype "PASSIVE"))
       (node
@@ -2710,7 +2886,7 @@
         (pin "3")
         (pintype "INPUT")))
     (net
-      (code 20)
+      (code 22)
       (name "HM3")
       (class "Default")
       (node
@@ -2722,12 +2898,12 @@
         (pin "6")
         (pintype "OUTPUT")))
     (net
-      (code 21)
+      (code 23)
       (name "HM3_EXT")
       (class "Default")
       (node
         (ref "J5")
-        (pin "1")
+        (pin "3")
         (pintype "PASSIVE"))
       (node
         (ref "R19")
@@ -2742,11 +2918,11 @@
         (pin "4")
         (pintype "PASSIVE")))
     (net
-      (code 22)
+      (code 24)
       (name "HM3_RC")
       (class "Default")
       (node
-        (ref "C14")
+        (ref "C16")
         (pin "1")
         (pintype "PASSIVE"))
       (node
@@ -2758,7 +2934,7 @@
         (pin "5")
         (pintype "INPUT")))
     (net
-      (code 23)
+      (code 25)
       (name "HM4")
       (class "Default")
       (node
@@ -2770,12 +2946,12 @@
         (pin "8")
         (pintype "OUTPUT")))
     (net
-      (code 24)
+      (code 26)
       (name "HM4_EXT")
       (class "Default")
       (node
         (ref "J6")
-        (pin "1")
+        (pin "3")
         (pintype "PASSIVE"))
       (node
         (ref "R21")
@@ -2790,11 +2966,11 @@
         (pin "5")
         (pintype "PASSIVE")))
     (net
-      (code 25)
+      (code 27)
       (name "HM4_RC")
       (class "Default")
       (node
-        (ref "C15")
+        (ref "C17")
         (pin "1")
         (pintype "PASSIVE"))
       (node
@@ -2806,7 +2982,7 @@
         (pin "9")
         (pintype "INPUT")))
     (net
-      (code 26)
+      (code 28)
       (name "HM5")
       (class "Default")
       (node
@@ -2818,12 +2994,12 @@
         (pin "10")
         (pintype "OUTPUT")))
     (net
-      (code 27)
+      (code 29)
       (name "HM5_EXT")
       (class "Default")
       (node
         (ref "J7")
-        (pin "1")
+        (pin "3")
         (pintype "PASSIVE"))
       (node
         (ref "R23")
@@ -2838,11 +3014,11 @@
         (pin "1")
         (pintype "PASSIVE")))
     (net
-      (code 28)
+      (code 30)
       (name "HM5_RC")
       (class "Default")
       (node
-        (ref "C16")
+        (ref "C18")
         (pin "1")
         (pintype "PASSIVE"))
       (node
@@ -2854,7 +3030,7 @@
         (pin "11")
         (pintype "INPUT")))
     (net
-      (code 29)
+      (code 31)
       (name "HM6")
       (class "Default")
       (node
@@ -2866,12 +3042,12 @@
         (pin "12")
         (pintype "OUTPUT")))
     (net
-      (code 30)
+      (code 32)
       (name "HM6_EXT")
       (class "Default")
       (node
         (ref "J8")
-        (pin "1")
+        (pin "3")
         (pintype "PASSIVE"))
       (node
         (ref "R25")
@@ -2886,11 +3062,11 @@
         (pin "3")
         (pintype "PASSIVE")))
     (net
-      (code 31)
+      (code 33)
       (name "HM6_RC")
       (class "Default")
       (node
-        (ref "C17")
+        (ref "C19")
         (pin "1")
         (pintype "PASSIVE"))
       (node
@@ -2902,7 +3078,7 @@
         (pin "13")
         (pintype "INPUT")))
     (net
-      (code 32)
+      (code 34)
       (name "HM7")
       (class "Default")
       (node
@@ -2914,12 +3090,12 @@
         (pin "2")
         (pintype "OUTPUT")))
     (net
-      (code 33)
+      (code 35)
       (name "HM7_EXT")
       (class "Default")
       (node
         (ref "J9")
-        (pin "1")
+        (pin "3")
         (pintype "PASSIVE"))
       (node
         (ref "R27")
@@ -2934,11 +3110,11 @@
         (pin "4")
         (pintype "PASSIVE")))
     (net
-      (code 34)
+      (code 36)
       (name "HM7_RC")
       (class "Default")
       (node
-        (ref "C18")
+        (ref "C20")
         (pin "1")
         (pintype "PASSIVE"))
       (node
@@ -2950,7 +3126,7 @@
         (pin "1")
         (pintype "INPUT")))
     (net
-      (code 35)
+      (code 37)
       (name "HM8")
       (class "Default")
       (node
@@ -2962,12 +3138,12 @@
         (pin "4")
         (pintype "OUTPUT")))
     (net
-      (code 36)
+      (code 38)
       (name "HM8_EXT")
       (class "Default")
       (node
         (ref "J10")
-        (pin "1")
+        (pin "3")
         (pintype "PASSIVE"))
       (node
         (ref "R29")
@@ -2982,11 +3158,11 @@
         (pin "5")
         (pintype "PASSIVE")))
     (net
-      (code 37)
+      (code 39)
       (name "HM8_RC")
       (class "Default")
       (node
-        (ref "C19")
+        (ref "C21")
         (pin "1")
         (pintype "PASSIVE"))
       (node
@@ -2998,7 +3174,7 @@
         (pin "3")
         (pintype "INPUT")))
     (net
-      (code 38)
+      (code 40)
       (name "LED_ST")
       (class "Default")
       (node
@@ -3010,7 +3186,7 @@
         (pin "12")
         (pintype "BIDIRECTIONAL")))
     (net
-      (code 39)
+      (code 41)
       (name "N$1")
       (class "Default")
       (node
@@ -3022,7 +3198,7 @@
         (pin "2")
         (pintype "PASSIVE")))
     (net
-      (code 40)
+      (code 42)
       (name "N$2")
       (class "Default")
       (node
@@ -3034,7 +3210,7 @@
         (pin "2")
         (pintype "PASSIVE")))
     (net
-      (code 41)
+      (code 43)
       (name "USB_DN")
       (class "Default")
       (node
@@ -3050,7 +3226,7 @@
         (pin "13")
         (pintype "BIDIRECTIONAL")))
     (net
-      (code 42)
+      (code 44)
       (name "USB_DP")
       (class "Default")
       (node
@@ -3066,7 +3242,7 @@
         (pin "14")
         (pintype "BIDIRECTIONAL")))
     (net
-      (code 43)
+      (code 45)
       (name "VBAT")
       (class "Default")
       (node
@@ -3094,7 +3270,7 @@
         (pin "3")
         (pintype "POWER-OUT")))
     (net
-      (code 44)
+      (code 46)
       (name "VBAT_SW")
       (class "Default")
       (node
@@ -3106,7 +3282,7 @@
         (pin "1")
         (pintype "PASSIVE")))
     (net
-      (code 45)
+      (code 47)
       (name "VSYS")
       (class "Default")
       (node
@@ -3128,8 +3304,4 @@
       (node
         (ref "U3")
         (pin "1")
-        (pintype "POWER-IN"))
-      (node
-        (ref "U3")
-        (pin "3")
-        (pintype "INPUT")))))
+        (pintype "POWER-IN")))))
