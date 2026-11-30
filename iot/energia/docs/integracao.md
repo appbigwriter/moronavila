@@ -1,5 +1,7 @@
 # Integração do medidor de energia com o sistema (rev. A)
 
+O contrato MQTT abaixo vale para as duas soluções. Com os disjuntores Aitek Alpha-705 (caminho principal), quem publica é o serviço `../integracao-tuya/`, no servidor local; com a placa própria (`../alternativa-placa-propria/`), é o firmware da placa.
+
 Banco: `supabase/migrations/20261201_iot_energia.sql` (escrita, **não aplicada**). Regras de cobrança: [../../_comum/medicao-por-unidade.md](../../_comum/medicao-por-unidade.md).
 
 ## Contrato MQTT (broker local, VLAN 40, porta 1883, usuário e senha por placa)
@@ -18,10 +20,10 @@ Banco: `supabase/migrations/20261201_iot_energia.sql` (escrita, **não aplicada*
  "ts":"2026-11-30T21:05:00-03:00"}
 ```
 
-- `acumulado`: kWh desde a instalação daquele canal, com 3 casas. Nunca diminui na mesma placa (a placa trata reset e troca de PZEM; ver `firmware/lib/medidor_logica/acumulado.h`).
+- `acumulado`: kWh desde a instalação daquele canal, com 3 casas. Nunca diminui na mesma placa (o serviço Tuya e a placa tratam reset e troca de aparelho; ver `../integracao-tuya/leitor_tuya/acumulado.py`).
 - `v`, `a`, `w`, `fp`: só na mensagem mais recente e só para canais lidos com sucesso.
 - `ts`: `null` se a placa ainda não tem hora (NTP sem resposta). Nesse caso o agente usa a hora de chegada.
-- `"reenvio": true`: mensagem que ficou na fila da placa (até 7 dias) e está sendo enviada depois.
+- `"reenvio": true` (só a placa própria): mensagem que ficou na fila (até 7 dias) e está sendo enviada depois. O serviço Tuya também guarda 7 dias em disco, sem esse campo.
 
 ## Agente local (esboço do serviço de ingestão)
 
