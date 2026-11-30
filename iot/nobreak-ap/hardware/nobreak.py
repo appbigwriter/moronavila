@@ -518,8 +518,16 @@ def main():
     ERC()
     generate_netlist(file_=os.path.join(AQUI, "nobreak.net"))
     if "--sch" in sys.argv:
-        generate_schematic(filepath=os.path.join(AQUI, "nobreak_sch"),
-                           top_name="nobreak", title="Mini nobreak 12 V rev. A")
+        # PWR_FLAG só no esquemático (a netlist já foi gerada sem eles): indica
+        # ao ERC do KiCad as redes alimentadas por conectores, reguladores
+        # com indutor externo ou diodos, que não têm pino "power output".
+        for i, net in enumerate((gnd, v3, vin, vcc3, v_buck, vbat, vsys), start=1):
+            flag = Part("power", "PWR_FLAG", ref="#FLG%02d" % i, footprint=":")
+            flag[1] += net
+        # mode="labels": cada pino recebe um rótulo com o nome da rede, sem fios.
+        # A conectividade é exata; o desenho é só para leitura e ERC.
+        generate_schematic(filepath=AQUI, top_name="nobreak",
+                           title="Mini nobreak 12 V rev. A", mode="labels")
 
 
 if __name__ == "__main__":
