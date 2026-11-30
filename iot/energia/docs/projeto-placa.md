@@ -1,5 +1,7 @@
 # Projeto da placa: medidor de energia (rev. A)
 
+> Desde 30/11/2026 esta placa é a **alternativa**, não o caminho principal: a medição passou para disjuntores Aitek Alpha-705 (ver `requisitos.md`). Arquivos da placa em `../alternativa-placa-propria/`.
+
 Status: especificação pronta para gerar o esquemático (30/11/2026).
 Base: [requisitos.md](requisitos.md) e [../../_comum/medicao-por-unidade.md](../../_comum/medicao-por-unidade.md).
 
