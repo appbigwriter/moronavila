@@ -1,0 +1,29 @@
+Comment,Designator,Footprint,LCSC Part #,Qtd,Observacao
+10uF,"C1,C3,C4",C_0805_2012Metric,,3,codigo LCSC a conferir
+1uF,"C2,C6",C_0603_1608Metric,,2,codigo LCSC a conferir
+100nF,"C5,C7",C_0603_1608Metric,,2,codigo LCSC a conferir
+SS14,"D1,D2",D_SMA,C2480,2,
+SMAJ6.5CA,"D3,D4",D_SMA,,2,codigo LCSC a conferir
+500mA T 250V (TR5),F1,Fuse_Littelfuse_372_D8.50mm,,1,"THT, soldar a mao; codigo LCSC a conferir"
+L N 127/220V,J1,"TerminalBlock_Phoenix_MKDS-1,5-2-5.08_1x02_P5.08mm_Horizontal",,1,"THT, soldar a mao; codigo LCSC a conferir"
+USB-C,J2,USB_C_Receptacle_HCTL_HC-TYPE-C-16P-01A,,1,codigo LCSC a conferir
+RS485 A B GND,J3,"TerminalBlock_Phoenix_PT-1,5-3-3.5-H_1x03_P3.50mm_Horizontal",,1,"THT, soldar a mao; codigo LCSC a conferir"
+I2C,J4,JST_SH_SM04B-SRSS-TB_1x04-1MP_P1.00mm_Horizontal,C160404,1,
+TERM 120R,JP1,SolderJumper-2_P1.3mm_Open_RoundedPad1.0x1.5mm,,1,"jumper de solda na placa, sem peca"
+verde,LED1,LED_0603_1608Metric,,1,codigo LCSC a conferir
+vermelho,LED2,LED_0603_1608Metric,,1,codigo LCSC a conferir
+HLK-PM01,PS1,Converter_ACDC_Hi-Link_HLK-PMxx,,1,"THT, soldar a mao; codigo LCSC a conferir"
+22k,R1,R_0603_1608Metric,,1,codigo LCSC a conferir
+33k,R2,R_0603_1608Metric,,1,codigo LCSC a conferir
+5.1k,"R3,R4",R_0603_1608Metric,,2,codigo LCSC a conferir
+10k,"R5,R6,R7,R8,R13",R_0603_1608Metric,,5,codigo LCSC a conferir
+1k,"R9,R10",R_0603_1608Metric,,2,codigo LCSC a conferir
+4.7k,"R11,R12",R_0603_1608Metric,,2,codigo LCSC a conferir
+680,"R14,R15",R_0603_1608Metric,,2,codigo LCSC a conferir
+120,R16,R_0805_2012Metric,,1,codigo LCSC a conferir
+14D431K,RV1,RV_Disc_D15.5mm_W5mm_P7.5mm,,1,"THT, soldar a mao; codigo LCSC a conferir"
+BOOT,SW1,SW_SPST_B3U-1000P,C231329,1,
+RESET,SW2,SW_SPST_B3U-1000P,C231329,1,
+ESP32-C3-WROOM-02U,U1,ESP32-C3-WROOM-02U,,1,codigo LCSC a conferir
+AP2112K-3.3,U2,SOT-23-5,C51118,1,
+SP3485EN,U3,SOIC-8_3.9x4.9mm_P1.27mm,C8963,1,
