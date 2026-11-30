@@ -243,10 +243,8 @@ static void montar_telemetria(JsonDocument& doc, bool completo) {
     c["pulsos"] = acc[i].pulsos();
     c["vazao_lpm"] = serialized(String(vazao_ultima[i], 2));
     c["vazamento"] = vaz[i].em_alerta();
-    if (completo) {
-      c["pulsos_por_litro"] = acc[i].pulsos_por_litro();
-      if (cal[i].ativa()) c["calibrando"] = cal[i].pulsos_desde_inicio(acc[i].pulsos());
-    }
+    c["pulsos_por_litro"] = acc[i].pulsos_por_litro();
+    if (completo && cal[i].ativa()) c["calibrando"] = cal[i].pulsos_desde_inicio(acc[i].pulsos());
   }
   if (completo) {
     doc["firmware"] = FIRMWARE;
