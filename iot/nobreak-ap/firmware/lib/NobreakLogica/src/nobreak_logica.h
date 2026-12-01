@@ -143,7 +143,10 @@ class ChaveSaida {
  public:
   explicit ChaveSaida(const LimitesSaida& l = LimitesSaida()) : _l(l) {}
   void restaurar(bool cortada) { _cortada = cortada; _t = 0; }
-  Evento atualizar(float vbat, bool rede, float dt_s);
+  // Corta a vbat <= v_corte quando a bateria alimenta a carga: sem rede, ou com
+  // rede mas corrente de descarga (ibat < 0), caso do buck queimado ou do teste
+  // de autonomia. ibat = 0 (padrao) significa "sem descarga conhecida".
+  Evento atualizar(float vbat, bool rede, float dt_s, float ibat = 0.0f);
   bool ligada() const { return !_cortada; }
 
  private:

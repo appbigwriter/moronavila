@@ -186,7 +186,7 @@ static void tarefaControle(void*) {
     if (l.ina_ok) {
       // Corte da saída. Sem leitura válida do INA226 não há decisão de corte
       // (a saída fica como está; o BMS continua protegendo).
-      Evento ec = chave.atualizar(l.vbat, rede.presente(), dt);
+      Evento ec = chave.atualizar(l.vbat, rede.presente(), dt, l.ibat);
       if (ec == Evento::Corte) {
         contador.registrarCorte();
         eventos |= EV_CORTE;

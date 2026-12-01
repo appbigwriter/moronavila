@@ -167,10 +167,13 @@ Evento DetectorRede::atualizar(float vin, float dt_s) {
   return Evento::Nenhum;
 }
 
-Evento ChaveSaida::atualizar(float vbat, bool rede, float dt_s) {
+Evento ChaveSaida::atualizar(float vbat, bool rede, float dt_s, float ibat) {
   if (!_cortada) {
-    // Com rede presente a carga não está na bateria: não corta.
-    if (!rede && vbat <= _l.v_corte) {
+    // Com rede presente e a bateria sem descarregar a carga não está nela: não
+    // corta. Descarga (ibat < 0) com rede presente (buck queimado, teste de
+    // autonomia) corta do mesmo jeito, sem depender de VIN.
+    const bool descarregando = ibat < 0;
+    if ((!rede || descarregando) && vbat <= _l.v_corte) {
       _t += dt_s;
       if (_t >= _l.t_confirma_s) {
         _cortada = true;

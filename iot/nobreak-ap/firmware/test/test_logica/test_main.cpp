@@ -195,6 +195,20 @@ void test_com_rede_nao_corta() {
   TEST_ASSERT_TRUE(s.ligada());
 }
 
+void test_com_rede_e_descarga_corta_a_11v6() {
+  // buck queimado ou teste de autonomia: VIN presente, mas a bateria alimenta a carga
+  ChaveSaida s;
+  for (int k = 0; k < 4; k++) TEST_ASSERT_EQUAL(Evento::Nenhum, s.atualizar(11.5f, true, 1.0f, -1.0f));
+  TEST_ASSERT_EQUAL(Evento::Corte, s.atualizar(11.5f, true, 1.0f, -1.0f));
+  TEST_ASSERT_FALSE(s.ligada());
+}
+
+void test_com_rede_e_carga_positiva_nao_corta() {
+  ChaveSaida s;
+  for (int k = 0; k < 100; k++) s.atualizar(11.0f, true, 1.0f, 0.5f);
+  TEST_ASSERT_TRUE(s.ligada());
+}
+
 void test_religa_so_com_rede_e_bateria_acima_de_12v8() {
   ChaveSaida s;
   s.restaurar(true);
@@ -377,6 +391,8 @@ int main(int, char**) {
   RUN_TEST(test_pico_de_carga_nao_corta);
   RUN_TEST(test_acima_do_corte_nao_corta);
   RUN_TEST(test_com_rede_nao_corta);
+  RUN_TEST(test_com_rede_e_descarga_corta_a_11v6);
+  RUN_TEST(test_com_rede_e_carga_positiva_nao_corta);
   RUN_TEST(test_religa_so_com_rede_e_bateria_acima_de_12v8);
   RUN_TEST(test_detector_de_rede);
   RUN_TEST(test_temperatura_libera_carga_entre_0_e_45);
