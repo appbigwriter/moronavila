@@ -5,6 +5,7 @@
 #include <WebServer.h>
 #include <WiFi.h>
 #include <esp_now.h>
+#include <Preferences.h>
 #include <esp_wifi.h>
 
 #include "estado.h"
@@ -24,7 +25,8 @@ cn::MsgCima msgCima;
 cn::MsgBaixo msgBaixo;
 uint32_t recCima = 0, recBaixo = 0;
 bool temCima = false, temBaixo = false;
-uint32_t seqCima = 0, seqBaixo = 0;
+cn::AntiRepeticao arCima, arBaixo;  // (boot, seq) da ultima mensagem aceita de cada lado
+uint32_t bootAtual = 0;
 
 String topico(const char* suf) { return String("moronavila/" MORONA_DISPOSITIVO "/") + idPlaca + "/" + suf; }
 
@@ -49,11 +51,10 @@ void aoReceber(const uint8_t* mac, const uint8_t* d, int n) {
     memcpy(&m, d, sizeof m);
     if (!cn::conferir(m, cfg.grupo, cfg.chave_par.c_str())) return;
     portENTER_CRITICAL(&muxMsg);
-    // aceita seq menor so se a outra placa reiniciou (seq baixo)
-    if (!temCima || m.seq > seqCima || m.seq < 3) {
+    // so (boot, seq) maior que o ultimo aceito: repeticao de mensagem gravada e descartada
+    if (arCima.aceitar(m.boot, m.seq)) {
       msgCima = m;
       recCima = agora;
-      seqCima = m.seq;
       temCima = true;
     }
     portEXIT_CRITICAL(&muxMsg);
@@ -62,10 +63,11 @@ void aoReceber(const uint8_t* mac, const uint8_t* d, int n) {
     memcpy(&m, d, sizeof m);
     if (!cn::conferir(m, cfg.grupo, cfg.chave_par.c_str())) return;
     portENTER_CRITICAL(&muxMsg);
-    msgBaixo = m;
-    recBaixo = agora;
-    seqBaixo = m.seq;
-    temBaixo = true;
+    if (arBaixo.aceitar(m.boot, m.seq)) {
+      msgBaixo = m;
+      recBaixo = agora;
+      temBaixo = true;
+    }
     portEXIT_CRITICAL(&muxMsg);
   }
 }
@@ -382,7 +384,16 @@ int indiceBomba(const char* id) {
   return -1;
 }
 
+uint32_t contadorBoot() { return bootAtual; }
+
 void redeIniciar() {
+  {  // contador de boot: persiste na NVS e so cresce (parte da anti-repeticao do ESP-NOW)
+    Preferences p;
+    p.begin("cn_msg", false);
+    bootAtual = p.getUInt("boot", 0) + 1;
+    p.putUInt("boot", bootAtual);
+    p.end();
+  }
   if (cfg.wifi_ssid.length() == 0) {
     // Primeiro uso: ponto de acesso proprio no canal configurado, para a pagina local.
     modoAP = true;

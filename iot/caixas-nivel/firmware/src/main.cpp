@@ -158,6 +158,7 @@ void tarefaControle(void*) {
       if (r != r_enviado || agora - ultima_msg >= 60000) {
         cn::MsgCima m = {};
         m.grupo = cfg.grupo;
+        m.boot = contadorBoot();
         m.seq = ++seq;
         m.r15 = e.r15;
         m.r60 = e.r60;
@@ -204,6 +205,7 @@ void tarefaControle(void*) {
       if (agora - ultima_msg >= 60000) {  // resposta para a placa de cima
         cn::MsgBaixo mb = {};
         mb.grupo = cfg.grupo;
+        mb.boot = contadorBoot();
         mb.seq = ++seq;
         for (int i = 0; i < 3; i++)
           if (ctlBaixo.b[i].ligada()) mb.bombas |= 1 << i;

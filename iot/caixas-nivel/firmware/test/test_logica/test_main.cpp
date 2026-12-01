@@ -1,4 +1,6 @@
 // Testes da logica pura (rodam no PC: pio test -e native)
+#include <stdio.h>
+#include <string.h>
 #include <unity.h>
 
 #include "bomba.h"
@@ -716,6 +718,79 @@ void test_b3_parada_manual_liga_com_cisternas_ok() {
   TEST_ASSERT_TRUE(c.b[2].ligada());
 }
 
+static void hex(const uint8_t* d, size_t n, char* out) {
+  for (size_t i = 0; i < n; i++) snprintf(out + 2 * i, 3, "%02x", d[i]);
+}
+
+void test_sha256_vetores_conhecidos() {
+  uint8_t h[32];
+  char s[65];
+  sha256(reinterpret_cast<const uint8_t*>("abc"), 3, h);
+  hex(h, 32, s);
+  TEST_ASSERT_EQUAL_STRING("ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad", s);
+  const char* longa = "abcdbcdecdefdefgefghfghighijhijkijkljklmklmnlmnomnopnopq";  // 2 blocos
+  sha256(reinterpret_cast<const uint8_t*>(longa), strlen(longa), h);
+  hex(h, 32, s);
+  TEST_ASSERT_EQUAL_STRING("248d6a61d20638b8e5c026930c3e6039a33ce45964ff2167f6ecedd419db06c1", s);
+}
+
+void test_hmac_sha256_rfc4231() {
+  uint8_t h[32];
+  char s[65];
+  uint8_t k1[20];
+  memset(k1, 0x0b, sizeof k1);
+  hmacSha256(k1, sizeof k1, reinterpret_cast<const uint8_t*>("Hi There"), 8, h);  // caso 1
+  hex(h, 32, s);
+  TEST_ASSERT_EQUAL_STRING("b0344c61d8db38535ca8afceaf0bf12b881dc200c9833da726e9376c2e32cff7", s);
+  hmacSha256(reinterpret_cast<const uint8_t*>("Jefe"), 4,
+             reinterpret_cast<const uint8_t*>("what do ya want for nothing?"), 28, h);  // caso 2
+  hex(h, 32, s);
+  TEST_ASSERT_EQUAL_STRING("5bdcc146bf60754e6a042426089575c75a003f089d2739839dec58b964ec3843", s);
+  uint8_t k6[131], d6[54];  // caso 6: chave maior que o bloco
+  memset(k6, 0xaa, sizeof k6);
+  memcpy(d6, "Test Using Larger Than Block-Size Key - Hash Key First", 54);
+  hmacSha256(k6, sizeof k6, d6, 54, h);
+  hex(h, 32, s);
+  TEST_ASSERT_EQUAL_STRING("60e431591ee0b67f0d8a26aacbf5b77f8e0bc6213728c5140546040f0ee37f54", s);
+}
+
+void test_espnow_adulteracao_e_crc_forjado_recusados() {
+  MsgCima m = {};
+  m.grupo = 7;
+  m.boot = 3;
+  m.seq = 1;
+  m.nivel_r = (uint8_t)NivelR::Entre15e60;
+  assinar(m, "chave-do-par");
+  MsgCima x = m;
+  x.nivel_r = (uint8_t)NivelR::Cheia;  // atacante muda o nivel e tenta refazer a assinatura sem a chave
+  assinar(x, "chave-errada");
+  TEST_ASSERT_FALSE(conferir(x, 7, "chave-do-par"));
+  x = m;
+  x.tag[0] ^= 1;
+  TEST_ASSERT_FALSE(conferir(x, 7, "chave-do-par"));
+  x = m;
+  x.seq = 99;  // seq e boot fazem parte do que e assinado
+  TEST_ASSERT_FALSE(conferir(x, 7, "chave-do-par"));
+  x = m;
+  x.boot = 4;
+  TEST_ASSERT_FALSE(conferir(x, 7, "chave-do-par"));
+  x = m;
+  x.magico = 0x4D564E31;  // formato antigo (CRC32)
+  TEST_ASSERT_FALSE(conferir(x, 7, "chave-do-par"));
+}
+
+void test_espnow_anti_repeticao() {
+  AntiRepeticao a;
+  TEST_ASSERT_TRUE(a.aceitar(5, 1));
+  TEST_ASSERT_TRUE(a.aceitar(5, 2));
+  TEST_ASSERT_FALSE(a.aceitar(5, 2));  // repeticao
+  TEST_ASSERT_FALSE(a.aceitar(5, 1));  // anterior
+  TEST_ASSERT_FALSE(a.aceitar(4, 100));  // boot antigo
+  TEST_ASSERT_TRUE(a.aceitar(6, 1));   // outra placa reiniciou: boot maior
+  TEST_ASSERT_FALSE(a.aceitar(5, 3));  // mensagem velha de antes do reinicio nao volta
+  TEST_ASSERT_FALSE(a.aceitar(6, 1));
+}
+
 void test_b1_pressostato_desliga() {
   ControleBaixo c = novoBaixo();
   Saida s[3];
@@ -800,6 +875,10 @@ int main(int, char**) {
   RUN_TEST(test_crc_modbus_e_requisicao_pzem);
   RUN_TEST(test_resposta_pzem);
   RUN_TEST(test_mensagem_espnow_assinada);
+  RUN_TEST(test_sha256_vetores_conhecidos);
+  RUN_TEST(test_hmac_sha256_rfc4231);
+  RUN_TEST(test_espnow_adulteracao_e_crc_forjado_recusados);
+  RUN_TEST(test_espnow_anti_repeticao);
   RUN_TEST(test_mapa_padrao_e_invalido);
   return UNITY_END();
 }

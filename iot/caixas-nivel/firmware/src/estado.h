@@ -77,5 +77,6 @@ bool ultimaMsgBaixo(cn::MsgBaixo& m, uint32_t& recebido_em);
 // rede.cpp
 void redeIniciar();
 void redeTarefa(void*);
+uint32_t contadorBoot();           // incrementa a cada boot (NVS); vai nas mensagens ESP-NOW
 void espnowEnviar(const uint8_t* dados, size_t n);
 int indiceBomba(const char* id);   // "B4"/"B1".. -> indice local, -1 se nao existe nesta placa
