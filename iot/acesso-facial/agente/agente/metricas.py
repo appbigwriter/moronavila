@@ -33,6 +33,11 @@ DEFINICOES = {
     "ultima_sincronizacao_unix": ("gauge", "Instante da última sincronização concluída"),
     "ultimo_envio_ok_unix": ("gauge", "Instante do último evento aceito"),
     "iniciado_unix": ("gauge", "Instante em que o agente iniciou"),
+    "mqtt_conectado": ("gauge", "1 se o agente está conectado ao broker MQTT"),
+    "mqtt_desconexoes_total": ("counter", "Quedas da conexão com o broker MQTT"),
+    "fila_mais_antiga_s": ("gauge", "Idade do evento pendente mais antigo, em segundos (0 = fila vazia)"),
+    "envio_duracao_segundos_soma": ("counter", "Soma do tempo gasto em cada tentativa de envio"),
+    "envio_duracao_segundos_contagem": ("counter", "Tentativas de envio medidas"),
 }
 
 
@@ -68,6 +73,21 @@ class Metricas:
         with self._trava:
             return dict(self._v)
 
+    def saude(self, agora: float | None = None, sync_max_s: float = 0.0,
+              mqtt_tolerancia_s: float = 120.0) -> tuple[bool, str]:
+        """(saudável, motivo). Doente se o MQTT está fora há mais que a tolerância desde a partida
+        ou se a biblioteca de rostos não sincroniza há mais que `sync_max_s` (0 = não confere)."""
+        agora = self._relogio() if agora is None else agora
+        with self._trava:
+            partida = self._v["iniciado_unix"]
+            mqtt = self._v["mqtt_conectado"]
+            sync = self._v["ultima_sincronizacao_unix"]
+        if not mqtt and agora - partida > mqtt_tolerancia_s:
+            return False, "sem conexão com o broker MQTT"
+        if sync_max_s and agora - (sync or partida) > sync_max_s:
+            return False, "biblioteca de rostos sem sincronizar"
+        return True, "ok"
+
     def texto(self) -> str:
         with self._trava:
             linhas = []
@@ -80,11 +100,13 @@ class Metricas:
 
 
 def servir(metricas: Metricas, porta: int, host: str = "127.0.0.1",
-           token: str = "") -> ThreadingHTTPServer | None:
+           token: str = "", saude=None) -> ThreadingHTTPServer | None:
     """Abre /metricas e /saude em `host:porta`. Porta 0 não abre nada. Devolve o servidor.
 
     Com `token`, /metricas exige `Authorization: Bearer <token>` (401 sem ele); /saude fica aberta
-    porque não mostra dado nenhum. Só GET existe: o resto recebe 405."""
+    porque não mostra dado nenhum. Só GET existe: o resto recebe 405.
+
+    `saude`: função sem argumentos que devolve (bool, motivo); doente vira 503 com o motivo."""
     if not porta:
         return None
 
@@ -113,7 +135,15 @@ def servir(metricas: Metricas, porta: int, host: str = "127.0.0.1",
                     return
                 corpo, tipo = metricas.texto().encode(), "text/plain; version=0.0.4; charset=utf-8"
             elif self.path == "/saude":
-                corpo, tipo = b"ok\n", "text/plain; charset=utf-8"
+                bem, motivo = saude() if saude else (True, "ok")
+                corpo, tipo = (motivo + "\n").encode(), "text/plain; charset=utf-8"
+                if not bem:
+                    self.send_response(503)
+                    self.send_header("Content-Type", tipo)
+                    self.send_header("Content-Length", str(len(corpo)))
+                    self.end_headers()
+                    self.wfile.write(corpo)
+                    return
             else:
                 self.send_error(404)
                 return

@@ -39,8 +39,9 @@ def main() -> None:
         raise SystemExit("Configuração recusada:\n  - " + "\n  - ".join(erros))
     dados = _env("DADOS_DIR", "/dados")
     metricas = Metricas()
+    intervalo = int(_env("SINCRONIZAR_A_CADA_S", "300"))
     servir(metricas, int(_env("METRICAS_PORTA", "0")), _env("METRICAS_HOST", "127.0.0.1"),
-           _env("METRICAS_TOKEN", ""))
+           _env("METRICAS_TOKEN", ""), saude=lambda: metricas.saude(sync_max_s=3 * intervalo + 900))
     sistema = Sistema(_env("SISTEMA_URL"), _env("SECURITY_AGENT_TOKEN"))
     try:
         entrada = FiltroEntrada.do_ambiente(os.environ, metricas)
@@ -111,7 +112,17 @@ def main() -> None:
                       clean_session=False)
     cli.username_pw_set(_env("MQTT_USUARIO", ""), _env("MQTT_SENHA", ""))
     cli.on_message = ao_receber
-    cli.on_connect = lambda c, *_: c.subscribe(f"{prefixo}/events", qos=1)
+    def ao_conectar(c, *_) -> None:
+        metricas.definir("mqtt_conectado", 1)
+        c.subscribe(f"{prefixo}/events", qos=1)
+
+    def ao_desconectar(*_) -> None:
+        metricas.definir("mqtt_conectado", 0)
+        metricas.incrementar("mqtt_desconexoes_total")
+        log.warning("conexão com o broker MQTT perdida")
+
+    cli.on_connect = ao_conectar
+    cli.on_disconnect = ao_desconectar
     cli.connect_async(_env("MQTT_HOST", "mosquitto"), int(_env("MQTT_PORTA", "1883")))
     cli.loop_start()
 
@@ -123,7 +134,10 @@ def main() -> None:
     adiou = [False]
 
     def enviar(ev: dict) -> str:
+        inicio = time.monotonic()
         r = sistema.enviar_evento(ev)
+        metricas.incrementar("envio_duracao_segundos_soma", time.monotonic() - inicio)
+        metricas.incrementar("envio_duracao_segundos_contagem")
         adiou[0] = adiou[0] or r not in ("ok", "rejeitado")
         if r == "ok":
             metricas.incrementar("envios_ok_total")
@@ -135,7 +149,6 @@ def main() -> None:
         return r
 
     ultimo_sync = 0.0
-    intervalo = int(_env("SINCRONIZAR_A_CADA_S", "300"))
     while True:
         agora = time.time()
         if agora - ultimo_sync >= intervalo and retry_sync.pode_tentar(agora):
@@ -162,6 +175,7 @@ def main() -> None:
                 else:
                     retry_envio.sucesso()
             metricas.definir("fila_pendentes", len(fila.pendentes()))
+            metricas.definir("fila_mais_antiga_s", fila.mais_antigo_s(time.time()))
             metricas.definir("fila_rejeitados", len(list(fila.rejeitados.glob("*.json"))))
         except Exception:
             log.exception("ciclo de envio falhou; tenta de novo em 5 s")

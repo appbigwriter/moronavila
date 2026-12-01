@@ -39,6 +39,16 @@ class Fila:
     def pendentes(self) -> list[Path]:
         return sorted(self.pasta.glob("*.json"))
 
+    def mais_antigo_s(self, agora: float) -> float:
+        """Idade em segundos do evento pendente mais antigo (0 se a fila está vazia)."""
+        idades = []
+        for arq in self.pendentes():
+            try:
+                idades.append(agora - arq.stat().st_mtime)
+            except OSError:
+                continue  # saiu da fila entre a listagem e a leitura
+        return max(0.0, max(idades)) if idades else 0.0
+
     def esvaziar(self, enviar: Envio) -> int:
         """Envia em ordem. Para no primeiro 'tentar_depois'. Devolve quantos saíram."""
         enviados = 0

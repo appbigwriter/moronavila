@@ -121,6 +121,14 @@ def test_cli_codigos_de_saida(tmp_path, capsys):
 
 
 # ---------------------------------------------------------------- métricas com token
+def _porta_livre():
+    import socket
+
+    with socket.socket() as s:
+        s.bind(("127.0.0.1", 0))
+        return s.getsockname()[1]
+
+
 def _get(url, cabecalhos=None, metodo="GET"):
     req = urllib.request.Request(url, headers=cabecalhos or {}, method=metodo)
     try:
@@ -132,7 +140,7 @@ def _get(url, cabecalhos=None, metodo="GET"):
 
 @pytest.fixture
 def servidor_com_token():
-    srv = servir(Metricas(), 18391, "127.0.0.1", token="segredo-das-metricas")
+    srv = servir(Metricas(), _porta_livre(), "127.0.0.1", token="segredo-das-metricas")
     yield f"http://127.0.0.1:{srv.server_port}"
     srv.shutdown()
     srv.server_close()
@@ -156,7 +164,7 @@ def test_saude_continua_aberta_e_so_get_existe(servidor_com_token):
 
 
 def test_sem_token_configurado_continua_aberta():
-    srv = servir(Metricas(), 18392, "127.0.0.1")
+    srv = servir(Metricas(), _porta_livre(), "127.0.0.1")
     try:
         assert _get(f"http://127.0.0.1:{srv.server_port}/metricas")[0] == 200
     finally:
