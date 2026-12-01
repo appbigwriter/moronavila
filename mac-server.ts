@@ -1047,12 +1047,22 @@ function requireAdminRole(
 
 // --- REGULAMENTO VERSIONADO (PRD M8) ---
 
-async function regulamentoVigente(): Promise<{ version: string; title: string; content: string; content_hash: string } | null> {
-    const { data, error } = await supabase
+async function regulamentoVigente(): Promise<{ version: string; title: string; content: string; content_hash: string; items?: any[] } | null> {
+    // "items" vem da migracao 20261202_01. Sem ela aplicada, cai no select antigo.
+    let { data, error } = await supabase
         .from('rules')
-        .select('version, title, content, content_hash')
+        .select('version, title, content, content_hash, items')
         .eq('is_current', true)
         .maybeSingle();
+    if (error) {
+        const retry = await supabase
+            .from('rules')
+            .select('version, title, content, content_hash')
+            .eq('is_current', true)
+            .maybeSingle();
+        data = retry.data as any;
+        error = retry.error;
+    }
     if (error) {
         console.warn('Aviso ao ler regulamento vigente:', error.message);
         return null;

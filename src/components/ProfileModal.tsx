@@ -131,7 +131,7 @@ export function ProfileModal({ currentUser, onClose, onUpdate }: ProfileModalPro
                                 <Lock size={18} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
                                 <input
                                     type="password"
-                                    placeholder="Mínimo de 6 caracteres"
+                                    placeholder="Mínimo de 8 caracteres"
                                     value={newPassword}
                                     onChange={e => setNewPassword(e.target.value)}
                                     className="w-full border border-slate-200 rounded-xl p-3 pl-10 focus:ring-2 focus:ring-indigo-500/20"

@@ -444,9 +444,9 @@ const RULES_VIEW_I18N: Record<Language, RulesViewTranslations> = {
         docBackUploaded: 'Verso carregado',
         passwordSectionTitle: 'Senha de Acesso ao seu Dashboard * Obrigatório',
         passwordSectionDesc: 'Defina uma senha pessoal. Com seu e-mail e esta senha, você entrará diretamente no seu Dashboard de Morador para gerenciar aluguel, lavanderia, visitantes e reparos.',
-        passwordSectionBadge: 'Mínimo 6 caracteres',
+        passwordSectionBadge: 'Mínimo 8 caracteres',
         passwordCreateLabel: 'Criar Senha de Acesso *',
-        passwordMinDigits: 'mínimo 6 dígitos',
+        passwordMinDigits: 'mínimo 8 caracteres',
         passwordPlaceholder: 'Digite sua senha de acesso',
         passwordConfirmLabel: 'Confirmar Senha *',
         passwordConfirmPlaceholder: 'Repita sua senha de acesso',
@@ -682,9 +682,9 @@ const RULES_VIEW_I18N: Record<Language, RulesViewTranslations> = {
         docBackUploaded: 'Back uploaded',
         passwordSectionTitle: 'Dashboard Access Password * Required',
         passwordSectionDesc: 'Set a personal password. With your email and this password, you will access your Resident Dashboard directly to manage rent, laundry, visitors, and repairs.',
-        passwordSectionBadge: 'Minimum 6 characters',
+        passwordSectionBadge: 'Minimum 8 characters',
         passwordCreateLabel: 'Create Access Password *',
-        passwordMinDigits: 'minimum 6 characters',
+        passwordMinDigits: 'minimum 8 characters',
         passwordPlaceholder: 'Enter your access password',
         passwordConfirmLabel: 'Confirm Password *',
         passwordConfirmPlaceholder: 'Repeat your access password',
@@ -920,9 +920,9 @@ const RULES_VIEW_I18N: Record<Language, RulesViewTranslations> = {
         docBackUploaded: 'Reverso subido',
         passwordSectionTitle: 'Contraseña de Acceso al Dashboard * Obligatoria',
         passwordSectionDesc: 'Establezca una contraseña personal. Con su correo y esta contraseña, accederá directamente a su Dashboard de Residente para gestionar alquiler, lavandería, visitas y mantenimiento.',
-        passwordSectionBadge: 'Mínimo 6 caracteres',
+        passwordSectionBadge: 'Mínimo 8 caracteres',
         passwordCreateLabel: 'Crear Contraseña de Acceso *',
-        passwordMinDigits: 'mínimo 6 dígitos',
+        passwordMinDigits: 'mínimo 8 caracteres',
         passwordPlaceholder: 'Ingrese su contraseña de acceso',
         passwordConfirmLabel: 'Confirmar Contraseña *',
         passwordConfirmPlaceholder: 'Repita su contraseña de acceso',
@@ -1093,6 +1093,38 @@ export const RULES_DATA = [
     }
 ];
 
+type RemoteTexto = string | Partial<Record<Language, string>>;
+type RemoteTags = string[] | Partial<Record<Language, string[]>>;
+interface RemoteRuleItem {
+    id: number;
+    title: RemoteTexto;
+    description: RemoteTexto;
+    tags?: RemoteTags;
+    fine?: string | null;
+}
+interface RuleView {
+    id: number;
+    title: string;
+    description: string;
+    tags: string[];
+    fine?: string;
+    actionText?: string;
+    icon: React.ElementType;
+    color: string;
+}
+
+function textoNoIdioma(valor: RemoteTexto | undefined, lang: Language): string {
+    if (!valor) return '';
+    if (typeof valor === 'string') return valor;
+    return valor[lang] || valor.pt || '';
+}
+
+function tagsNoIdioma(valor: RemoteTags | undefined, lang: Language): string[] {
+    if (!valor) return [];
+    if (Array.isArray(valor)) return valor;
+    return valor[lang] || valor.pt || [];
+}
+
 export function RulesAcceptanceView({ onBack, currentUser }: RulesAcceptanceViewProps) {
     const googleFormsUrl = 'https://forms.gle/nQnbXWZgQesmoUmm6';
 
@@ -1122,13 +1154,34 @@ export function RulesAcceptanceView({ onBack, currentUser }: RulesAcceptanceView
 
     // Versao vigente do regulamento publicada no banco (tabela rules).
     // O cadastro envia essa versao e o servidor grava o aceite com o hash do texto.
+    // Os itens vem do banco (rules.items). Sem itens publicados, a tela usa o texto fixo.
     const [rulesVersion, setRulesVersion] = useState<string | null>(null);
+    const [remoteItems, setRemoteItems] = useState<RemoteRuleItem[] | null>(null);
     useEffect(() => {
         fetch('/api/rules/current')
             .then(r => (r.ok ? r.json() : null))
-            .then(d => { if (d?.version) setRulesVersion(d.version); })
+            .then(d => {
+                if (d?.version) setRulesVersion(d.version);
+                if (Array.isArray(d?.items) && d.items.length > 0) setRemoteItems(d.items);
+            })
             .catch(() => undefined);
     }, []);
+    const rulesList: RuleView[] = React.useMemo(() => {
+        if (!remoteItems) return RULES_DATA as RuleView[];
+        return remoteItems.map((item, idx) => {
+            const base = RULES_DATA[idx] as RuleView | undefined;
+            return {
+                id: item.id,
+                title: textoNoIdioma(item.title, currentLang),
+                description: textoNoIdioma(item.description, currentLang),
+                tags: tagsNoIdioma(item.tags, currentLang),
+                fine: item.fine || undefined,
+                actionText: base?.actionText,
+                icon: base?.icon ?? Users,
+                color: base?.color ?? 'indigo',
+            };
+        });
+    }, [remoteItems, currentLang]);
     const [acceptedAll, setAcceptedAll] = useState(false);
 
     // Modal de Cadastro de Visita Autorizada
@@ -1236,13 +1289,13 @@ export function RulesAcceptanceView({ onBack, currentUser }: RulesAcceptanceView
         setTimeout(() => setCopiedFormUrl(false), 3000);
     };
 
-    const acceptedCount = RULES_DATA.filter(r => !!acceptedRules[r.id]).length;
-    const allRulesAccepted = acceptedCount === RULES_DATA.length;
+    const acceptedCount = rulesList.filter(r => !!acceptedRules[r.id]).length;
+    const allRulesAccepted = acceptedCount === rulesList.length;
 
     const handleToggleRule = (id: number) => {
         setAcceptedRules(prev => {
             const updated = { ...prev, [id]: !prev[id] };
-            const allChecked = RULES_DATA.every(r => updated[r.id]);
+            const allChecked = rulesList.every(r => updated[r.id]);
             if (!allChecked) {
                 setAcceptedAll(false);
             }
@@ -1252,7 +1305,7 @@ export function RulesAcceptanceView({ onBack, currentUser }: RulesAcceptanceView
 
     const handleToggleAcceptAll = () => {
         if (!allRulesAccepted && !acceptedAll) {
-            setSubmitError(`É obrigatório aceitar individualmente cada uma das 12 regras antes de assinar a declaração final. Você aceitou ${acceptedCount} de 12 regras.`);
+            setSubmitError(`É obrigatório aceitar individualmente cada uma das ${rulesList.length} regras antes de assinar a declaração final. Você aceitou ${acceptedCount} de ${rulesList.length} regras.`);
             const rulesSection = document.getElementById('secao-regras');
             if (rulesSection) {
                 rulesSection.scrollIntoView({ behavior: 'smooth' });
@@ -1324,8 +1377,8 @@ export function RulesAcceptanceView({ onBack, currentUser }: RulesAcceptanceView
         setSubmitError('');
 
         if (!allRulesAccepted) {
-            const missing = RULES_DATA.filter(r => !acceptedRules[r.id]);
-            setSubmitError(`É obrigatório aceitar individualmente cada uma das 12 regras. Faltam ${missing.length} regra(s) para aceitar.`);
+            const missing = rulesList.filter(r => !acceptedRules[r.id]);
+            setSubmitError(`É obrigatório aceitar individualmente cada uma das ${rulesList.length} regras. Faltam ${missing.length} regra(s) para aceitar.`);
             const rulesSection = document.getElementById('secao-regras');
             if (rulesSection) rulesSection.scrollIntoView({ behavior: 'smooth' });
             return;
@@ -1730,23 +1783,23 @@ export function RulesAcceptanceView({ onBack, currentUser }: RulesAcceptanceView
                             <div className="flex items-center gap-2">
                                 <span className="text-xs font-black uppercase text-slate-300">{rvt.rulesAcceptedLabel}</span>
                                 <span className={`text-xs font-black px-2.5 py-1 rounded-lg ${allRulesAccepted ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/40' : 'bg-amber-500/20 text-amber-400 border border-amber-500/30'}`}>
-                                    {acceptedCount} de {RULES_DATA.length} {allRulesAccepted ? rvt.allRulesAcceptedBadge : rvt.rulesAcceptedSuffix}
+                                    {acceptedCount} de {rulesList.length} {allRulesAccepted ? rvt.allRulesAcceptedBadge : rvt.rulesAcceptedSuffix}
                                 </span>
                             </div>
                             <div className="w-full sm:w-48 h-2 bg-slate-900 rounded-full overflow-hidden border border-slate-800">
                                 <div
                                     className={`h-full transition-all duration-300 ${allRulesAccepted ? 'bg-emerald-500' : 'bg-gradient-to-r from-amber-500 to-rose-500'}`}
-                                    style={{ width: `${(acceptedCount / RULES_DATA.length) * 100}%` }}
+                                    style={{ width: `${(acceptedCount / rulesList.length) * 100}%` }}
                                 />
                             </div>
                         </div>
                     </div>
 
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                        {RULES_DATA.map((rule, idx) => {
+                        {rulesList.map((rule, idx) => {
                             const isAccepted = !!acceptedRules[rule.id];
-                            const ruleTitle = RULE_TITLES[currentLang]?.[idx] || rule.title;
-                            const ruleDesc = currentLang === 'pt' ? rule.description : (t.rulesSection.rulesList[idx] || rule.description);
+                            const ruleTitle = remoteItems ? rule.title : (RULE_TITLES[currentLang]?.[idx] || rule.title);
+                            const ruleDesc = remoteItems || currentLang === 'pt' ? rule.description : (t.rulesSection.rulesList[idx] || rule.description);
 
                             return (
                                 <div
@@ -2538,7 +2591,7 @@ export function RulesAcceptanceView({ onBack, currentUser }: RulesAcceptanceView
                                         <div className="text-[11px] text-amber-400 flex flex-col sm:flex-row sm:items-center justify-between gap-2 pl-8 pt-1">
                                             <div className="flex items-center gap-1.5">
                                                 <AlertCircle size={14} className="shrink-0" />
-                                                <span>{rvt.warningPendingRulesPrefix}{acceptedCount} / {RULES_DATA.length} {rvt.warningPendingRulesSuffix}</span>
+                                                <span>{rvt.warningPendingRulesPrefix}{acceptedCount} / {rulesList.length} {rvt.warningPendingRulesSuffix}</span>
                                             </div>
                                             <button
                                                 type="button"
