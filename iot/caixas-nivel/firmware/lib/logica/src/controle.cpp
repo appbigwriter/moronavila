@@ -158,7 +158,9 @@ void ControleBaixo::passo(const EntradasBaixo& e, uint32_t agora, Saida saida[3]
   if (f == FuncaoB3::ComoB1) c[2] = condB1(e);
   else if (f == FuncaoB3::ComoB2) c[2] = condB2(e);
   else {
-    c[2].protecao = !e.valido;  // sem funcao: so liga por comando manual
+    // Sem funcao: so liga por comando manual, mas a protecao e a soma das de B1 e B2
+    // (qualquer cisterna invalida/baixa ou boia vazia impede a B3 de rodar a seco).
+    c[2].protecao = !e.valido || c[0].protecao || c[1].protecao;
   }
 
   for (int i = 0; i < 3; i++) {

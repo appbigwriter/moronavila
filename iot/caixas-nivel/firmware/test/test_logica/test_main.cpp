@@ -635,6 +635,49 @@ void test_mensagem_espnow_assinada() {
   TEST_ASSERT_FALSE(conferir(m, 7, "chave-do-par"));
 }
 
+void test_b3_parada_manual_recusada_com_cisterna_baixa() {
+  ControleBaixo c = novoBaixo();
+  EntradasBaixo e = baixoNormal(0, NivelR::Entre60e95);
+  Saida s[3];
+  e.cist_b.pct = 5;  // cisterna B abaixo do limite da B1
+  uint32_t t = 10 * MIN;
+  e.cima.recebido_em = t;
+  c.passo(e, t, s);
+  c.b[2].comandoLiga(t, 5);
+  e.cima.recebido_em = t + S;
+  c.passo(e, t + S, s);
+  TEST_ASSERT_FALSE(c.b[2].ligada());
+  TEST_ASSERT_ENUM(Motivo::RecusadoProtecao, c.b[2].ultimoMotivo());
+}
+
+void test_b3_parada_manual_recusada_com_boia_vazia() {
+  ControleBaixo c = novoBaixo();
+  EntradasBaixo e = baixoNormal(0, NivelR::Entre60e95);
+  Saida s[3];
+  e.boia_a_mapeada = true;
+  e.boia_a_tem_agua = false;
+  uint32_t t = 10 * MIN;
+  e.cima.recebido_em = t;
+  c.passo(e, t, s);
+  c.b[2].comandoLiga(t, 5);
+  e.cima.recebido_em = t + S;
+  c.passo(e, t + S, s);
+  TEST_ASSERT_FALSE(c.b[2].ligada());
+}
+
+void test_b3_parada_manual_liga_com_cisternas_ok() {
+  ControleBaixo c = novoBaixo();
+  EntradasBaixo e = baixoNormal(0, NivelR::Entre60e95);
+  Saida s[3];
+  uint32_t t = 10 * MIN;
+  e.cima.recebido_em = t;
+  c.passo(e, t, s);
+  c.b[2].comandoLiga(t, 5);
+  e.cima.recebido_em = t + S;
+  c.passo(e, t + S, s);
+  TEST_ASSERT_TRUE(c.b[2].ligada());
+}
+
 void test_b1_pressostato_desliga() {
   ControleBaixo c = novoBaixo();
   Saida s[3];
@@ -705,6 +748,9 @@ int main(int, char**) {
   RUN_TEST(test_b1_manual_sem_noticia_permitido_com_tempo);
   RUN_TEST(test_b1_r_incoerente_nao_liga);
   RUN_TEST(test_b1_pressostato_desliga);
+  RUN_TEST(test_b3_parada_manual_recusada_com_cisterna_baixa);
+  RUN_TEST(test_b3_parada_manual_recusada_com_boia_vazia);
+  RUN_TEST(test_b3_parada_manual_liga_com_cisternas_ok);
   RUN_TEST(test_b2_liga_e_desliga);
   RUN_TEST(test_b2_protecao_cisterna_a);
   RUN_TEST(test_b2_sensor_4_20_falho_bloqueia);
