@@ -1,0 +1,169 @@
+# Backlog: controlador de bombas e nível das caixas (rev. A)
+
+Base: [PRD.md](PRD.md) e [pendencias.md](pendencias.md) (a numeração entre parênteses é a de lá). Status: `todo`, `doing`, `done`, `blocked`. Nas stories concluídas, o commit está em `SHA`.
+
+## S-1 Projeto e circuito
+
+### US-01 Circuito em SKiDL
+- Descrição: fonte, buck, ESP32-S3, 24 entradas protegidas (2 MCP23017), ADS1115 com 2 laços 4-20 mA, SP3485, ULN2003A e 6 relés, com relés soltos no boot.
+- Aceite: ERC do SKiDL sem erro nem aviso; footprints conferidos na biblioteca do KiCad 10 (174 componentes, 112 redes).
+- Dependências: nenhuma.
+- Status: done. `ac0ba71`
+
+### US-02 Esquemático KiCad e ERC
+- Descrição: esquemático gerado por `gerar_esquematico.py` a partir da netlist (o gerador do SKiDL falha), com rótulos, NC e PWR_FLAG.
+- Aceite: `kicad-cli sch erc` com 0 violações; netlist exportada igual à do SKiDL.
+- Dependências: US-01.
+- Status: done. `588d95e`
+
+## S-2 PCB e fabricação
+
+### US-03 PCB posicionada e roteada com isolação da rede
+- Descrição: 170 x 120 mm, faixa da rede separada por recortes e regra de 6 mm, trilhas dos relés por script e o resto pelo Freerouting.
+- Aceite: DRC com 0 erros e 0 não roteadas; nenhuma trilha da rede entra na lógica.
+- Dependências: US-01.
+- Status: done. `7377625`
+
+### US-04 Gerber, furação, BOM e CPL
+- Descrição: pacote em `fabricacao/rev-a/` (BOM de 56 linhas, CPL de 170 peças), serigrafia "REV A - REVISAR ANTES DE FABRICAR".
+- Aceite: gerado depois do DRC sem erro; LCSC em branco.
+- Dependências: US-03.
+- Status: done. `940636c`
+
+### US-05 Pendências de isolação do relé, DRC e footprint do S2
+- Descrição: registrar isolação bobina-contato do G5LE-1, o que o `isolacao.rpt` não prova e a conferência do footprint do ESP32-S2/S3 (itens 32 a 34).
+- Aceite: itens em `pendencias.md`.
+- Dependências: US-03.
+- Status: done. `ce3e5e0`
+
+### US-06 Decidir o tamanho da placa e a caixa (1)
+- Descrição: aceitar 170 x 120 mm com bornes de 2,54 mm ou ir para uns 180 x 130 mm com 3,5 mm; conferir a caixa IP65.
+- Aceite: decisão registrada; contorno final.
+- Dependências: nenhuma.
+- Status: todo.
+
+### US-07 Revisão visual da PCB e do roteamento
+- Descrição: trilhas longas de entrada, retorno de GND do buck, corrente das bobinas, orientação dos bornes, isolação junto ao COM dos relés, footprint do ESP32-S3 (itens 8 a 11, 34).
+- Aceite: lista conferida pelo usuário; ajustes feitos e DRC arquivado (item 33).
+- Dependências: US-06.
+- Status: todo.
+
+### US-08 Isolação bobina-contato do relé
+- Descrição: conferir no datasheet se o G5LE-1 tem isolação reforçada; se não, trocar por relé tipo G2RL e refazer footprint e distâncias (item 32).
+- Aceite: relé aprovado para rede de 127/220 V.
+- Dependências: nenhuma.
+- Status: todo.
+
+### US-09 Componentes, LCSC e fabricação
+- Descrição: códigos LCSC e rotações no CPL, indutor do buck, laço 4-20 mA, tensão mínima do transdutor, mínimo de trilha de 0,127 mm, resistor de 1 kΩ (itens 14 a 18, 20, 31).
+- Aceite: BOM com código em todas as linhas; pedido aceito na pré-visualização do fabricante.
+- Dependências: US-07, US-08.
+- Status: todo.
+
+## S-3 Firmware
+
+### US-10 Firmware com lógica pura testada
+- Descrição: um firmware para as duas montagens, com lógica das bombas em `lib/logica`, controle a cada 100 ms com watchdog, rede não bloqueante, página local, ESP-NOW e Modbus do PZEM-016.
+- Aceite: `pio run` sem avisos; 44 de 44 testes (MSVC).
+- Dependências: US-01.
+- Status: done. `65887c6`
+
+### US-11 B3 parada herda a proteção de B1 e B2 (segurança)
+- Descrição: a B3, quando assume a função de B1 ou B2, usa as proteções da bomba substituída (origem baixa, boia mínima, sensor inválido).
+- Aceite: teste unitário da troca para a B3 com origem baixa.
+- Dependências: US-10.
+- Status: done. `6af1ed6`
+
+### US-12 Travar a bomba depois de duas paradas seguidas por tempo máximo (segurança)
+- Descrição: duas paradas seguidas por tempo máximo indicam sensor de cheia travado; a bomba fica em falha (`tempo_maximo_repetido`) até `reset_falha`.
+- Aceite: teste unitário; alerta `falha_bomba`.
+- Dependências: US-10.
+- Status: done. `cadd510`
+
+### US-13 ESP-NOW com HMAC-SHA256 (segurança)
+- Descrição: mensagem com HMAC-SHA256 truncado em 8 bytes, contador de boot e sequência, para autenticar o remetente e descartar repetição.
+- Aceite: SHA-256 testado com vetores do FIPS e da RFC 4231; mensagem repetida é descartada.
+- Dependências: US-10.
+- Status: done. `dd6d294`
+
+### US-14 Ambiente para os testes nativos
+- Descrição: instalar gcc (MSYS2) e rodar `pio test -e native` (item 22).
+- Aceite: 44 testes passam pelo PlatformIO.
+- Dependências: US-10.
+- Status: todo.
+
+### US-15 Ajustes do firmware antes de instalar
+- Descrição: trocar a senha do primeiro uso (26), fila de eventos em flash (24), biblioteca comum (23), tempo máximo da B2 (6).
+- Aceite: decisões registradas e aplicadas.
+- Dependências: US-10.
+- Status: todo.
+
+## S-4 Integração e migração
+
+### US-16 Migration e contrato MQTT
+- Descrição: reservatórios (8 caixas, R, A e B), unidades atendidas, leituras, bombas e eventos, com RLS; `contrato-mqtt.md`.
+- Aceite: SQL escrito; não altera tabela existente; contrato com tópicos, alertas, eventos e comandos.
+- Dependências: US-10.
+- Status: done (não aplicada em banco). `aebc04b`
+
+### US-17 Relatório da rev. A
+- Descrição: situação por etapa, o que não funcionou e o que precisa do usuário.
+- Aceite: relatório e `pendencias.md` coerentes.
+- Dependências: US-16.
+- Status: done. `3ab8b7b`
+
+### US-18 Aplicar a migration e levantar unidades por caixa
+- Descrição: revisar, aplicar em banco de teste e depois no Supabase; preencher `iot_reservatorio_unidades` (itens 28 e 29).
+- Aceite: migration aplicada sem conflito; caixas ligadas às unidades.
+- Dependências: fase 1 do banco (`mv_is_admin()`).
+- Status: todo.
+
+### US-19 Agente local e rota de ingestão
+- Descrição: assinar o MQTT, gravar telemetria, eventos e alertas, e consultar `GET /api/iot/comandos` (item 30).
+- Aceite: leitura publicada aparece em `iot_nivel_leituras`; comando manual chega à placa.
+- Dependências: US-18.
+- Status: todo.
+
+### US-20 Painel, alertas e botões manuais
+- Descrição: telas do administrador (faixas, cisternas, bombas, histórico, eventos, comando manual) e alertas derivados (falta d'água, B4 ligando demais).
+- Aceite: administrador vê o estado e comanda as bombas pelo aplicativo.
+- Dependências: US-19.
+- Status: todo.
+
+## S-5 Pendências e bancada
+
+### US-21 Decisões de operação das bombas
+- Descrição: B1 e B2 juntas (2), hidráulica e troca para a B3 (3), manual da B1 sem notícia (4), relé de bloqueio (5).
+- Aceite: decisões registradas e configuração ajustada na página.
+- Dependências: levantamento no local.
+- Status: todo.
+
+### US-22 Levantamento no local
+- Descrição: qual caixa vira a R, circuito do 3º andar, tensão das bobinas, ligação de B2 e B3, profundidade das cisternas, torneira de boia, espessura das caixas.
+- Aceite: respostas das 9 perguntas de `requisitos.md` registradas.
+- Dependências: nenhuma.
+- Status: todo.
+
+### US-23 Teste do XKC-Y25 e do alcance do ESP-NOW
+- Descrição: sensor numa caixa real (parede de 5 a 10 mm) e dois ESP32 de desenvolvimento entre o 3º andar e as bombas; canal fixo do AP e `chave_par` (itens 25 e 27).
+- Aceite: sensor lê através da parede; elo estável no local.
+- Dependências: US-22.
+- Status: todo.
+
+### US-24 Medir as correntes das bombas
+- Descrição: corrente normal de cada motor e configuração de `i_seca` (cerca de 70 %) e `i_max` (cerca de 130 %); conferir os registradores do PZEM-016 e gravar o endereço de cada um (item 7, 21).
+- Aceite: faixas configuradas; falha simulada detectada.
+- Dependências: US-09 (placa montada), US-22.
+- Status: todo.
+
+### US-25 Bancada da placa montada e transição pela boia
+- Descrição: primeira placa, relés soltos no boot, intertravamento por boia, uma semana em paralelo com a boia atual antes de retirar o fio.
+- Aceite: sem falha por semanas; fio longo retirado.
+- Dependências: US-09, US-21, US-23.
+- Status: todo.
+
+### US-26 Revisão independente
+- Descrição: revisão separada do esquemático, da placa e da lógica das bombas (o relatório registra que não houve).
+- Aceite: relatório de revisão sem itens críticos abertos.
+- Dependências: US-07.
+- Status: todo.
