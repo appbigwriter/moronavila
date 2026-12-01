@@ -48,5 +48,5 @@ Rascunho: as causas vêm da lógica do firmware e do contrato MQTT, sem teste na
 
 **Quando trocar a bateria?** Veja [procedimento-troca-bateria.md](procedimento-troca-bateria.md). O gatilho é o alerta `trocar_celulas`, não uma data.
 
-**Troquei a bateria e o alerta `trocar_celulas` não apagou.** O contador guarda a capacidade medida do pacote velho na flash. Apague a flash e grave de novo (`pio run -t erase` e `pio run -t upload`), como no procedimento de troca.
+**Troquei a bateria e o alerta `trocar_celulas` não apagou.** O contador guarda a capacidade medida do pacote velho na flash. Mande `{"cmd":"zerar_contador"}` (sem rede, apague a flash e grave de novo com `pio run -t erase` e `pio run -t upload`), como no procedimento de troca.
 

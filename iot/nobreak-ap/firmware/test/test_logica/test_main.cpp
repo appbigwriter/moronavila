@@ -743,6 +743,54 @@ void test_historico_anel_descarta_o_mais_antigo_e_cobre_24h() {
   TEST_ASSERT_EQUAL(0, h.ponto(1440).pct);
 }
 
+// ------------------------------------------------------------ troca de bateria (zerar_contador)
+void test_zerar_apaga_energia_calibracao_e_capacidade_medida() {
+  ContadorCarga c;
+  c.iniciar(30.0f, true, 5.0f, 25.0f);  // pacote velho: capacidade medida de 25 Wh
+  c.atualizar(12.8f, -1.0f, 60.0f, false);
+  c.zerar();
+  TEST_ASSERT_EQUAL_FLOAT(0.0f, c.energiaWh());
+  TEST_ASSERT_FALSE(c.calibrado());
+  TEST_ASSERT_EQUAL_FLOAT(0.0f, c.capacidadeMedidaWh());
+  TEST_ASSERT_EQUAL_FLOAT(0.0f, c.whCarregados());
+  TEST_ASSERT_EQUAL_FLOAT(0.0f, c.whDescarregados());
+  TEST_ASSERT_TRUE(c.whDesdeCheio() < 0);  // sem medição de capacidade em curso
+}
+
+void test_zerar_com_tensao_estima_a_carga_sem_calibrar() {
+  ContadorCarga c;
+  c.iniciar(10.0f, true, 0.0f, 25.0f);
+  c.zerar(13.2f);
+  TEST_ASSERT_FLOAT_WITHIN(0.5f, 60.0f, c.percentual());
+  TEST_ASSERT_FALSE(c.calibrado());
+  TEST_ASSERT_EQUAL_FLOAT(0.0f, c.capacidadeMedidaWh());
+}
+
+void test_zerar_apaga_o_alerta_trocar_celulas() {
+  ContadorCarga c;
+  AvaliadorAlertas a;
+  ControleTemperatura t;
+  c.iniciar(30.0f, true, 0.0f, 20.0f);  // 20 Wh medidos de 38,4 nominais: pacote gasto
+  a.atualizar(c.percentual(), t, true, c.capacidadeMedidaWh(), c.params().capacidade_wh);
+  TEST_ASSERT_TRUE(a.atual().trocar_celulas);
+  c.zerar();
+  a.atualizar(c.percentual(), t, true, c.capacidadeMedidaWh(), c.params().capacidade_wh);
+  TEST_ASSERT_FALSE(a.atual().trocar_celulas);
+}
+
+void test_zerar_rearma_o_fim_de_carga() {
+  ContadorCarga c;
+  c.iniciar(10.0f, false);
+  bool cheia = false;
+  for (int s = 0; s < 3000 && !cheia; s++) cheia = c.atualizar(14.1f, 0.05f, 1.0f, true);
+  TEST_ASSERT_TRUE(cheia);
+  c.zerar();
+  cheia = false;
+  for (int s = 0; s < 3000 && !cheia; s++) cheia = c.atualizar(14.1f, 0.05f, 1.0f, true);
+  TEST_ASSERT_TRUE(cheia);  // a bateria nova volta a recalibrar em 100 %
+  TEST_ASSERT_TRUE(c.calibrado());
+}
+
 int main(int, char**) {
   UNITY_BEGIN();
   RUN_TEST(test_contador_descarga_integra_wh);
@@ -806,5 +854,9 @@ int main(int, char**) {
   RUN_TEST(test_historico_vazio_e_primeiro_ponto);
   RUN_TEST(test_historico_entradas_invalidas_e_limites);
   RUN_TEST(test_historico_anel_descarta_o_mais_antigo_e_cobre_24h);
+  RUN_TEST(test_zerar_apaga_energia_calibracao_e_capacidade_medida);
+  RUN_TEST(test_zerar_com_tensao_estima_a_carga_sem_calibrar);
+  RUN_TEST(test_zerar_apaga_o_alerta_trocar_celulas);
+  RUN_TEST(test_zerar_rearma_o_fim_de_carga);
   return UNITY_END();
 }

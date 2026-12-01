@@ -57,6 +57,9 @@ class ContadorCarga {
   // Estimativa grosseira pela tensão em repouso (curva LiFePO4 é plana:
   // só serve até a primeira carga completa).
   void iniciarPorTensao(float v_repouso);
+  // Bateria trocada: apaga energia, calibração, capacidade medida e os totais.
+  // Com tensão válida (> 0) estima a carga pela tensão; sem ela, começa em 0.
+  void zerar(float v_repouso = 0.0f);
 
   // Retorna true no ciclo em que recalibrou em 100%.
   bool atualizar(float v, float i, float dt_s, bool carregador_ativo);

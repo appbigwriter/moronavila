@@ -101,6 +101,7 @@ Resultado do teste de autonomia:
 | `{"cmd":"teste_autonomia","minutos":30}` | desliga o buck (U2) e o carregador por N minutos (1 a 240; padrão 30) e mede a descarga. Só começa com a rede presente e bateria ≥ 80 %. Para sozinho em 12,4 V, 50 % ou queda real |
 | `{"cmd":"cancelar_teste"}` | encerra o teste e religa o buck |
 | `{"cmd":"publicar"}` | publica a telemetria na hora |
+| `{"cmd":"zerar_contador"}` | troca de bateria: apaga energia, `calibrado`, `capacidade_medida_wh` e os totais de Wh (memória e flash), estima a carga pela tensão e publica o estado. Não reinicia nem mexe na saída. Durante um teste de autonomia parte de 0 % |
 | `{"cmd":"reiniciar"}` | grava o contador na flash e reinicia a placa (a saída não desliga: o hardware mantém J3 ligada durante o reset) |
 
 O sistema não tem comando para cortar ou religar a saída: essa decisão é só da placa.

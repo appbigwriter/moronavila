@@ -73,6 +73,7 @@ static HistoricoCircular historico;  // 24 h, 1 ponto por minuto, só em RAM
 // Pedidos vindos do MQTT (aplicados pela tarefa de controle).
 static volatile uint32_t pedido_teste_s = 0;
 static volatile bool pedido_cancelar = false;
+static volatile bool pedido_zerar = false;
 static char ultima_recusa[32] = "";
 
 // Sobrevive a reset por watchdog/pânico (não a falta de energia):
@@ -126,6 +127,15 @@ static void salvarNvs() {
   prefs.putFloat("pot_ref", potencia_ref_w);
 }
 
+// Troca da bateria: apaga o contador na NVS (a tarefa de controle zera o resto).
+static void apagarContadorNvs() {
+  prefs.remove("energia");
+  prefs.remove("calibrado");
+  prefs.remove("cap_medida");
+  prefs.remove("desde_cheio");
+  prefs.remove("pot_ref");
+}
+
 // ------------------------------------------------------------ tarefa de controle
 static void tarefaControle(void*) {
   esp_task_wdt_add(nullptr);
@@ -163,6 +173,14 @@ static void tarefaControle(void*) {
         teste.cancelar();
         eventos |= EV_TESTE_FIM;
       }
+    }
+    if (pedido_zerar) {
+      pedido_zerar = false;
+      contador.zerar(l.ina_ok && !teste.ativo() ? l.vbat : 0.0f);
+      media.limpar();
+      potencia_ref_w = 0;
+      apagarContadorNvs();
+      eventos |= EV_ALERTA;  // publica o estado novo (o alerta trocar_celulas some)
     }
     if (pedido_teste_s) {
       const char* r = l.ina_ok ? teste.iniciar(pedido_teste_s, rede.presente(), l.vbat, contador.percentual())
@@ -343,7 +361,7 @@ static void montarResultadoTeste(JsonDocument& doc) {
 
 // ------------------------------------------------------------ comandos MQTT
 // {"cmd":"teste_autonomia","minutos":30} | {"cmd":"cancelar_teste"}
-// {"cmd":"publicar"} | {"cmd":"reiniciar"}
+// {"cmd":"publicar"} | {"cmd":"reiniciar"} | {"cmd":"zerar_contador"}
 static volatile bool pedido_publicar = false;
 
 static void aoComando(JsonDocument& doc) {
@@ -353,6 +371,8 @@ static void aoComando(JsonDocument& doc) {
     pedido_teste_s = min * 60UL;
   } else if (!strcmp(cmd, "cancelar_teste")) {
     pedido_cancelar = true;
+  } else if (!strcmp(cmd, "zerar_contador")) {
+    pedido_zerar = true;
   } else if (!strcmp(cmd, "publicar")) {
     pedido_publicar = true;
   } else if (!strcmp(cmd, "reiniciar")) {

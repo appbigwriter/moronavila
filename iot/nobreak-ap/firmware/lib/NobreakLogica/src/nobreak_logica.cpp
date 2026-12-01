@@ -40,6 +40,15 @@ void ContadorCarga::iniciarPorTensao(float v_repouso) {
   iniciar(_p.capacidade_wh * percentualPorTensao(v_repouso) / 100.0f, false);
 }
 
+void ContadorCarga::zerar(float v_repouso) {
+  iniciar(0, false);
+  _t_cheia = 0;
+  _cheio_travado = false;
+  _wh_in = 0;
+  _wh_out = 0;
+  if (v_repouso > 0) iniciarPorTensao(v_repouso);
+}
+
 bool ContadorCarga::atualizar(float v, float i, float dt_s, bool carregador_ativo) {
   if (dt_s <= 0) return false;
   float wh = v * i * dt_s / 3600.0f;

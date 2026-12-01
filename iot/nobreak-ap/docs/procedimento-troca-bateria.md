@@ -29,11 +29,15 @@ Para trocar o pacote 4S2P LiFePO4 quando o alerta `trocar_celulas` acende (capac
 
 O contador guarda na flash (NVS) a energia, se já foi calibrado e a capacidade medida. Com o pacote novo esses valores são do pacote velho: o alerta `trocar_celulas` continuaria aceso até a próxima descarga completa medida, e o percentual ficaria errado até a primeira carga completa.
 
-Hoje não há comando para zerar isso (veja a pendência abaixo). O jeito é apagar a flash e gravar de novo, pela USB-C:
+Com a placa ligada e online, depois de ligar o pacote novo, mande pelo MQTT (`moronavila/nobreak-ap/<id>/cmd`):
 
-1. Em `firmware/`: `pio run -t erase`, depois `pio run -t upload`.
-2. Não se perde Wi-Fi nem senha do broker: eles ficam no `credenciais.h` e entram na compilação.
-3. A calibração por arquivo (`calibracao.json`), se existir, também entra na compilação.
+```json
+{"cmd":"zerar_contador"}
+```
+
+A placa apaga a energia, o `calibrado`, a capacidade medida e os totais de Wh na memória e na flash, sem reiniciar e sem mexer na saída. Ela estima a carga pela tensão em repouso (`calibrado: false`) e publica o estado novo: o alerta `trocar_celulas` apaga. Se a placa estiver em teste de autonomia, o comando usa 0 % como ponto de partida; deixe a recalibração em 100 % acertar o valor.
+
+Sem rede, o caminho antigo continua valendo, pela USB-C, em `firmware/`: `pio run -t erase`, depois `pio run -t upload`. Wi-Fi e senha do broker ficam no `credenciais.h` e entram na compilação, assim como o `calibracao.json`, se existir.
 
 ## Depois
 
@@ -42,7 +46,3 @@ Hoje não há comando para zerar isso (veja a pendência abaixo). O jeito é apa
 3. Com o pacote cheio e a rede presente, rode o teste de autonomia de 30 min (`teste_autonomia`) e anote a autonomia projetada.
 4. Em uma queda longa de verdade, ou em um teste até o corte, o firmware mede a capacidade real. Confira que `capacidade_medida_wh` fica perto de 38 Wh.
 5. Registre a data da troca e o lote das células. Descarte o pacote velho em ponto de coleta.
-
-## Pendência
-
-Falta um comando MQTT (por exemplo `zerar_contador`) que apague a energia, o `calibrado` e a `capacidade_medida` na NVS sem regravar o firmware. Fica para uma revisão do firmware; até lá vale o `pio run -t erase`.
