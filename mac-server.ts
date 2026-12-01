@@ -4,7 +4,7 @@ import express from 'express';
 import { exec } from 'child_process';
 import { promisify } from 'util';
 import path from 'path';
-import { createHmac, timingSafeEqual } from 'crypto';
+import { createHash, createHmac, randomBytes, timingSafeEqual } from 'crypto';
 import { fileURLToPath } from 'url';
 import { createClient } from '@supabase/supabase-js';
 import dotenv from 'dotenv';
@@ -1676,6 +1676,144 @@ app.post('/api/network/alerta', limitePorIp('rede-alerta', 30, 60 * 1000), async
         html: `<p>O link <strong>${link}</strong> ${tipo === 'queda' ? 'caiu' : 'voltou'} em ${quando}.</p>`
     });
     return res.status(resultado.sent ? 200 : 502).json({ success: resultado.sent, error: resultado.error });
+});
+
+// --- UNIDADES: CONVITE, SAIDA E TROCA DE PRINCIPAL (US-030, US-031, US-032) ---
+
+const STATUS_SEM_VAGA = ['Inativo', 'Candidato', 'Pendente', 'Saiu'];
+
+function hoje(): string {
+    return new Date().toLocaleDateString('en-CA', { timeZone: 'America/Sao_Paulo' });
+}
+
+function somaDias(data: string, dias: number): string {
+    const d = new Date(`${data}T12:00:00Z`);
+    d.setUTCDate(d.getUTCDate() + dias);
+    return d.toISOString().slice(0, 10);
+}
+
+async function gravaAuditoria(userId: string | null | undefined, action: string, targetType: string, targetId: string | null, details: Record<string, unknown>) {
+    const { error } = await supabase.from('audit_logs').insert({ user_id: userId || null, action, target_type: targetType, target_id: targetId, details });
+    if (error) console.warn('audit_logs:', error.message);
+}
+
+// Principal convida o segundo morador por e-mail. O codigo vale 7 dias e so o hash fica no banco.
+app.post('/api/units/:id/convites', limitePorIp('unidade-convite', 20, 15 * 60 * 1000), exigeLogin, async (req, res) => {
+    const solicitante = (req as AuthenticatedRequest).authResident;
+    const roomId = String(req.params.id || '');
+    const email = String(req.body?.email || '').trim().toLowerCase();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        return res.status(400).json({ success: false, error: 'E-mail do convidado invalido.' });
+    }
+    const ehAdmin = solicitante?.role === 'Administrador';
+    if (!ehAdmin && !(solicitante?.room_id === roomId && solicitante?.unit_role === 'principal' && solicitante?.status === 'Ativo')) {
+        return res.status(403).json({ success: false, error: 'Somente o morador principal convida o segundo morador.' });
+    }
+
+    const { data: ocupantes, error: ocupError } = await supabase
+        .from('residents').select('id, status, role').eq('room_id', roomId);
+    if (ocupError) return res.status(500).json({ success: false, error: ocupError.message });
+    const ativos = (ocupantes || []).filter((r: any) => r.role !== 'Administrador' && !STATUS_SEM_VAGA.includes(r.status));
+    if (ativos.length >= 2) {
+        return res.status(409).json({ success: false, error: 'A unidade ja tem 2 moradores.' });
+    }
+
+    const codigo = randomBytes(24).toString('base64url');
+    const hash = createHash('sha256').update(codigo).digest('hex');
+    const expiraEm = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString();
+
+    // Convite pendente vencido sai do caminho antes do indice unico
+    await supabase.from('unit_invites').update({ status: 'cancelado' }).eq('room_id', roomId).eq('status', 'pendente').lt('expires_at', new Date().toISOString());
+    const { error } = await supabase.from('unit_invites').insert({
+        room_id: roomId, invited_by: solicitante.id, email, token_hash: hash, expires_at: expiraEm
+    });
+    if (error) {
+        if (error.code === '23505') return res.status(409).json({ success: false, error: 'A unidade ja tem um convite pendente.' });
+        const faltaMigracao = error.code === '42P01' || /unit_invites/.test(error.message);
+        return res.status(faltaMigracao ? 503 : 500).json({
+            success: false,
+            error: faltaMigracao ? 'Migracao 20261202_05_unidades_entrada_saida_convites ainda nao aplicada.' : error.message
+        });
+    }
+
+    const link = `${process.env.APP_BASE_URL || 'https://moronavila.com'}/#convite=${codigo}`;
+    const envio = await sendMailWithFallback({
+        from: FROM_HEADER,
+        to: email,
+        subject: 'Convite para morar na MoronaVila',
+        html: `<p>${String(solicitante.name || 'Um morador').replace(/[<>&]/g, '')} convidou voce para dividir a unidade na MoronaVila.</p><p><a href="${link}">Aceitar o convite</a> (vale ate ${new Date(expiraEm).toLocaleDateString('pt-BR')}).</p>`
+    });
+    await gravaAuditoria(solicitante.auth_id, 'convite_segundo_morador', 'rooms', roomId, { email });
+    return res.status(201).json({ success: true, expiresAt: expiraEm, emailSent: envio.sent });
+});
+
+// Troca de principal: o segundo assume sem janela com 2 principais (US-031).
+// Chamada depois que o principal que saiu deixou de ocupar vaga.
+async function promoveSegundoAPrincipal(roomId: string): Promise<string | null> {
+    const { data: segundo } = await supabase
+        .from('residents').select('id, status')
+        .eq('room_id', roomId).eq('unit_role', 'segundo').maybeSingle();
+    if (!segundo || STATUS_SEM_VAGA.includes(segundo.status)) return null;
+    const { error } = await supabase.from('residents').update({ unit_role: 'principal' }).eq('id', segundo.id);
+    if (error) throw new Error(error.message);
+    // O cliente de cobranca passa a ser o novo principal
+    await sincronizaClienteAsaas(segundo.id).catch((e) => console.warn('Troca de principal sem cliente Asaas:', e?.message));
+    return segundo.id;
+}
+
+// Aviso de saida: no minimo 30 dias de antecedencia (US-032)
+app.post('/api/residents/:id/saida', limitePorIp('saida', 20, 15 * 60 * 1000), exigeLogin, async (req, res) => {
+    const solicitante = (req as AuthenticatedRequest).authResident;
+    const alvoId = String(req.params.id || '');
+    const ehAdmin = solicitante?.role === 'Administrador';
+    if (!ehAdmin && solicitante?.id !== alvoId) {
+        return res.status(403).json({ success: false, error: 'Voce so avisa a propria saida.' });
+    }
+    const dataSaida = String(req.body?.dataSaida || '');
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(dataSaida) || Number.isNaN(Date.parse(dataSaida))) {
+        return res.status(400).json({ success: false, error: 'dataSaida deve ser AAAA-MM-DD.' });
+    }
+    const aviso = hoje();
+    if (dataSaida < somaDias(aviso, 30)) {
+        return res.status(400).json({ success: false, error: 'A saida exige aviso de pelo menos 30 dias.' });
+    }
+    const { data, error } = await supabase
+        .from('residents').update({ data_aviso_saida: aviso, data_saida: dataSaida })
+        .eq('id', alvoId).eq('role', 'Morador').select('id').maybeSingle();
+    if (error) {
+        const faltaMigracao = /data_saida|data_aviso_saida/.test(error.message);
+        return res.status(faltaMigracao ? 503 : 500).json({ success: false, error: faltaMigracao ? 'Migracao 20261202_05 ainda nao aplicada.' : error.message });
+    }
+    if (!data) return res.status(404).json({ success: false, error: 'Morador nao encontrado.' });
+    await gravaAuditoria(solicitante.auth_id, 'aviso_saida', 'residents', alvoId, { dataSaida, aviso });
+    return res.json({ success: true, dataAviso: aviso, dataSaida });
+});
+
+// Rotina diaria: processa saidas vencidas
+async function processaSaidasVencidas(): Promise<{ processados: number; promovidos: number }> {
+    const { data: saindo, error } = await supabase
+        .from('residents').select('id, room_id, unit_role')
+        .eq('role', 'Morador').not('data_saida', 'is', null).lte('data_saida', hoje())
+        .not('status', 'in', '("Saiu","Inativo")');
+    if (error) throw new Error(error.message);
+    let promovidos = 0;
+    for (const r of saindo || []) {
+        const { error: saiError } = await supabase.from('residents')
+            .update({ status: 'Saiu', habilitado: false, internet_active: false, motivo_bloqueio: 'Saida da unidade.' }).eq('id', r.id);
+        if (saiError) { console.error('Saida nao processada:', r.id, saiError.message); continue; }
+        if (r.unit_role === 'principal' && r.room_id && await promoveSegundoAPrincipal(r.room_id)) promovidos++;
+        await gravaAuditoria(null, 'saida_processada', 'residents', r.id, { room_id: r.room_id });
+    }
+    return { processados: (saindo || []).length, promovidos };
+}
+
+app.post('/api/units/processar-saidas', limitePorIp('processar-saidas', 10, 15 * 60 * 1000), exigeLogin, exigeAdmin, async (_req, res) => {
+    try {
+        return res.json({ success: true, ...(await processaSaidasVencidas()) });
+    } catch (err: any) {
+        const faltaMigracao = /data_saida/.test(err?.message || '');
+        return res.status(faltaMigracao ? 503 : 500).json({ success: false, error: err?.message });
+    }
 });
 
 // --- UTILITÁRIOS ---
