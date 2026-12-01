@@ -791,6 +791,102 @@ void test_espnow_anti_repeticao() {
   TEST_ASSERT_FALSE(a.aceitar(6, 1));
 }
 
+// ---------------------------------------------------------------- bordas do HMAC e do anti-repeticao
+void test_espnow_qualquer_byte_alterado_e_detectado() {
+  MsgCima m = {};
+  m.grupo = 7;
+  m.boot = 3;
+  m.seq = 1;
+  m.r15 = 1;
+  assinar(m, "chave-do-par");
+  for (size_t i = 0; i < sizeof(MsgCima); i++) {
+    MsgCima x = m;
+    reinterpret_cast<uint8_t*>(&x)[i] ^= 0x01;
+    TEST_ASSERT_FALSE_MESSAGE(conferir(x, 7, "chave-do-par"), "byte alterado passou");
+  }
+  TEST_ASSERT_TRUE(conferir(m, 7, "chave-do-par"));
+}
+
+void test_espnow_mensagem_da_placa_de_baixo_tambem_e_assinada() {
+  MsgBaixo m = {};
+  m.grupo = 7;
+  m.boot = 2;
+  m.seq = 9;
+  m.bombas = 3;
+  m.cist_a_dpct = 505;
+  assinar(m, "chave-do-par");
+  TEST_ASSERT_TRUE(conferir(m, 7, "chave-do-par"));
+  m.bombas = 0;
+  TEST_ASSERT_FALSE(conferir(m, 7, "chave-do-par"));
+}
+
+void test_espnow_chaves_vazia_longa_e_quase_igual() {
+  MsgCima m = {};
+  m.grupo = 1;
+  assinar(m, "");
+  TEST_ASSERT_TRUE(conferir(m, 1, ""));
+  TEST_ASSERT_FALSE(conferir(m, 1, "a"));
+  char longa[200];
+  memset(longa, 'k', sizeof longa);
+  longa[199] = 0;  // maior que o bloco de 64 bytes do HMAC
+  assinar(m, longa);
+  TEST_ASSERT_TRUE(conferir(m, 1, longa));
+  longa[198] = 'x';  // so o ultimo caractere muda
+  TEST_ASSERT_FALSE(conferir(m, 1, longa));
+}
+
+void test_espnow_assinaturas_diferem_entre_mensagens() {
+  MsgCima a = {}, b = {};
+  a.grupo = b.grupo = 7;
+  a.seq = 1;
+  b.seq = 2;
+  assinar(a, "k");
+  assinar(b, "k");
+  TEST_ASSERT_TRUE(memcmp(a.tag, b.tag, TAG_BYTES) != 0);
+}
+
+void test_anti_repeticao_primeira_mensagem_pode_ter_boot_e_seq_zero() {
+  AntiRepeticao a;
+  TEST_ASSERT_TRUE(a.aceitar(0, 0));
+  TEST_ASSERT_FALSE(a.aceitar(0, 0));
+  TEST_ASSERT_TRUE(a.aceitar(0, 1));
+}
+
+void test_anti_repeticao_aceita_buracos_na_sequencia() {
+  AntiRepeticao a;
+  TEST_ASSERT_TRUE(a.aceitar(5, 1));
+  TEST_ASSERT_TRUE(a.aceitar(5, 50));  // perdeu 48 mensagens: segue valendo
+  TEST_ASSERT_FALSE(a.aceitar(5, 49));
+}
+
+void test_anti_repeticao_no_limite_do_contador() {
+  AntiRepeticao a;
+  TEST_ASSERT_TRUE(a.aceitar(5, 0xFFFFFFFFu));
+  TEST_ASSERT_FALSE(a.aceitar(5, 0));            // nao da a volta: so um novo boot libera
+  TEST_ASSERT_FALSE(a.aceitar(5, 0xFFFFFFFFu));
+  TEST_ASSERT_TRUE(a.aceitar(6, 0));
+  TEST_ASSERT_TRUE(a.aceitar(0xFFFFFFFFu, 0));
+  TEST_ASSERT_FALSE(a.aceitar(0xFFFFFFFFu, 0));
+}
+
+void test_anti_repeticao_so_avanca_com_mensagem_valida() {
+  // Fluxo do firmware: confere a assinatura antes de chamar aceitar().
+  AntiRepeticao a;
+  MsgCima ok = {};
+  ok.grupo = 7;
+  ok.boot = 4;
+  ok.seq = 10;
+  assinar(ok, "k");
+  MsgCima falsa = ok;
+  falsa.seq = 1000;  // atacante tenta "queimar" a sequencia; sem a chave a assinatura nao fecha
+  TEST_ASSERT_FALSE(conferir(falsa, 7, "k"));
+  TEST_ASSERT_TRUE(conferir(ok, 7, "k") && a.aceitar(ok.boot, ok.seq));
+  MsgCima seguinte = ok;
+  seguinte.seq = 11;
+  assinar(seguinte, "k");
+  TEST_ASSERT_TRUE(conferir(seguinte, 7, "k") && a.aceitar(seguinte.boot, seguinte.seq));
+}
+
 void test_b1_pressostato_desliga() {
   ControleBaixo c = novoBaixo();
   Saida s[3];
@@ -1059,6 +1155,14 @@ int main(int, char**) {
   RUN_TEST(test_hmac_sha256_rfc4231);
   RUN_TEST(test_espnow_adulteracao_e_crc_forjado_recusados);
   RUN_TEST(test_espnow_anti_repeticao);
+  RUN_TEST(test_espnow_qualquer_byte_alterado_e_detectado);
+  RUN_TEST(test_espnow_mensagem_da_placa_de_baixo_tambem_e_assinada);
+  RUN_TEST(test_espnow_chaves_vazia_longa_e_quase_igual);
+  RUN_TEST(test_espnow_assinaturas_diferem_entre_mensagens);
+  RUN_TEST(test_anti_repeticao_primeira_mensagem_pode_ter_boot_e_seq_zero);
+  RUN_TEST(test_anti_repeticao_aceita_buracos_na_sequencia);
+  RUN_TEST(test_anti_repeticao_no_limite_do_contador);
+  RUN_TEST(test_anti_repeticao_so_avanca_com_mensagem_valida);
   RUN_TEST(test_mapa_padrao_e_invalido);
   RUN_TEST(test_filtro_atravessa_virada_do_millis);
   RUN_TEST(test_4_20ma_limites_do_laco);
