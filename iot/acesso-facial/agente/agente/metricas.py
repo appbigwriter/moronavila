@@ -5,6 +5,7 @@ padrão só em 127.0.0.1; porta 0 = desligado. Os valores zeram quando o agente 
 """
 from __future__ import annotations
 
+import hmac
 import logging
 import threading
 import time
@@ -78,14 +79,38 @@ class Metricas:
             return "\n".join(linhas) + "\n"
 
 
-def servir(metricas: Metricas, porta: int, host: str = "127.0.0.1") -> ThreadingHTTPServer | None:
-    """Abre /metricas e /saude em `host:porta`. Porta 0 não abre nada. Devolve o servidor."""
+def servir(metricas: Metricas, porta: int, host: str = "127.0.0.1",
+           token: str = "") -> ThreadingHTTPServer | None:
+    """Abre /metricas e /saude em `host:porta`. Porta 0 não abre nada. Devolve o servidor.
+
+    Com `token`, /metricas exige `Authorization: Bearer <token>` (401 sem ele); /saude fica aberta
+    porque não mostra dado nenhum. Só GET existe: o resto recebe 405."""
     if not porta:
         return None
 
     class H(BaseHTTPRequestHandler):
+        def _recusar_metodo(self):
+            self.send_response(405)
+            self.send_header("Allow", "GET")
+            self.send_header("Content-Length", "0")
+            self.end_headers()
+
+        do_POST = do_PUT = do_DELETE = do_PATCH = _recusar_metodo
+
+        def _autorizado(self) -> bool:
+            if not token:
+                return True
+            dado = self.headers.get("Authorization", "")
+            return hmac.compare_digest(dado.encode("utf-8"), f"Bearer {token}".encode("utf-8"))
+
         def do_GET(self):
             if self.path == "/metricas":
+                if not self._autorizado():
+                    self.send_response(401)
+                    self.send_header("WWW-Authenticate", "Bearer")
+                    self.send_header("Content-Length", "0")
+                    self.end_headers()
+                    return
                 corpo, tipo = metricas.texto().encode(), "text/plain; version=0.0.4; charset=utf-8"
             elif self.path == "/saude":
                 corpo, tipo = b"ok\n", "text/plain; charset=utf-8"

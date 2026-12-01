@@ -13,7 +13,7 @@ from .entrada import FiltroEntrada
 from .fila import Fila
 from .frigate_mqtt import deteccao_de_mensagem
 from .gravador import FrigateRostosAConfirmar, GravadorEmArquivos
-from . import logs
+from . import configuracao, logs
 from .metricas import Metricas, servir
 from .passagem import Rastreador
 from .retry import PoliticaRetry
@@ -30,10 +30,17 @@ def _env(nome: str, padrao: str | None = None) -> str:
 
 
 def main() -> None:
-    logs.configurar(_env("LOG_NIVEL", "INFO"), _env("LOG_FORMATO", "json"))
+    logs.configurar(_env("LOG_NIVEL", "INFO"), _env("LOG_FORMATO", "json"),
+                    [os.environ.get(n, "") for n in ("SECURITY_AGENT_TOKEN", "MQTT_SENHA", "METRICAS_TOKEN")])
+    erros, avisos = configuracao.verificar(os.environ)
+    for a in avisos:
+        log.warning("configuração: %s", a)
+    if erros:
+        raise SystemExit("Configuração recusada:\n  - " + "\n  - ".join(erros))
     dados = _env("DADOS_DIR", "/dados")
     metricas = Metricas()
-    servir(metricas, int(_env("METRICAS_PORTA", "0")), _env("METRICAS_HOST", "127.0.0.1"))
+    servir(metricas, int(_env("METRICAS_PORTA", "0")), _env("METRICAS_HOST", "127.0.0.1"),
+           _env("METRICAS_TOKEN", ""))
     sistema = Sistema(_env("SISTEMA_URL"), _env("SECURITY_AGENT_TOKEN"))
     try:
         entrada = FiltroEntrada.do_ambiente(os.environ, metricas)
