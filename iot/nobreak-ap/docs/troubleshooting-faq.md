@@ -35,3 +35,18 @@ Rascunho: as causas vêm da lógica do firmware e do contrato MQTT, sem teste na
 **Os dados do intervalo sem Wi-Fi sumiram.** Os eventos (queda, volta, corte, religamento) ficam guardados e vão na primeira mensagem depois da reconexão. As leituras comuns daquele intervalo não são guardadas nesta revisão.
 
 **Quero mudar o limite de corte ou a temperatura de carga.** Use `firmware/include/calibracao.json` e `scripts/gerar_calibracao.py`. O gerador e o compilador recusam valores fora da faixa segura de 4S LiFePO4. Depois, grave a placa de novo.
+
+## Perguntas sobre a página local e a telemetria
+
+**O gráfico da página só tem alguns minutos.** O histórico (24 horas, um ponto por minuto) fica só na memória da placa. Quando ela reinicia (`reiniciar`, watchdog ou falta total de energia), recomeça do zero. As faixas cinza do fundo são os minutos sem rede.
+
+**A página não abre ou demora.** A página só responde com o Wi-Fi ligado. Depois do corte a 11,6 V, sem rede, a placa desliga o Wi-Fi de propósito. Veja `rssi_dbm` na telemetria: abaixo de -80 dBm o sinal é fraco, e mudar o AP ou o módulo de lugar ajuda.
+
+**Para que servem `uptime_s` e `heap_livre_b`.** `uptime_s` mostra há quanto tempo a placa não reinicia: valores baixos e repetidos indicam travamento ou queda de energia. `heap_livre_b` é a memória livre; se cai a cada hora sem voltar, há vazamento e vale abrir um chamado.
+
+**`bateria_w` e `carga_w` são diferentes?** `carga_w` é só o que o equipamento tira da bateria (0 com a rede presente). `bateria_w` é a potência no pacote, com sinal: negativa descarregando, positiva carregando.
+
+**Quando trocar a bateria?** Veja [procedimento-troca-bateria.md](procedimento-troca-bateria.md). O gatilho é o alerta `trocar_celulas`, não uma data.
+
+**Troquei a bateria e o alerta `trocar_celulas` não apagou.** O contador guarda a capacidade medida do pacote velho na flash. Apague a flash e grave de novo (`pio run -t erase` e `pio run -t upload`), como no procedimento de troca.
+
