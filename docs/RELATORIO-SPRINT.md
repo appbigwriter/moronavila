@@ -45,3 +45,34 @@ O `docs/BACKLOG.md` desta branch traz o status atualizado e foi commitado junto 
 ## Stories que ficaram para outra rodada
 
 Ficam bloqueadas por decisão (P-1 a P-10): US-022, US-025, US-026, US-046, US-060, US-064, US-069, US-076. Dependem de algo que ainda não existe: as demais de S-1 a S-8. De S-9 sobram US-082, US-083, US-084 e US-085, que dependem de US-025 e US-028, ou de configurar o runner de testes.
+
+## Rodada 2 (01/12/2026, retomada)
+
+Nada foi enviado e nenhuma migração foi aplicada. `tsc --noEmit`, `vite build` e `mac-server.ts` (compilado pelo `tsc`) passam. As rotas novas não foram chamadas contra banco, Asaas ou roteador. Cada commit cobre um bloco de stories ligadas, não uma story só, porque as rotas dividem o mesmo arquivo e a mesma migração.
+
+| Commit | Stories | Resumo |
+|---|---|---|
+| `02c94dd` | US-015, US-016, US-020, US-081 (US-021 em parte) | Aprovação do principal cria o cliente no Asaas; `/api/payments/pix` cobra o `cus_...` do principal; webhook com segredo em tempo constante e idempotência por `event_id`; fatura paga reativa a internet; proxy do Vite no lugar de `localhost:4000`. Migração `20261202_03`. |
+| `08329f2` | US-034, US-037, US-038, US-039, US-041, US-042 | Autocadastro de MAC por link HMAC (`NETWORK_PORTAL_KEY`, 10 min), limite de 3 aparelhos no banco, chave `autocadastro_rede`, telemetria e alerta por e-mail. Migração `20261202_04`. |
+| `4cf7f22` | US-030, US-031, US-032 | Convite do segundo morador, aviso de saída com 30 dias, rotina de saídas e troca de principal. Migração `20261202_05`. |
+| `9939010` | US-044, US-045, US-048 (estrutura de US-046) | `visitors` e `visits`, 2 visitantes por unidade, 1 por dia, 2 dias por semana; lista de visitantes do dia nas listas de rede. Migração `20261202_06`. |
+| `8ed97d4` | US-050 (servidor), US-051, US-052, US-055 | Foto em bucket privado, revisão do admin, rotas do agente com `SECURITY_AGENT_TOKEN`, foto apagada na saída. Migração `20261202_07`. |
+| `43d94bb` | US-054, US-056, US-058, US-059, US-062 | `access_events`, `presence_events`, `security_areas`, `incidents`, `incident_evidence`, rotas do agente, URL assinada com auditoria. Migração `20261202_08`. |
+| `143513c` | US-071 (parte), US-073, US-074 | Medidores, leituras, tarifas e fechamento mensal manual imutável. Migração `20261202_09`. |
+
+### Decisões a confirmar
+
+1. **US-046 segue bloqueada.** A estrutura aplica 2 dias por semana (versão do site) porque você pediu esses limites. P-4 ainda não escolheu entre "2 dias" e "2 noites"; a troca é uma linha em `mv_limite_dias_visita_semana()`.
+2. **`data_entrada` duplica `entry_date`.** Criei a coluna pedida e copiei o valor antigo. Vale decidir qual das duas fica.
+3. **Commits por bloco.** Separar por story exigiria quebrar `mac-server.ts` em várias partes.
+4. **Fechamento de consumo** só existe como rota manual. Ele estima repetindo o mês anterior quando falta leitura, e pula pontos sem tarifa cadastrada. Nenhuma tarifa ou taxa foi definida.
+5. **Variáveis novas no ambiente:** `NETWORK_PORTAL_KEY`, `SECURITY_AGENT_TOKEN`, `NETWORK_ALERT_EMAIL` (opcional), `APP_BASE_URL` (opcional) e `DEV_API_URL` (opcional, só desenvolvimento).
+6. **Ordem das migrações:** `20261125_fase1_01`, depois `20261202_01` a `_09` em sequência. A `_06` depende da `_04`; a `_07` e a `_08` dependem da `_06`.
+
+### Pendências
+
+- Sem tela: portal `/rede/cadastrar`, captura da foto, aceite do convite, Minha unidade, painéis de rede, câmeras e consumo.
+- Sem rotina agendada: processar saídas, fechamento de consumo à meia-noite e prazo de contestação.
+- Fora do repositório de código: o agente local (US-053) e o script do roteador.
+- Foto do visitante e rota de aparelho de visitante ainda não existem (US-045, US-047, US-048).
+- Faturas (US-017, US-018, US-019), itens de consumo na fatura (US-075) e multa (US-061) não foram tocadas, porque dependem de P-2, P-6, P-10 e de decisões de valor.

@@ -9,16 +9,16 @@ Como ler: status `todo`, `doing`, `done` ou `blocked`. A rodada autônoma de 01/
 | Sprint | Módulo | Stories | done | doing | todo | blocked | Faixa |
 |---|---|---|---|---|---|---|---|
 | S-0 | Base técnica concluída | 13 | 13 | 0 | 0 | 0 | US-001 a US-013 |
-| S-1 | Cobrança (Asaas) | 11 | 0 | 2 | 8 | 1 | US-014 a US-024 |
-| S-2 | Unidades e papéis | 9 | 0 | 0 | 7 | 2 | US-025 a US-033 |
-| S-3 | Autocadastro e integração com a rede | 10 | 1 | 0 | 9 | 0 | US-034 a US-043 |
-| S-4 | Visitantes e visitas | 6 | 0 | 0 | 5 | 1 | US-044 a US-049 |
-| S-5 | Biometria e acesso | 6 | 0 | 0 | 6 | 0 | US-050 a US-055 |
-| S-6 | Câmeras e multas | 8 | 0 | 0 | 7 | 1 | US-056 a US-063 |
+| S-1 | Cobrança (Asaas) | 11 | 3 | 2 | 5 | 1 | US-014 a US-024 |
+| S-2 | Unidades e papéis | 9 | 0 | 3 | 4 | 2 | US-025 a US-033 |
+| S-3 | Autocadastro e integração com a rede | 10 | 4 | 3 | 3 | 0 | US-034 a US-043 |
+| S-4 | Visitantes e visitas | 6 | 1 | 2 | 2 | 1 | US-044 a US-049 |
+| S-5 | Biometria e acesso | 6 | 2 | 3 | 1 | 0 | US-050 a US-055 |
+| S-6 | Câmeras e multas | 8 | 2 | 2 | 3 | 1 | US-056 a US-063 |
 | S-7 | Regulamento v2 e aceite registrado | 7 | 1 | 0 | 4 | 2 | US-064 a US-070 |
-| S-8 | Consumo (energia, água, limpeza) | 8 | 0 | 0 | 7 | 1 | US-071 a US-078 |
-| S-9 | Limpeza de código | 7 | 2 | 1 | 4 | 0 | US-079 a US-085 |
-| Total | | 85 | 17 | 3 | 57 | 8 | |
+| S-8 | Consumo (energia, água, limpeza) | 8 | 0 | 3 | 4 | 1 | US-071 a US-078 |
+| S-9 | Limpeza de código | 7 | 3 | 0 | 4 | 0 | US-079 a US-085 |
+| Total | | 85 | 29 | 18 | 30 | 8 | |
 
 ## S-0 Base técnica concluída
 
@@ -140,14 +140,16 @@ Depende de S-0. Entrega a fatura mensal por unidade e a baixa por webhook. O efe
 - Descrição: Ao aprovar o principal, criar cliente (nome, CPF, e-mail, telefone) e gravar `residents.asaas_customer_id`.
 - Aceite: Campo preenchido com `cus_...`; repetir a aprovação não cria segundo cliente.
 - Dependências: US-014
-- Status: `doing`
-- SHA: `c509bbd`
-- Nota: Feito: `residents.asaas_customer_id` e `POST /api/asaas/customers/sync` (admin, com `dryRun`, idempotente, nunca dispara sozinha). Falta ligar à aprovação do principal.
+- Status: `done`
+- SHA: `02c94dd`
+- Nota: Sync na aprovação do principal (falha não desfaz a aprovação).
 ### US-016 Corrigir a cobrança PIX
 - Descrição: `/api/payments/pix` usa o `customer` do Asaas, a chave só do servidor (nome sem `VITE_`), ambiente configurável em vez de sandbox fixo.
 - Aceite: Cobrança criada para `cus_...`; erro do Asaas volta com mensagem clara.
 - Dependências: US-015
-- Status: `todo`
+- Status: `done`
+- SHA: `02c94dd`
+- Nota: `/api/payments/pix` usa `asaas_customer_id` (do principal) e devolve 502 quando o Asaas recusa.
 
 ### US-017 Fatura de entrada
 - Descrição: Na aprovação, emitir caução mais mês corrente (e chaves e danos do simulador, se aplicável).
@@ -172,14 +174,17 @@ Depende de S-0. Entrega a fatura mensal por unidade e a baixa por webhook. O efe
 - Descrição: Segredo comparado em tempo constante, `webhook_events.event_id` único, eventos pago e vencido tratados.
 - Aceite: Mesmo evento duas vezes não duplica efeito; token errado retorna 401.
 - Dependências: US-014
-- Status: `todo`
-- Nota: Hoje usa `!==` e não guarda o id do evento.
+- Status: `done`
+- SHA: `02c94dd`
+- Nota: Segredo em tempo constante; idempotência por `event_id` em `webhook_events` (migração 20261202_03). Não testado contra o Asaas.
 
 ### US-021 Pagamento renova a internet
 - Descrição: Fatura paga reativa a unidade: `internet_active` e, depois de S-3, lista de liberados.
 - Aceite: Aparelhos da unidade voltam em até 1 minuto.
 - Dependências: US-020, US-036
-- Status: `todo`
+- Status: `doing`
+- SHA: `02c94dd`
+- Nota: Webhook marca a fatura paga e reativa `internet_active` da unidade. Falta a regra de carência (P-2).
 
 ### US-022 Atraso, carência e suspensão
 - Descrição: Rotina diária: fatura vencida além da carência suspende a unidade; morador vê só o portal com PIX.
@@ -241,19 +246,25 @@ Fecha o modelo final: unidade = `rooms`, papel = `residents.unit_role`. Sem tabe
 - Descrição: Principal convida por e-mail; convidado cadastra, aceita as regras e envia foto; admin aprova.
 - Aceite: Unidade nunca passa de 2 ativos; convite expira.
 - Dependências: US-029, US-005
-- Status: `todo`
+- Status: `doing`
+- SHA: `4cf7f22`
+- Nota: `POST /api/units/:id/convites` (hash do código, 7 dias, 1 pendente por unidade). Falta a tela de aceite do convidado.
 
 ### US-031 Troca de principal
 - Descrição: Quando o principal sai e o segundo fica, o segundo vira principal e o cliente da fatura muda.
 - Aceite: `unit_role` trocado sem janela com 2 principais; cliente do Asaas atualizado; auditoria.
 - Dependências: US-015, US-027
-- Status: `todo`
+- Status: `doing`
+- SHA: `4cf7f22`
+- Nota: Segundo vira principal ao processar a saída e o cliente do Asaas é recriado. Falta o gatilho no ato da aprovação da saída e auditoria da troca.
 
 ### US-032 Saída com aviso de 30 dias
 - Descrição: Campos `data_aviso_saida` e `data_saida`; aviso exige no mínimo 30 dias; rotina processa a saída do dia.
 - Aceite: Saída com menos de 30 dias é recusada; mês da saída cobrado inteiro.
 - Dependências: US-014
-- Status: `todo`
+- Status: `doing`
+- SHA: `4cf7f22`
+- Nota: `POST /api/residents/:id/saida` (mínimo 30 dias, CHECK no banco) e `POST /api/units/processar-saidas`. Falta agendar a rotina diária e a cobrança do mês inteiro.
 
 ### US-033 Ajuste proporcional do segundo morador
 - Descrição: Entrada do segundo no meio do mês gera item `ajuste` na fatura seguinte, mínimo de 15 dias.
@@ -269,8 +280,9 @@ Depende de S-1 e do roteador instalado. O contrato com o roteador está no Claud
 - Descrição: `visitor_id`, tipos Tablet, TV e Console, `origem`, `bytes_mes`, `ultimo_contato`; `network_sessions`.
 - Aceite: Dono exatamente um entre morador e visitante; CHECK de tipo ampliado.
 - Dependências: US-004
-- Status: `todo`
-- Nota: Placas IoT não entram aqui.
+- Status: `doing`
+- SHA: `08329f2`
+- Nota: Migração 20261202_04 (tipos, `origem`, `bytes_mes`, `ultimo_contato`, `network_sessions`); `visitor_id` e dono único na 20261202_06.
 
 ### US-035 Estado de rede derivado
 - Descrição: Função que calcula ativo, suspenso ou bloqueado a partir de `status`, `habilitado`, `motivo_bloqueio`, fatura e carência.
@@ -289,19 +301,25 @@ Depende de S-1 e do roteador instalado. O contrato com o roteador está no Claud
 - Descrição: Rota `/rede/cadastrar` com HMAC (`NETWORK_PORTAL_KEY`) válido por 10 minutos e login do morador.
 - Aceite: Link adulterado ou vencido é recusado; morador em dia libera um aparelho em dois toques.
 - Dependências: US-036
-- Status: `todo`
+- Status: `doing`
+- SHA: `08329f2`
+- Nota: `POST /api/network/autocadastro` com HMAC (`NETWORK_PORTAL_KEY`, 10 min). Falta a página `/rede/cadastrar`.
 
 ### US-038 Limite de 3 aparelhos
 - Descrição: Trigger e mensagem de erro.
 - Aceite: O 4º aparelho é recusado.
 - Dependências: US-034
-- Status: `todo`
+- Status: `done`
+- SHA: `08329f2`
+- Nota: Trigger `mv_devices_limite` e checagem na rota. Migração 20261202_04.
 
 ### US-039 Chave de autocadastro por morador
 - Descrição: `residents.autocadastro_rede` controlada pelo admin.
 - Aceite: Com a chave desligada o portal recusa aparelhos novos.
 - Dependências: US-037
-- Status: `todo`
+- Status: `doing`
+- SHA: `08329f2`
+- Nota: `residents.autocadastro_rede` protegida por trigger e respeitada pela rota. Falta o botão no painel admin.
 
 ### US-040 Bloqueio de aparelho e morador
 - Descrição: Admin bloqueia pelo painel; listas refletem.
@@ -313,13 +331,17 @@ Depende de S-1 e do roteador instalado. O contrato com o roteador está no Claud
 - Descrição: `POST /api/network/telemetria` a cada 5 minutos, grava `ip_address`, `bytes_mes`, `ultimo_contato` e `network_sessions`.
 - Aceite: Campos preenchidos; token errado retorna 401.
 - Dependências: US-034
-- Status: `todo`
+- Status: `done`
+- SHA: `08329f2`
+- Nota: `POST /api/network/telemetria` com `NETWORK_SYNC_TOKEN`; 401 com token errado.
 
 ### US-042 Alertas de queda e retorno de link
 - Descrição: `POST /api/network/alerta` envia e-mail ao admin.
 - Aceite: E-mail em até 2 minutos.
 - Dependências: US-041
-- Status: `todo`
+- Status: `done`
+- SHA: `08329f2`
+- Nota: `POST /api/network/alerta` envia e-mail (`NETWORK_ALERT_EMAIL`, padrão o remetente). Prazo de 2 min depende do roteador.
 
 ### US-043 Telas Internet e Rede
 - Descrição: Morador: aparelhos, situação, PIX quando suspenso. Admin: por morador (autocadastro, suspender, bloquear, tráfego), situação dos links, CSV com último contato. Remove o formulário de digitar MAC.
@@ -336,20 +358,24 @@ Depende de S-3. Regras de limite dependem de P-4.
 - Descrição: Migração com RLS e restrição de 2 visitantes ativos por unidade.
 - Aceite: Terceiro visitante ativo é recusado pelo banco.
 - Dependências: US-003
-- Status: `todo`
+- Status: `done`
+- SHA: `9939010`
+- Nota: Migração 20261202_06: `visitors`, `visits`, RLS e limite de 2 ativos no banco.
 
 ### US-045 Cadastro de visitante pelo principal
 - Descrição: Nome, documento, telefone e foto do rosto; rota e tela em Minha unidade.
 - Aceite: Só o principal cadastra; segundo morador não.
 - Dependências: US-044, US-029
-- Status: `todo`
+- Status: `doing`
+- SHA: `9939010`
+- Nota: `POST /api/units/:id/visitantes` só para o principal. Falta o envio da foto do visitante e a tela.
 
 ### US-046 Agenda de visitas
 - Descrição: Limites de dias por semana por unidade e um visitante por dia.
 - Aceite: O 3º dia da semana e um 2º visitante no mesmo dia são recusados.
 - Dependências: US-044, P-4
 - Status: `blocked`
-- Nota: Bloqueada por P-4: "2 dias por semana" (site) ou "2 noites de pernoite" (repo).
+- Nota: Bloqueada por P-4: "2 dias por semana" (site) ou "2 noites de pernoite" (repo). Estrutura já no banco (migração 20261202_06) com 2 dias por semana, trocável em `mv_limite_dias_visita_semana()`; segue bloqueada até P-4.
 
 ### US-047 Código de visita e portal de visitantes
 - Descrição: Código válido só no dia; `POST /api/network/visita`; lista de visitantes.
@@ -361,7 +387,9 @@ Depende de S-3. Regras de limite dependem de P-4.
 - Descrição: Validação no banco e na rota; roteador também descarta.
 - Aceite: Tentativa retorna erro.
 - Dependências: US-034
-- Status: `todo`
+- Status: `doing`
+- SHA: `9939010`
+- Nota: Trigger bloqueia MAC de morador em aparelho de visitante. Falta a rota que cadastra aparelho de visitante.
 
 ### US-049 Substituir o modal de visita no `localStorage`
 - Descrição: O botão "Cadastrar visita autorizada" passa a gravar em `visits`.
@@ -378,19 +406,25 @@ Depende de S-4 e da infraestrutura de segurança (servidor local, switch PoE, c�
 - Descrição: Câmera do celular com guia de enquadramento e verificação de qualidade.
 - Aceite: Foto frontal, bem iluminada, sem óculos escuros nem boné; reprovada pede nova.
 - Dependências: -
-- Status: `todo`
+- Status: `doing`
+- SHA: `8ed97d4`
+- Nota: Servidor: `POST /api/biometria/foto` (jpeg/png até 3 MB, consentimento). Falta a captura com guia na tela.
 
 ### US-051 Bucket privado e URL assinada
 - Descrição: Bucket de rostos e evidências privado; URL assinada de curta duração.
 - Aceite: Só agente (token) e admin leem.
 - Dependências: US-001
-- Status: `todo`
+- Status: `done`
+- SHA: `8ed97d4`
+- Nota: Bucket `biometria` privado (migração 20261202_07); só o servidor lê.
 
 ### US-052 Rotas do agente para pessoas e fotos
 - Descrição: `GET /api/seguranca/pessoas.json` e `/fotos/:id` com `SECURITY_AGENT_TOKEN` (moradores ativos e visitantes do dia).
 - Aceite: Token errado retorna 401; lista só traz quem pode entrar.
 - Dependências: US-050, US-051, US-045
-- Status: `todo`
+- Status: `done`
+- SHA: `8ed97d4`
+- Nota: `GET /api/seguranca/pessoas.json` e `/api/seguranca/fotos/:id` com `SECURITY_AGENT_TOKEN`.
 
 ### US-053 Agente local
 - Descrição: Serviço no servidor de segurança que sincroniza a biblioteca de rostos com o Frigate/reconhecimento e envia eventos; só conexões de saída.
@@ -403,13 +437,17 @@ Depende de S-4 e da infraestrutura de segurança (servidor local, switch PoE, c�
 - Descrição: `access_events` e tela do admin por dia.
 - Aceite: Mostra quem entrou e saiu, com porta e sentido.
 - Dependências: US-053
-- Status: `todo`
+- Status: `doing`
+- SHA: `43d94bb`
+- Nota: Tabela `access_events` e `POST /api/seguranca/acessos` (idempotente). Falta a tela do admin.
 
 ### US-055 Remover biometria na saída
 - Descrição: Rotina de saída apaga foto e remove do terminal.
 - Aceite: Foto some do armazenamento e do reconhecimento.
 - Dependências: US-032, US-053
-- Status: `todo`
+- Status: `doing`
+- SHA: `8ed97d4`
+- Nota: A rotina de saída apaga a foto e zera o status. Falta remover do terminal de reconhecimento (US-053).
 
 ## S-6 Câmeras e multas
 
@@ -419,7 +457,9 @@ Depende de S-1 e S-5.
 - Descrição: `security_areas`, `presence_events` e `POST /api/seguranca/presenca`.
 - Aceite: Linha do tempo por área e por pessoa na tela do admin.
 - Dependências: US-053
-- Status: `todo`
+- Status: `doing`
+- SHA: `43d94bb`
+- Nota: `security_areas`, `presence_events` e `POST /api/seguranca/presenca`. Falta a linha do tempo.
 
 ### US-057 Alerta de pessoa não identificada
 - Descrição: Notificação ao admin com a imagem.
@@ -431,13 +471,17 @@ Depende de S-1 e S-5.
 - Descrição: `incidents` e `incident_evidence` com RLS.
 - Aceite: Morador vê só as da própria unidade.
 - Dependências: US-001
-- Status: `todo`
+- Status: `done`
+- SHA: `43d94bb`
+- Nota: Migração 20261202_08: `incidents` e `incident_evidence` com RLS por unidade.
 
 ### US-059 Abrir ocorrência
 - Descrição: Admin abre a partir de um evento, com imagens e trecho de vídeo no bucket privado.
 - Aceite: Evidência ligada à ocorrência.
 - Dependências: US-058, US-051
-- Status: `todo`
+- Status: `doing`
+- SHA: `43d94bb`
+- Nota: `POST /api/ocorrencias` e `/evidencias` (bucket `evidencias` privado). Falta abrir a partir de um evento.
 
 ### US-060 Aviso e contestação
 - Descrição: Morador vê a ocorrência com imagens e contesta pelo app; admin decide.
@@ -456,7 +500,9 @@ Depende de S-1 e S-5.
 - Descrição: Cada abertura de imagem grava em `audit_logs`.
 - Aceite: Linha com quem viu, qual imagem e quando.
 - Dependências: US-027
-- Status: `todo`
+- Status: `done`
+- SHA: `43d94bb`
+- Nota: URL assinada de 60 s e linha em `audit_logs` a cada abertura.
 
 ### US-063 Visitante fora do dia agendado
 - Descrição: Evento de acesso de visitante sem visita no dia gera alerta ao admin e ao principal e abre ocorrência.
@@ -523,7 +569,9 @@ Depende de S-1 e do agente local (S-5). Modelo e regras em `iot/_comum/medicao-p
 - Descrição: `iot_devices`, `iot_meter_points`, `iot_readings`, `iot_consumo_diario`, `utility_tariffs`, `utility_closings`, com RLS.
 - Aceite: Leitura de um ponto aparece só para a unidade dona.
 - Dependências: US-014, US-025
-- Status: `todo`
+- Status: `doing`
+- SHA: `143513c`
+- Nota: Migração 20261202_09: `iot_meter_points`, `iot_readings`, `utility_tariffs`, `utility_closings`. Faltam `iot_devices` e `iot_consumo_diario`.
 
 ### US-072 Rota de leituras e comandos do agente
 - Descrição: `POST /api/iot/leituras` e `GET /api/iot/comandos` com `IOT_AGENT_TOKEN`, idempotentes.
@@ -535,13 +583,17 @@ Depende de S-1 e do agente local (S-5). Modelo e regras em `iot/_comum/medicao-p
 - Descrição: Admin cadastra R$/kWh e R$/m³; fechamento grava a tarifa usada.
 - Aceite: Mudar a tarifa não altera mês fechado.
 - Dependências: US-071
-- Status: `todo`
+- Status: `doing`
+- SHA: `143513c`
+- Nota: `POST /api/consumo/tarifas` (valor digitado pelo admin); fechamento é imutável e guarda a tarifa usada. Falta a tela.
 
 ### US-074 Fechamento mensal
 - Descrição: Rotina à meia-noite do último dia do mês; estima e marca quando faltar leitura.
 - Aceite: Fechamento por ponto com leitura inicial, final, consumo, `estimado` e tarifa.
 - Dependências: US-072, US-073
-- Status: `todo`
+- Status: `doing`
+- SHA: `143513c`
+- Nota: `POST /api/consumo/fechamento` manual, idempotente, estima e marca `estimado`. Falta a rotina automática à meia-noite.
 
 ### US-075 Itens `energia` e `agua` na fatura
 - Descrição: O fechamento gera itens em `invoice_items` da unidade.
@@ -590,9 +642,9 @@ Pode andar em paralelo, exceto onde indicado.
 - Descrição: Apagar `src/lib/asaas.ts`, o link para `localhost:4000` em `localApi.ts` e renomear variáveis do Asaas sem `VITE_`.
 - Aceite: Nenhuma chave de provedor com prefixo `VITE_`.
 - Dependências: US-016
-- Status: `doing`
-- SHA: `5588612, c509bbd`
-- Nota: Feito: `src/lib/asaas.ts` apagado; ambiente do Asaas configurável (`ASAAS_API_URL`); chave aceita como `ASAAS_API_KEY`. Falta: apagar o link para `localhost:4000` em `localApi.ts` (o `PixPaymentModal` ainda usa) e retirar a leitura de `VITE_ASAAS_API_KEY` depois de US-016.
+- Status: `done`
+- SHA: `02c94dd`
+- Nota: Link para `localhost:4000` trocado por proxy do Vite; `VITE_ASAAS_API_KEY` removida.
 ### US-082 Trocar `/api/link-auth-id` por `mv_claim_resident()`
 - Descrição: O front usa a função do banco; a rota sai.
 - Aceite: Vínculo login e cadastro só por e-mail confirmado.
