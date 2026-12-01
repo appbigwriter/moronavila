@@ -16,16 +16,21 @@ Envio = Callable[[dict], str]
 
 
 class Fila:
-    def __init__(self, pasta: str | Path):
+    def __init__(self, pasta: str | Path, maximo: int = 0):
+        """`maximo`: eventos pendentes aceitos (0 = sem limite). Passou disso, `adicionar`
+        recusa (devolve None): melhor perder o excesso do que encher o disco do servidor."""
+        self.maximo = maximo
         self.pasta = Path(pasta)
         self.rejeitados = self.pasta / "rejeitados"
         self.pasta.mkdir(parents=True, exist_ok=True)
         self.rejeitados.mkdir(exist_ok=True)
 
-    def adicionar(self, evento: dict) -> Path:
+    def adicionar(self, evento: dict) -> Path | None:
         destino = self.pasta / f"{evento['ocorrido_em'].replace(':', '')}_{evento['id']}.json"
         if destino.exists():
             return destino  # mesmo evento de novo
+        if self.maximo and len(self.pendentes()) >= self.maximo:
+            return None
         tmp = destino.with_suffix(".tmp")
         tmp.write_text(json.dumps(evento, ensure_ascii=False), encoding="utf-8")
         os.replace(tmp, destino)

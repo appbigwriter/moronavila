@@ -18,6 +18,9 @@ PREFIXO = "acesso_facial_"
 DEFINICOES = {
     "mensagens_frigate_total": ("counter", "Mensagens recebidas do Frigate"),
     "mensagens_frigate_ignoradas_total": ("counter", "Mensagens do Frigate que falharam ao processar"),
+    "mensagens_frigate_limitadas_total": ("counter", "Mensagens do Frigate descartadas por excesso de taxa"),
+    "mensagens_frigate_grandes_total": ("counter", "Mensagens do Frigate descartadas por tamanho"),
+    "eventos_descartados_total": ("counter", "Eventos não gravados porque a fila estava cheia"),
     "eventos_criados_total": ("counter", "Eventos de passagem colocados na fila"),
     "envios_ok_total": ("counter", "Eventos aceitos pelo sistema"),
     "envios_rejeitados_total": ("counter", "Eventos rejeitados em definitivo pelo sistema"),

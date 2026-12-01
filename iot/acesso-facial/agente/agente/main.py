@@ -9,6 +9,7 @@ from datetime import datetime, timezone
 
 from .biblioteca import Biblioteca
 from .evento import montar_evento
+from .entrada import FiltroEntrada
 from .fila import Fila
 from .frigate_mqtt import deteccao_de_mensagem
 from .gravador import FrigateRostosAConfirmar, GravadorEmArquivos
@@ -34,7 +35,11 @@ def main() -> None:
     metricas = Metricas()
     servir(metricas, int(_env("METRICAS_PORTA", "0")), _env("METRICAS_HOST", "127.0.0.1"))
     sistema = Sistema(_env("SISTEMA_URL"), _env("SECURITY_AGENT_TOKEN"))
-    fila = Fila(f"{dados}/fila")
+    try:
+        entrada = FiltroEntrada.do_ambiente(os.environ, metricas)
+        fila = Fila(f"{dados}/fila", int(_env("FILA_MAX", "20000")))
+    except ValueError as e:
+        raise SystemExit(f"Configuração inválida: {e}") from None
     if os.environ.get("GRAVADOR", "frigate") == "arquivos":
         gravador = GravadorEmArquivos(f"{dados}/rostos")
     else:
@@ -64,7 +69,10 @@ def main() -> None:
         with trava:
             for p in passagens:
                 ev = montar_evento(p, pessoas)
-                fila.adicionar(ev)
+                if fila.adicionar(ev) is None:
+                    metricas.incrementar("eventos_descartados_total")
+                    log.error("fila cheia: evento %s descartado", ev["id"], extra={"evento_id": ev["id"]})
+                    continue
                 metricas.incrementar("eventos_criados_total")
                 log.info("evento %s %s %s confirmado=%s", ev["classificacao"],
                          ev["sentido"], ev["camera"], ev["confirmado"],
@@ -80,6 +88,8 @@ def main() -> None:
         # Exceção aqui derrubaria a thread de rede do MQTT e o agente ficaria
         # mudo sem sair do processo: registra e segue com a próxima mensagem.
         metricas.incrementar("mensagens_frigate_total")
+        if not entrada.aceita(msg.payload):
+            return
         try:
             d = deteccao_de_mensagem(msg.payload, mapa)
             if d is not None:
