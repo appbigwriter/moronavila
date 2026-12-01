@@ -236,7 +236,13 @@ r_io3[2] += gnd
 
 j3 = Part("Connector", "Screw_Terminal_01x02", ref="J3", value="Saida 12V",
           footprint="TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-1,5-2-5.08_1x02_P5.08mm_Horizontal")
-j3[1] += v_out
+out_j3 = Net("OUT_J3")   # J3 depois do polyfuse
+# Polyfuse 3 A de manutenção (1812, 16 V ou mais) na saída: curto no cabo da carga.
+f3 = Part("Device", "Polyfuse", ref="F3", value="3A hold 1812 16V",
+          footprint="Fuse:Fuse_1812_4532Metric")
+f3[1] += v_out
+f3[2] += out_j3
+j3[1] += out_j3
 j3[2] += gnd
 c_out = C("10uF 25V", FP_C1210)
 c_out[1] += v_out
@@ -245,8 +251,15 @@ c_out[2] += gnd
 # ============================================================ bateria e shunt
 j2 = Part("Connector", "Screw_Terminal_01x02", ref="J2", value="Pacote 4S2P (B+ B-)",
           footprint="TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-1,5-2-5.08_1x02_P5.08mm_Horizontal")
-j2[1] += vbat_pack
+bat_j2 = Net("BAT_J2")   # J2 antes do fusível
+j2[1] += bat_j2
 j2[2] += gnd
+# Fusível SMD 7,5 A (1812, ex.: Littelfuse 0451 7.5) junto ao J2: protege o
+# cabo e a trilha contra curto no pacote ou na placa, além do BMS.
+f2 = Part("Device", "Fuse", ref="F2", value="7.5A 32V 1812 SMD",
+          footprint="Fuse:Fuse_1812_4532Metric")
+f2[1] += bat_j2
+f2[2] += vbat_pack
 # Shunt Kelvin 4 terminais: 1 e 4 = força, 2 e 3 = sensores.
 rs = Part("Device", "R_Shunt", ref="RS1", value="10m 1% 1W",
           footprint="Resistor_SMD:R_Shunt_Vishay_WSK2512_6332Metric_T1.19mm")

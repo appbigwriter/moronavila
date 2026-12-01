@@ -2,7 +2,7 @@
   (version "D")
   (design
     (source "nobreak.py")
-    (date "11/30/2026 08:08 PM")
+    (date "12/01/2026 01:05 AM")
     (tool "SKiDL (3.0.0)")
     (sheet
       (number 1)
@@ -873,7 +873,7 @@
         (field
           (name "SKiDL Tag") "D10")
         (field
-          (name "SKiDL Line") "nobreak.py:411"))
+          (name "SKiDL Line") "nobreak.py:424"))
       (libsource
         (lib "Diode")
         (part "SS34"))
@@ -897,7 +897,7 @@
         (field
           (name "SKiDL Tag") "D11")
         (field
-          (name "SKiDL Line") "nobreak.py:482"))
+          (name "SKiDL Line") "nobreak.py:495"))
       (libsource
         (lib "Device")
         (part "LED"))
@@ -921,7 +921,7 @@
         (field
           (name "SKiDL Tag") "D12")
         (field
-          (name "SKiDL Line") "nobreak.py:482"))
+          (name "SKiDL Line") "nobreak.py:495"))
       (libsource
         (lib "Device")
         (part "LED"))
@@ -945,7 +945,7 @@
         (field
           (name "SKiDL Tag") "D2")
         (field
-          (name "SKiDL Line") "nobreak.py:286"))
+          (name "SKiDL Line") "nobreak.py:299"))
       (libsource
         (lib "Diode")
         (part "SS34"))
@@ -969,7 +969,7 @@
         (field
           (name "SKiDL Tag") "D3")
         (field
-          (name "SKiDL Line") "nobreak.py:338"))
+          (name "SKiDL Line") "nobreak.py:351"))
       (libsource
         (lib "Diode")
         (part "BAT54W"))
@@ -993,7 +993,7 @@
         (field
           (name "SKiDL Tag") "D4")
         (field
-          (name "SKiDL Line") "nobreak.py:384"))
+          (name "SKiDL Line") "nobreak.py:397"))
       (libsource
         (lib "Device")
         (part "LED"))
@@ -1017,7 +1017,7 @@
         (field
           (name "SKiDL Tag") "D5")
         (field
-          (name "SKiDL Line") "nobreak.py:384"))
+          (name "SKiDL Line") "nobreak.py:397"))
       (libsource
         (lib "Device")
         (part "LED"))
@@ -1089,7 +1089,7 @@
         (field
           (name "SKiDL Tag") "D9")
         (field
-          (name "SKiDL Line") "nobreak.py:408"))
+          (name "SKiDL Line") "nobreak.py:421"))
       (libsource
         (lib "Diode")
         (part "SS34"))
@@ -1122,6 +1122,54 @@
         (tstamps "/"))
       (component_classes)
       (tstamps "c8376089-30f9-5993-9f79-3ca96ebaa282"))
+    (comp
+      (ref "F2")
+      (value "7.5A 32V 1812 SMD")
+      (description "Fuse")
+      (footprint "Fuse:Fuse_1812_4532Metric")
+      (fields
+        (field
+          (name "Description") "Fuse")
+        (field
+          (name "Footprint") "Fuse:Fuse_1812_4532Metric")
+        (field
+          (name "Datasheet"))
+        (field
+          (name "SKiDL Tag") "F2")
+        (field
+          (name "SKiDL Line") "nobreak.py:259"))
+      (libsource
+        (lib "Device")
+        (part "Fuse"))
+      (sheetpath
+        (names "/")
+        (tstamps "/"))
+      (component_classes)
+      (tstamps "ca28ddcd-8ef6-5d51-abce-9da7a8ae6416"))
+    (comp
+      (ref "F3")
+      (value "3A hold 1812 16V")
+      (description "Resettable fuse, polymeric positive temperature coefficient")
+      (footprint "Fuse:Fuse_1812_4532Metric")
+      (fields
+        (field
+          (name "Description") "Resettable fuse, polymeric positive temperature coefficient")
+        (field
+          (name "Footprint") "Fuse:Fuse_1812_4532Metric")
+        (field
+          (name "Datasheet"))
+        (field
+          (name "SKiDL Tag") "F3")
+        (field
+          (name "SKiDL Line") "nobreak.py:241"))
+      (libsource
+        (lib "Device")
+        (part "Polyfuse"))
+      (sheetpath
+        (names "/")
+        (tstamps "/"))
+      (component_classes)
+      (tstamps "296c9e59-f23f-5244-bd68-ee864434cb70"))
     (comp
       (ref "J1")
       (value "Entrada 15V 2A")
@@ -1161,7 +1209,7 @@
         (field
           (name "SKiDL Tag") "J2")
         (field
-          (name "SKiDL Line") "nobreak.py:246"))
+          (name "SKiDL Line") "nobreak.py:252"))
       (libsource
         (lib "Connector")
         (part "Screw_Terminal_01x02"))
@@ -1209,7 +1257,7 @@
         (field
           (name "SKiDL Tag") "J4")
         (field
-          (name "SKiDL Line") "nobreak.py:392"))
+          (name "SKiDL Line") "nobreak.py:405"))
       (libsource
         (lib "Connector_Generic")
         (part "Conn_01x03"))
@@ -1257,7 +1305,7 @@
         (field
           (name "SKiDL Tag") "J6")
         (field
-          (name "SKiDL Line") "nobreak.py:488"))
+          (name "SKiDL Line") "nobreak.py:501"))
       (libsource
         (lib "Connector")
         (part "USB_C_Receptacle_USB2.0_16P"))
@@ -1305,7 +1353,7 @@
         (field
           (name "SKiDL Tag") "L3")
         (field
-          (name "SKiDL Line") "nobreak.py:346"))
+          (name "SKiDL Line") "nobreak.py:359"))
       (libsource
         (lib "Device")
         (part "L"))
@@ -1329,7 +1377,7 @@
         (field
           (name "SKiDL Tag") "L7")
         (field
-          (name "SKiDL Line") "nobreak.py:426"))
+          (name "SKiDL Line") "nobreak.py:439"))
       (libsource
         (lib "Device")
         (part "L"))
@@ -1497,7 +1545,7 @@
         (field
           (name "SKiDL Tag") "Q7")
         (field
-          (name "SKiDL Line") "nobreak.py:316"))
+          (name "SKiDL Line") "nobreak.py:329"))
       (libsource
         (lib "Transistor_FET")
         (part "BSS138"))
@@ -1521,7 +1569,7 @@
         (field
           (name "SKiDL Tag") "Q8")
         (field
-          (name "SKiDL Line") "nobreak.py:330"))
+          (name "SKiDL Line") "nobreak.py:343"))
       (libsource
         (lib "Transistor_FET")
         (part "AO3400A"))
@@ -1545,7 +1593,7 @@
         (field
           (name "SKiDL Tag") "Q9")
         (field
-          (name "SKiDL Line") "nobreak.py:334"))
+          (name "SKiDL Line") "nobreak.py:347"))
       (libsource
         (lib "Transistor_FET")
         (part "AO3400A"))
@@ -2481,7 +2529,7 @@
         (field
           (name "SKiDL Tag") "RS1")
         (field
-          (name "SKiDL Line") "nobreak.py:251"))
+          (name "SKiDL Line") "nobreak.py:264"))
       (libsource
         (lib "Device")
         (part "R_Shunt"))
@@ -2505,7 +2553,7 @@
         (field
           (name "SKiDL Tag") "SW1")
         (field
-          (name "SKiDL Line") "nobreak.py:475"))
+          (name "SKiDL Line") "nobreak.py:488"))
       (libsource
         (lib "Switch")
         (part "SW_Push"))
@@ -2529,7 +2577,7 @@
         (field
           (name "SKiDL Tag") "SW2")
         (field
-          (name "SKiDL Line") "nobreak.py:451"))
+          (name "SKiDL Line") "nobreak.py:464"))
       (libsource
         (lib "Switch")
         (part "SW_Push"))
@@ -2553,7 +2601,7 @@
         (field
           (name "SKiDL Tag") "TP1")
         (field
-          (name "SKiDL Line") "nobreak.py:513"))
+          (name "SKiDL Line") "nobreak.py:526"))
       (libsource
         (lib "Connector")
         (part "TestPoint"))
@@ -2577,7 +2625,7 @@
         (field
           (name "SKiDL Tag") "TP2")
         (field
-          (name "SKiDL Line") "nobreak.py:513"))
+          (name "SKiDL Line") "nobreak.py:526"))
       (libsource
         (lib "Connector")
         (part "TestPoint"))
@@ -2601,7 +2649,7 @@
         (field
           (name "SKiDL Tag") "TP3")
         (field
-          (name "SKiDL Line") "nobreak.py:513"))
+          (name "SKiDL Line") "nobreak.py:526"))
       (libsource
         (lib "Connector")
         (part "TestPoint"))
@@ -2625,7 +2673,7 @@
         (field
           (name "SKiDL Tag") "TP4")
         (field
-          (name "SKiDL Line") "nobreak.py:513"))
+          (name "SKiDL Line") "nobreak.py:526"))
       (libsource
         (lib "Connector")
         (part "TestPoint"))
@@ -2649,7 +2697,7 @@
         (field
           (name "SKiDL Tag") "TP5")
         (field
-          (name "SKiDL Line") "nobreak.py:513"))
+          (name "SKiDL Line") "nobreak.py:526"))
       (libsource
         (lib "Connector")
         (part "TestPoint"))
@@ -2673,7 +2721,7 @@
         (field
           (name "SKiDL Tag") "TP6")
         (field
-          (name "SKiDL Line") "nobreak.py:513"))
+          (name "SKiDL Line") "nobreak.py:526"))
       (libsource
         (lib "Connector")
         (part "TestPoint"))
@@ -2697,7 +2745,7 @@
         (field
           (name "SKiDL Tag") "U1")
         (field
-          (name "SKiDL Line") "nobreak.py:437"))
+          (name "SKiDL Line") "nobreak.py:450"))
       (libsource
         (lib "RF_Module")
         (part "ESP32-C3-WROOM-02"))
@@ -2745,7 +2793,7 @@
         (field
           (name "SKiDL Tag") "U3")
         (field
-          (name "SKiDL Line") "nobreak.py:285"))
+          (name "SKiDL Line") "nobreak.py:298"))
       (libsource
         (lib "Battery_Management")
         (part "BQ24650"))
@@ -2793,7 +2841,7 @@
         (field
           (name "SKiDL Tag") "U5")
         (field
-          (name "SKiDL Line") "nobreak.py:260"))
+          (name "SKiDL Line") "nobreak.py:273"))
       (libsource
         (lib "Sensor_Energy")
         (part "INA226"))
@@ -2841,7 +2889,7 @@
         (field
           (name "SKiDL Tag") "U7")
         (field
-          (name "SKiDL Line") "nobreak.py:414"))
+          (name "SKiDL Line") "nobreak.py:427"))
       (libsource
         (lib "Regulator_Switching")
         (part "AP63203WU"))
@@ -2933,6 +2981,18 @@
         (pintype "INPUT")))
     (net
       (code 2)
+      (name "BAT_J2")
+      (class "Default")
+      (node
+        (ref "F2")
+        (pin "1")
+        (pintype "PASSIVE"))
+      (node
+        (ref "J2")
+        (pin "1")
+        (pintype "PASSIVE")))
+    (net
+      (code 3)
       (name "BOOT_BTN")
       (class "Default")
       (node
@@ -2948,7 +3008,7 @@
         (pin "8")
         (pintype "BIDIRECTIONAL")))
     (net
-      (code 3)
+      (code 4)
       (name "BUCK_OFF")
       (class "Default")
       (node
@@ -2964,7 +3024,7 @@
         (pin "10")
         (pintype "BIDIRECTIONAL")))
     (net
-      (code 4)
+      (code 5)
       (name "CHG_BTST")
       (class "Default")
       (node
@@ -2980,7 +3040,7 @@
         (pin "16")
         (pintype "OUTPUT")))
     (net
-      (code 5)
+      (code 6)
       (name "CHG_DISABLE")
       (class "Default")
       (node
@@ -2996,7 +3056,7 @@
         (pin "3")
         (pintype "BIDIRECTIONAL")))
     (net
-      (code 6)
+      (code 7)
       (name "CHG_HIDRV")
       (class "Default")
       (node
@@ -3008,7 +3068,7 @@
         (pin "15")
         (pintype "OUTPUT")))
     (net
-      (code 7)
+      (code 8)
       (name "CHG_LODRV")
       (class "Default")
       (node
@@ -3020,7 +3080,7 @@
         (pin "13")
         (pintype "OUTPUT")))
     (net
-      (code 8)
+      (code 9)
       (name "CHG_MPPSET")
       (class "Default")
       (node
@@ -3040,7 +3100,7 @@
         (pin "2")
         (pintype "INPUT")))
     (net
-      (code 9)
+      (code 10)
       (name "CHG_PH")
       (class "Default")
       (node
@@ -3064,7 +3124,7 @@
         (pin "14")
         (pintype "INPUT")))
     (net
-      (code 10)
+      (code 11)
       (name "CHG_REGN")
       (class "Default")
       (node
@@ -3080,7 +3140,7 @@
         (pin "12")
         (pintype "OUTPUT")))
     (net
-      (code 11)
+      (code 12)
       (name "CHG_SRP")
       (class "Default")
       (node
@@ -3104,7 +3164,7 @@
         (pin "10")
         (pintype "INPUT")))
     (net
-      (code 12)
+      (code 13)
       (name "CHG_STAT1")
       (class "Default")
       (node
@@ -3116,7 +3176,7 @@
         (pin "3")
         (pintype "OPEN-COLLECTOR")))
     (net
-      (code 13)
+      (code 14)
       (name "CHG_STAT2")
       (class "Default")
       (node
@@ -3128,7 +3188,7 @@
         (pin "5")
         (pintype "OPEN-COLLECTOR")))
     (net
-      (code 14)
+      (code 15)
       (name "CHG_TS")
       (class "Default")
       (node
@@ -3148,7 +3208,7 @@
         (pin "4")
         (pintype "INPUT")))
     (net
-      (code 15)
+      (code 16)
       (name "CHG_VCC")
       (class "Default")
       (node
@@ -3164,7 +3224,7 @@
         (pin "1")
         (pintype "POWER-IN")))
     (net
-      (code 16)
+      (code 17)
       (name "CHG_VFB")
       (class "Default")
       (node
@@ -3184,7 +3244,7 @@
         (pin "8")
         (pintype "INPUT")))
     (net
-      (code 17)
+      (code 18)
       (name "CHG_VREF")
       (class "Default")
       (node
@@ -3212,7 +3272,7 @@
         (pin "7")
         (pintype "INPUT")))
     (net
-      (code 18)
+      (code 19)
       (name "CTL_BAT")
       (class "Default")
       (node
@@ -3228,7 +3288,7 @@
         (pin "3")
         (pintype "INPUT")))
     (net
-      (code 19)
+      (code 20)
       (name "EN_BUCK")
       (class "Default")
       (node
@@ -3240,7 +3300,7 @@
         (pin "5")
         (pintype "INPUT")))
     (net
-      (code 20)
+      (code 21)
       (name "ESP_EN")
       (class "Default")
       (node
@@ -3260,7 +3320,7 @@
         (pin "2")
         (pintype "INPUT")))
     (net
-      (code 21)
+      (code 22)
       (name "FB_BUCK")
       (class "Default")
       (node
@@ -3276,7 +3336,7 @@
         (pin "4")
         (pintype "INPUT")))
     (net
-      (code 22)
+      (code 23)
       (name "GATE_OUT")
       (class "Default")
       (node
@@ -3292,7 +3352,7 @@
         (pin "1")
         (pintype "PASSIVE")))
     (net
-      (code 23)
+      (code 24)
       (name "GND")
       (class "Default")
       (node
@@ -3584,7 +3644,7 @@
         (pin "4")
         (pintype "POWER-IN")))
     (net
-      (code 24)
+      (code 25)
       (name "I2C_SCL")
       (class "Default")
       (node
@@ -3600,7 +3660,7 @@
         (pin "5")
         (pintype "INPUT")))
     (net
-      (code 25)
+      (code 26)
       (name "I2C_SDA")
       (class "Default")
       (node
@@ -3616,7 +3676,7 @@
         (pin "4")
         (pintype "BIDIRECTIONAL")))
     (net
-      (code 26)
+      (code 27)
       (name "INA_ALERT")
       (class "Default")
       (node
@@ -3632,7 +3692,7 @@
         (pin "3")
         (pintype "OPEN-COLLECTOR")))
     (net
-      (code 27)
+      (code 28)
       (name "N$1")
       (class "Default")
       (node
@@ -3644,7 +3704,7 @@
         (pin "6")
         (pintype "PASSIVE")))
     (net
-      (code 28)
+      (code 29)
       (name "N$10")
       (class "Default")
       (node
@@ -3656,7 +3716,7 @@
         (pin "11")
         (pintype "BIDIRECTIONAL")))
     (net
-      (code 29)
+      (code 30)
       (name "N$11")
       (class "Default")
       (node
@@ -3668,7 +3728,7 @@
         (pin "2")
         (pintype "PASSIVE")))
     (net
-      (code 30)
+      (code 31)
       (name "N$12")
       (class "Default")
       (node
@@ -3680,7 +3740,7 @@
         (pin "12")
         (pintype "BIDIRECTIONAL")))
     (net
-      (code 31)
+      (code 32)
       (name "N$13")
       (class "Default")
       (node
@@ -3692,7 +3752,7 @@
         (pin "2")
         (pintype "PASSIVE")))
     (net
-      (code 32)
+      (code 33)
       (name "N$14")
       (class "Default")
       (node
@@ -3704,7 +3764,7 @@
         (pin "1")
         (pintype "PASSIVE")))
     (net
-      (code 33)
+      (code 34)
       (name "N$15")
       (class "Default")
       (node
@@ -3716,7 +3776,7 @@
         (pin "1")
         (pintype "PASSIVE")))
     (net
-      (code 34)
+      (code 35)
       (name "N$16")
       (class "Default")
       (node
@@ -3728,7 +3788,7 @@
         (pin "13")
         (pintype "BIDIRECTIONAL")))
     (net
-      (code 35)
+      (code 36)
       (name "N$17")
       (class "Default")
       (node
@@ -3740,7 +3800,7 @@
         (pin "14")
         (pintype "BIDIRECTIONAL")))
     (net
-      (code 36)
+      (code 37)
       (name "N$2")
       (class "Default")
       (node
@@ -3752,7 +3812,7 @@
         (pin "5")
         (pintype "OUTPUT")))
     (net
-      (code 37)
+      (code 38)
       (name "N$3")
       (class "Default")
       (node
@@ -3764,7 +3824,7 @@
         (pin "5")
         (pintype "OUTPUT")))
     (net
-      (code 38)
+      (code 39)
       (name "N$4")
       (class "Default")
       (node
@@ -3776,7 +3836,7 @@
         (pin "2")
         (pintype "PASSIVE")))
     (net
-      (code 39)
+      (code 40)
       (name "N$5")
       (class "Default")
       (node
@@ -3788,7 +3848,7 @@
         (pin "2")
         (pintype "PASSIVE")))
     (net
-      (code 40)
+      (code 41)
       (name "N$6")
       (class "Default")
       (node
@@ -3800,7 +3860,7 @@
         (pin "2")
         (pintype "PASSIVE")))
     (net
-      (code 41)
+      (code 42)
       (name "N$7")
       (class "Default")
       (node
@@ -3812,7 +3872,7 @@
         (pin "6")
         (pintype "PASSIVE")))
     (net
-      (code 42)
+      (code 43)
       (name "N$8")
       (class "Default")
       (node
@@ -3824,7 +3884,7 @@
         (pin "16")
         (pintype "BIDIRECTIONAL")))
     (net
-      (code 43)
+      (code 44)
       (name "N$9")
       (class "Default")
       (node
@@ -3836,7 +3896,7 @@
         (pin "7")
         (pintype "BIDIRECTIONAL")))
     (net
-      (code 44)
+      (code 45)
       (name "NTC_ADC")
       (class "Default")
       (node
@@ -3856,7 +3916,19 @@
         (pin "18")
         (pintype "BIDIRECTIONAL")))
     (net
-      (code 45)
+      (code 46)
+      (name "OUT_J3")
+      (class "Default")
+      (node
+        (ref "F3")
+        (pin "2")
+        (pintype "PASSIVE"))
+      (node
+        (ref "J3")
+        (pin "1")
+        (pintype "PASSIVE")))
+    (net
+      (code 47)
       (name "OUT_OFF_PWM")
       (class "Default")
       (node
@@ -3872,7 +3944,7 @@
         (pin "15")
         (pintype "BIDIRECTIONAL")))
     (net
-      (code 46)
+      (code 48)
       (name "PUMP_A")
       (class "Default")
       (node
@@ -3888,7 +3960,7 @@
         (pin "2")
         (pintype "PASSIVE")))
     (net
-      (code 47)
+      (code 49)
       (name "PUMP_B")
       (class "Default")
       (node
@@ -3908,7 +3980,7 @@
         (pin "1")
         (pintype "PASSIVE")))
     (net
-      (code 48)
+      (code 50)
       (name "Q4_BASE")
       (class "Default")
       (node
@@ -3924,7 +3996,7 @@
         (pin "2")
         (pintype "PASSIVE")))
     (net
-      (code 49)
+      (code 51)
       (name "Q5_BASE")
       (class "Default")
       (node
@@ -3936,7 +4008,7 @@
         (pin "2")
         (pintype "PASSIVE")))
     (net
-      (code 50)
+      (code 52)
       (name "SHUNT_N")
       (class "Default")
       (node
@@ -3952,7 +4024,7 @@
         (pin "9")
         (pintype "INPUT")))
     (net
-      (code 51)
+      (code 53)
       (name "SHUNT_P")
       (class "Default")
       (node
@@ -3968,7 +4040,7 @@
         (pin "10")
         (pintype "INPUT")))
     (net
-      (code 52)
+      (code 54)
       (name "SW_3V3")
       (class "Default")
       (node
@@ -3984,7 +4056,7 @@
         (pin "5")
         (pintype "OUTPUT")))
     (net
-      (code 53)
+      (code 55)
       (name "SW_BUCK")
       (class "Default")
       (node
@@ -4000,7 +4072,7 @@
         (pin "2")
         (pintype "POWER-OUT")))
     (net
-      (code 54)
+      (code 56)
       (name "USB_D+")
       (class "Default")
       (node
@@ -4016,7 +4088,7 @@
         (pin "2")
         (pintype "PASSIVE")))
     (net
-      (code 55)
+      (code 57)
       (name "USB_D-")
       (class "Default")
       (node
@@ -4032,7 +4104,7 @@
         (pin "2")
         (pintype "PASSIVE")))
     (net
-      (code 56)
+      (code 58)
       (name "USB_VBUS")
       (class "Default")
       (node
@@ -4052,7 +4124,7 @@
         (pin "B9")
         (pintype "PASSIVE")))
     (net
-      (code 57)
+      (code 59)
       (name "VBAT")
       (class "Default")
       (node
@@ -4108,19 +4180,19 @@
         (pin "1")
         (pintype "POWER-IN")))
     (net
-      (code 58)
+      (code 60)
       (name "VBAT_PACK")
       (class "Default")
       (node
-        (ref "J2")
-        (pin "1")
+        (ref "F2")
+        (pin "2")
         (pintype "PASSIVE"))
       (node
         (ref "RS1")
         (pin "4")
         (pintype "PASSIVE")))
     (net
-      (code 59)
+      (code 61)
       (name "VIN")
       (class "Default")
       (node
@@ -4164,7 +4236,7 @@
         (pin "3")
         (pintype "POWER-IN")))
     (net
-      (code 60)
+      (code 62)
       (name "VIN_CHG")
       (class "Default")
       (node
@@ -4188,7 +4260,7 @@
         (pin "1")
         (pintype "PASSIVE")))
     (net
-      (code 61)
+      (code 63)
       (name "VIN_RAW")
       (class "Default")
       (node
@@ -4204,7 +4276,7 @@
         (pin "1")
         (pintype "PASSIVE")))
     (net
-      (code 62)
+      (code 64)
       (name "VIN_SENSE")
       (class "Default")
       (node
@@ -4224,7 +4296,7 @@
         (pin "17")
         (pintype "BIDIRECTIONAL")))
     (net
-      (code 63)
+      (code 65)
       (name "VSYS")
       (class "Default")
       (node
@@ -4252,7 +4324,7 @@
         (pin "3")
         (pintype "POWER-IN")))
     (net
-      (code 64)
+      (code 66)
       (name "V_BUCK")
       (class "Default")
       (node
@@ -4292,7 +4364,7 @@
         (pin "1")
         (pintype "POWER-IN")))
     (net
-      (code 65)
+      (code 67)
       (name "V_BUS")
       (class "Default")
       (node
@@ -4352,7 +4424,7 @@
         (pin "6")
         (pintype "INPUT")))
     (net
-      (code 66)
+      (code 68)
       (name "V_OUT")
       (class "Default")
       (node
@@ -4360,7 +4432,7 @@
         (pin "1")
         (pintype "PASSIVE"))
       (node
-        (ref "J3")
+        (ref "F3")
         (pin "1")
         (pintype "PASSIVE"))
       (node

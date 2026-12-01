@@ -21,6 +21,8 @@ laranja: carregando,D4,LED_0603_1608Metric,,
 verde: carga completa,D5,LED_0603_1608Metric,,
 1N4148W,"D7,D8",D_SOD-123,,
 3A hold 1812,F1,Fuse_1812_4532Metric,,
+7.5A 32V 1812 SMD,F2,Fuse_1812_4532Metric,,
+3A hold 1812 16V,F3,Fuse_1812_4532Metric,,
 Entrada 15V 2A,J1,BarrelJack_Horizontal,,soldar a mao (THT)
 Pacote 4S2P (B+ B-),J2,"TerminalBlock_Phoenix_MKDS-1,5-2-5.08_1x02_P5.08mm_Horizontal",,soldar a mao (THT)
 Saida 12V,J3,"TerminalBlock_Phoenix_MKDS-1,5-2-5.08_1x02_P5.08mm_Horizontal",,soldar a mao (THT)

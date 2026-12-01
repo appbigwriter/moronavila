@@ -62,6 +62,9 @@ nobreak = SchLib(tool=SKIDL).add_parts(*[
         Part(**{ 'name':'1N4148W', 'dest':TEMPLATE, 'tool':SKIDL, 'aliases':Alias({'1N4148W'}), 'ref_prefix':'D', 'fplist':['Diode_THT:D_DO-41_SOD81_P10.16mm_Horizontal', 'Diode_SMD:D_SOD-123'], 'footprint':'Diode_SMD:D_SOD-123', 'keywords':'diode', 'description':'75V 0.15A Fast Switching Diode, SOD-123', 'datasheet':'https://www.vishay.com/docs/85748/1n4148w.pdf', 'pins':[
             Pin(num='1',name='K',func=pin_types.PASSIVE,unit=1),
             Pin(num='2',name='A',func=pin_types.PASSIVE,unit=1)], 'unit_defs':[] }),
+        Part(**{ 'name':'Fuse', 'dest':TEMPLATE, 'tool':SKIDL, 'aliases':Alias({'Fuse'}), 'ref_prefix':'F', 'fplist':[''], 'footprint':'Fuse:Fuse_1812_4532Metric', 'keywords':'fuse', 'description':'Fuse', 'datasheet':'', 'pins':[
+            Pin(num='1',func=pin_types.PASSIVE,unit=1),
+            Pin(num='2',func=pin_types.PASSIVE,unit=1)], 'unit_defs':[] }),
         Part(**{ 'name':'R_Shunt', 'dest':TEMPLATE, 'tool':SKIDL, 'aliases':Alias({'R_Shunt'}), 'ref_prefix':'R', 'fplist':[''], 'footprint':'Resistor_SMD:R_Shunt_Vishay_WSK2512_6332Metric_T1.19mm', 'keywords':'R res shunt resistor', 'description':'Shunt resistor with Kelvin connections', 'datasheet':'', 'pins':[
             Pin(num='1',func=pin_types.PASSIVE,unit=1),
             Pin(num='2',func=pin_types.PASSIVE,unit=1),

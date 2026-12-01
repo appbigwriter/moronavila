@@ -55,7 +55,7 @@ Nota sobre Q3: com o ESP32 travado ou desligado, a saída **fica ligada** (prior
 | J1 | P4 fêmea + borne (entrada 15 V) | |
 | J2 | Borne/XT30 para o pacote (B+, B−) + 2 vias do NTC | |
 | J3 | P4 macho + borne (saída 12 V) | |
-| F1 | Polyfuse 3 A na entrada; fusível 5 A no pacote | `Device:Polyfuse` |
+| F1, F2, F3 | F1: polyfuse 3 A na entrada. F2: fusível SMD 7,5 A no J2 (pacote). F3: polyfuse 3 A na saída J3 | `Device:Polyfuse`, `Device:Fuse` |
 
 ## 4. Autonomia e dimensionamento
 

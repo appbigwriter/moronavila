@@ -48,7 +48,9 @@ FIXAS = {
     "U6": (54.5, 30.0, 0),
     "J3": ("dir", 29.5, 270),         # saída 12 V
     "J2": ("dir", 45.0, 270),         # pacote
-    "RS1": (62.5, 45.5, 0),           # shunt Kelvin junto do J2
+    "F2": (66.5, 45.5, 270),          # fusível do pacote, entre o shunt e o J2
+    "F3": (65.4, 29.5, 0),            # polyfuse da saída, entre Q3 e o J3
+    "RS1": (59.8, 45.5, 0),           # shunt Kelvin junto do J2
     "U5": (62.0, 39.0, 0),            # INA226
     "J4": ("baixo", 72.0, 0),         # NTC: longe do carregador e do buck
     "J6": ("baixo", 57.0, 0),         # USB-C, boca na borda de baixo
@@ -81,8 +83,10 @@ LIGACOES_POTENCIA = [
     (("Q1", "2"), ("Q3", "1"), 2.5, [(51.5, 19.6), (49.0, 19.6)]),
     # fontes de Q2 (esquerda) contornam Q3 pela esquerda (o gate de Q3 fica embaixo)
     (("Q2", "2"), ("Q3", "1"), 2.5, [(46.0, 29.68), (46.0, 21.53)]),
-    (("Q3", "5"), ("J3", "1"), 2.5),
-    (("J2", "1"), ("RS1", "4"), 2.5),
+    (("Q3", "5"), ("F3", "1"), 2.5),
+    (("F3", "2"), ("J3", "1"), 2.5),
+    (("J2", "1"), ("F2", "1"), 2.5),
+    (("F2", "2"), ("RS1", "4"), 2.5),
     (("RS1", "1"), ("Q2", "5"), 2.5),
     (("R_SNS", "2"), ("Q2", "5"), 1.5),
     (("D2", "1"), ("Q8", "3"), 1.5),
