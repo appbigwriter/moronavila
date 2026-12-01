@@ -13,7 +13,6 @@ export default defineConfig(({mode}) => {
           manualChunks(id) {
             if (!id.includes('node_modules')) return;
 
-            if (id.includes('sip.js')) return 'softphone-vendor';
             if (id.includes('@supabase')) return 'supabase-vendor';
             if (id.includes('react') || id.includes('scheduler')) return 'react-vendor';
             if (id.includes('lucide-react') || id.includes('motion')) return 'ui-vendor';

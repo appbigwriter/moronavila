@@ -1,13 +1,7 @@
-import React, { useEffect, useMemo, useState } from 'react';
-import { Users, CreditCard, Wrench, LayoutDashboard, CheckCircle2, AlertCircle, Wifi, Droplets, Plus, MessageSquare, X, Trello, Bed, PhoneCall, Eye } from 'lucide-react';
+import React, { useMemo, useState } from 'react';
+import { Users, CreditCard, Wrench, LayoutDashboard, CheckCircle2, AlertCircle, Wifi, Droplets, Plus, MessageSquare, X, Trello, Bed, Eye } from 'lucide-react';
 import { Payment, MaintenanceRequest, Resident, Room, PaymentStatus, MaintenanceStatus, LaundrySchedule, UserRole, RoomType } from '../types';
 import { createMaintenanceRequest, createComplaint } from '../lib/database';
-import {
-    fetchSoftphoneHealth,
-    fetchSoftphoneRollout,
-    type SoftphoneHealthResponse,
-    type SoftphoneRolloutResponse
-} from '../modules/softphone/api';
 
 interface DashboardViewProps {
     payments: Payment[];
@@ -56,8 +50,6 @@ export function DashboardView({
 
     const [showComplaintModal, setShowComplaintModal] = useState(false);
     const [showRepairModal, setShowRepairModal] = useState(false);
-    const [softphoneRollout, setSoftphoneRollout] = useState<SoftphoneRolloutResponse | null>(null);
-    const [softphoneHealth, setSoftphoneHealth] = useState<SoftphoneHealthResponse | null>(null);
 
     // Form states
     const [repairTitle, setRepairTitle] = useState('');
@@ -68,32 +60,14 @@ export function DashboardView({
     const [complaintAnon, setComplaintAnon] = useState(false);
     const [isSubmitting, setIsSubmitting] = useState(false);
 
-    useEffect(() => {
-        if (!isAdmin) return;
-
-        fetchSoftphoneRollout()
-            .then((data) => setSoftphoneRollout(data))
-            .catch(() => setSoftphoneRollout(null));
-        fetchSoftphoneHealth()
-            .then((data) => setSoftphoneHealth(data))
-            .catch(() => setSoftphoneHealth(null));
-    }, [isAdmin]);
-
     const stats = useMemo(() => {
         const myPayments = payments.filter(p => isAdmin || p.resident_id === currentUser.id);
         const myMaintenance = maintenance.filter(m => isAdmin || m.room_id === currentUser.room_id);
         const totalPayments = myPayments.reduce((acc, p) => acc + Number(p.amount), 0);
         const pendingPayments = myPayments.filter(p => p.status !== PaymentStatus.PAID).length;
         const openMaintenance = myMaintenance.filter(m => m.status === MaintenanceStatus.OPEN).length;
-        const eligibleResidents = residents.filter(r => r.role === UserRole.RESIDENT && r.habilitado !== false);
         const internetEnabled = residents.filter(r => r.habilitado !== false && r.internet_active).length;
         const internetBlocked = residents.filter(r => r.habilitado !== false && !r.internet_active).length;
-        const softphoneEnabled = eligibleResidents.filter(r => r.softphone_enabled !== false).length;
-        const softphoneProvisioned = eligibleResidents.filter(r => r.softphone_enabled !== false && Boolean(r.softphone_extension)).length;
-        const softphoneReadyOnNetwork = eligibleResidents.filter(r => r.softphone_enabled !== false && Boolean(r.softphone_extension) && r.internet_active).length;
-        const softphoneMissingExtension = eligibleResidents.filter(r => r.softphone_enabled !== false && !r.softphone_extension).length;
-        const softphoneBlockedByInternet = eligibleResidents.filter(r => r.softphone_enabled !== false && !r.internet_active).length;
-        const softphoneDisabled = residents.filter(r => r.role === UserRole.RESIDENT && (r.habilitado === false || r.softphone_enabled === false)).length;
         const residentBlocked = residents.filter(r => r.role === UserRole.RESIDENT && r.habilitado === false).length;
         const today = new Date().toISOString().split('T')[0];
         const todaysLaundry = laundrySchedules.filter(l => l.date === today).length;
@@ -107,66 +81,12 @@ export function DashboardView({
             totalResidents: residents.length,
             internetEnabled,
             internetBlocked,
-            softphoneEnabled,
-            softphoneProvisioned,
-            softphoneReadyOnNetwork,
-            softphoneMissingExtension,
-            softphoneBlockedByInternet,
-            softphoneDisabled,
             residentBlocked,
             todaysLaundry,
             myTodaysLaundry,
             totalAvailableBeds
         };
     }, [payments, maintenance, residents, laundrySchedules, currentUser, isAdmin, rooms]);
-
-    const softphoneStats = {
-        enabled: softphoneRollout?.summary.enabled ?? stats.softphoneEnabled,
-        provisioned: softphoneRollout
-            ? softphoneRollout.items.filter((item) => Boolean(item.extension)).length
-            : stats.softphoneProvisioned,
-        ready: softphoneRollout?.summary.ready ?? stats.softphoneReadyOnNetwork,
-        missingExtension: softphoneRollout?.summary.missingExtension ?? stats.softphoneMissingExtension,
-        blockedByInternet: softphoneRollout?.summary.internetInactive ?? stats.softphoneBlockedByInternet,
-        disabled: softphoneRollout?.summary.disabled ?? stats.softphoneDisabled,
-        residentBlocked: softphoneRollout?.summary.residentDisabled ?? stats.residentBlocked,
-        blockedWithReason: softphoneRollout?.summary.blockedWithReason ?? 0,
-        blockedWithoutReason: softphoneRollout?.summary.blockedWithoutReason ?? 0,
-        eligibilityReview: softphoneRollout?.summary.eligibilityReview ?? 0,
-        missingMac: softphoneRollout?.summary.missingMac ?? residents.filter(
-            (resident) => resident.role === UserRole.RESIDENT && resident.habilitado !== false && !resident.mac_address
-        ).length,
-    };
-    const softphoneStatsSourceLabel = softphoneRollout?.generatedAt
-        ? `Resumo consolidado em ${new Date(softphoneRollout.generatedAt).toLocaleString('pt-BR')}`
-        : 'Resumo em fallback local';
-    const topBlockedReasons = softphoneRollout?.summary.topBlockedReasons?.length
-        ? softphoneRollout.summary.topBlockedReasons.slice(0, 3).map((item) => [item.reason, item.count] as const)
-        : softphoneRollout?.items
-            ? Object.entries(
-                softphoneRollout.items.reduce<Record<string, number>>((accumulator, item) => {
-                    if (!item.motivoBloqueio) return accumulator;
-                    accumulator[item.motivoBloqueio] = (accumulator[item.motivoBloqueio] || 0) + 1;
-                    return accumulator;
-                }, {})
-            )
-                .sort((left, right) => right[1] - left[1])
-                .slice(0, 3)
-            : [];
-    const topPolicyWarnings = softphoneRollout?.summary.topPolicyWarnings?.length
-        ? softphoneRollout.summary.topPolicyWarnings.slice(0, 3).map((item) => [item.warning, item.count] as const)
-        : softphoneRollout?.items
-            ? Object.entries(
-                softphoneRollout.items.reduce<Record<string, number>>((accumulator, item) => {
-                    item.policyWarnings?.forEach((warning) => {
-                        accumulator[warning] = (accumulator[warning] || 0) + 1;
-                    });
-                    return accumulator;
-                }, {})
-            )
-                .sort((left, right) => right[1] - left[1])
-                .slice(0, 3)
-            : [];
 
     const handleCreateRepair = async (e: React.FormEvent) => {
         e.preventDefault();
@@ -438,140 +358,6 @@ export function DashboardView({
                             <span className="text-xs font-bold text-slate-500 uppercase tracking-widest ml-2">Moradores Online</span>
                         </div>
                     </div>
-
-                    {isAdmin && (
-                        <div className="bento-card border-indigo-500/20 bg-indigo-500/5">
-                            <div className="flex items-center justify-between mb-6">
-                                <div>
-                                    <p className="text-[10px] font-black text-indigo-500 uppercase tracking-[0.3em] mb-2">Rollout Softphone</p>
-                                    <h4 className="text-2xl font-black text-white tracking-tight">Prontidão dos moradores</h4>
-                                </div>
-                                <div className="p-3 rounded-2xl bg-indigo-500/10 text-indigo-400 border border-indigo-500/20">
-                                    <PhoneCall size={22} />
-                                </div>
-                            </div>
-
-                            <div className="grid grid-cols-3 gap-3 mb-6">
-                                <div className="rounded-2xl border border-slate-800 bg-slate-950/60 p-4">
-                                    <div className="text-[9px] font-black uppercase tracking-widest text-slate-500">Habilitados</div>
-                                    <div className="mt-2 text-2xl font-black text-white">{softphoneStats.enabled}</div>
-                                </div>
-                                <div className="rounded-2xl border border-slate-800 bg-slate-950/60 p-4">
-                                    <div className="text-[9px] font-black uppercase tracking-widest text-slate-500">Com Ramal</div>
-                                    <div className="mt-2 text-2xl font-black text-white">{softphoneStats.provisioned}</div>
-                                </div>
-                                <div className="rounded-2xl border border-slate-800 bg-slate-950/60 p-4">
-                                    <div className="text-[9px] font-black uppercase tracking-widest text-slate-500">Prontos</div>
-                                    <div className="mt-2 text-2xl font-black text-white">{softphoneStats.ready}</div>
-                                </div>
-                            </div>
-
-                            <div className="space-y-3">
-                                <div className="rounded-2xl border border-slate-800 bg-slate-950/60 p-4 text-sm text-slate-300">
-                                            Prontos = morador habilitado, softphone habilitado, ramal definido e internet ativa.
-                                </div>
-                                <div className="rounded-2xl border border-slate-800 bg-slate-950/60 p-4 text-xs text-slate-400">
-                                    {softphoneStatsSourceLabel}
-                                </div>
-                                {!softphoneRollout?.generatedAt && (
-                                    <div className="rounded-2xl border border-amber-500/20 bg-amber-500/10 p-4 text-sm text-amber-100">
-                                        O card esta em fallback local. Confira a aba de Internet e o endpoint `/api/softphone/rollout` para validar o resumo consolidado.
-                                    </div>
-                                )}
-                                <div className="rounded-2xl border border-slate-800 bg-slate-950/60 p-4 text-sm text-slate-300">
-                                    Porta: <span className="font-black text-white">{softphoneHealth?.door.mode || 'none'}</span>
-                                    {' '}|{' '}
-                                    {softphoneHealth?.door.configured
-                                        ? softphoneHealth.door.dtmf
-                                            ? `DTMF ${softphoneHealth.door.dtmf}`
-                                            : softphoneHealth.door.label
-                                        : 'Aguardando configuracao'}
-                                </div>
-                                <div className="grid grid-cols-2 gap-3 sm:grid-cols-8">
-                                    <div className="rounded-2xl border border-amber-500/10 bg-amber-500/5 p-3">
-                                        <div className="text-[9px] font-black uppercase tracking-widest text-amber-300">Sem Ramal</div>
-                                        <div className="mt-2 text-xl font-black text-white">{softphoneStats.missingExtension}</div>
-                                    </div>
-                                    <div className="rounded-2xl border border-sky-500/10 bg-sky-500/5 p-3">
-                                        <div className="text-[9px] font-black uppercase tracking-widest text-sky-300">Internet</div>
-                                        <div className="mt-2 text-xl font-black text-white">{softphoneStats.blockedByInternet}</div>
-                                    </div>
-                                    <div className="rounded-2xl border border-slate-700 bg-slate-900/60 p-3">
-                                        <div className="text-[9px] font-black uppercase tracking-widest text-slate-400">Desativados</div>
-                                        <div className="mt-2 text-xl font-black text-white">{softphoneStats.disabled}</div>
-                                    </div>
-                                    <div className="rounded-2xl border border-rose-500/10 bg-rose-500/5 p-3">
-                                        <div className="text-[9px] font-black uppercase tracking-widest text-rose-300">Bloqueados</div>
-                                        <div className="mt-2 text-xl font-black text-white">{softphoneStats.residentBlocked}</div>
-                                    </div>
-                                    <div className="rounded-2xl border border-fuchsia-500/10 bg-fuchsia-500/5 p-3">
-                                        <div className="text-[9px] font-black uppercase tracking-widest text-fuchsia-300">Com Motivo</div>
-                                        <div className="mt-2 text-xl font-black text-white">{softphoneStats.blockedWithReason}</div>
-                                    </div>
-                                    <div className="rounded-2xl border border-orange-500/10 bg-orange-500/5 p-3">
-                                        <div className="text-[9px] font-black uppercase tracking-widest text-orange-300">Sem Motivo</div>
-                                        <div className="mt-2 text-xl font-black text-white">{softphoneStats.blockedWithoutReason}</div>
-                                    </div>
-                                    <div className="rounded-2xl border border-cyan-500/10 bg-cyan-500/5 p-3">
-                                        <div className="text-[9px] font-black uppercase tracking-widest text-cyan-300">Revisao</div>
-                                        <div className="mt-2 text-xl font-black text-white">{softphoneStats.eligibilityReview}</div>
-                                    </div>
-                                    <div className="rounded-2xl border border-violet-500/10 bg-violet-500/5 p-3">
-                                        <div className="text-[9px] font-black uppercase tracking-widest text-violet-300">Sem MAC</div>
-                                        <div className="mt-2 text-xl font-black text-white">{softphoneStats.missingMac}</div>
-                                    </div>
-                                </div>
-                                {topBlockedReasons.length > 0 && (
-                                    <div className="rounded-2xl border border-rose-500/10 bg-rose-500/5 p-4 text-sm text-rose-100">
-                                        <div className="text-[10px] font-black uppercase tracking-[0.2em] text-rose-300">
-                                            Motivos de bloqueio
-                                        </div>
-                                        <div className="mt-3 space-y-2">
-                                            {topBlockedReasons.map(([reason, count]) => (
-                                                <div key={reason} className="flex items-center justify-between gap-3">
-                                                    <span className="truncate text-rose-50">{reason}</span>
-                                                    <span className="rounded-full bg-rose-500/10 px-2 py-1 text-[10px] font-black uppercase tracking-widest text-rose-200">
-                                                        {count}
-                                                    </span>
-                                                </div>
-                                            ))}
-                                        </div>
-                                    </div>
-                                )}
-                                {topPolicyWarnings.length > 0 && (
-                                    <div className="rounded-2xl border border-cyan-500/10 bg-cyan-500/5 p-4 text-sm text-cyan-100">
-                                        <div className="text-[10px] font-black uppercase tracking-[0.2em] text-cyan-300">
-                                            Alertas de elegibilidade
-                                        </div>
-                                        <div className="mt-3 space-y-2">
-                                            {topPolicyWarnings.map(([warning, count]) => (
-                                                <div key={warning} className="flex items-center justify-between gap-3">
-                                                    <span className="truncate text-cyan-50">{warning}</span>
-                                                    <span className="rounded-full bg-cyan-500/10 px-2 py-1 text-[10px] font-black uppercase tracking-widest text-cyan-200">
-                                                        {count}
-                                                    </span>
-                                                </div>
-                                            ))}
-                                        </div>
-                                    </div>
-                                )}
-                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                                    <button
-                                        onClick={() => setActiveTab('internet')}
-                                        className="w-full rounded-2xl border border-indigo-500/20 bg-indigo-500/10 px-4 py-3 text-xs font-black uppercase tracking-widest text-indigo-300 transition hover:bg-indigo-500/20"
-                                    >
-                                        Abrir painel tecnico
-                                    </button>
-                                    <button
-                                        onClick={() => setActiveTab('residents')}
-                                        className="w-full rounded-2xl border border-slate-700 bg-slate-950/60 px-4 py-3 text-xs font-black uppercase tracking-widest text-slate-200 transition hover:border-slate-500"
-                                    >
-                                        Abrir moradores
-                                    </button>
-                                </div>
-                            </div>
-                        </div>
-                    )}
 
                     <div className="bento-card border-rose-500/20 bg-rose-600/5 flex items-center justify-between">
                         <div>

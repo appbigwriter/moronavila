@@ -18,19 +18,11 @@ interface ResidentsViewProps {
     onOpenResidentProfile?: (resident: Resident) => void;
 }
 
-type SoftphoneFilter =
-    | 'all'
-    | 'ready'
-    | 'missing-extension'
-    | 'disabled'
-    | 'resident-disabled'
-    | 'missing-mac';
+type ResidentFilter = 'all' | 'resident-disabled' | 'missing-mac';
 
-function getSoftphoneBadge(resident: Resident) {
+function getResidentBadge(resident: Resident) {
     if (resident.role !== UserRole.RESIDENT) return { label: 'Administrativo', className: 'bg-indigo-100 text-indigo-700' };
     if (resident.habilitado === false) return { label: resident.status === 'Pendente' ? 'Pendente' : 'Bloqueado', className: 'bg-rose-100 text-rose-700' };
-    if (resident.softphone_enabled === false) return { label: 'Desativado', className: 'bg-slate-100 text-slate-600' };
-    if (!resident.softphone_extension) return { label: 'Sem ramal', className: 'bg-amber-100 text-amber-700' };
     if (!resident.internet_active) return { label: 'Internet inativa', className: 'bg-sky-100 text-sky-700' };
     if (!resident.mac_address) return { label: 'Sem MAC', className: 'bg-violet-100 text-violet-700' };
     return { label: 'Pronto', className: 'bg-emerald-100 text-emerald-700' };
@@ -39,7 +31,7 @@ function getSoftphoneBadge(resident: Resident) {
 export function ResidentsView({ residents, isAdmin, currentUser, onRefresh, initialModal, onOpenResidentProfile }: ResidentsViewProps) {
     const [activeTab, setActiveTab] = useState<'residents' | 'candidates'>('residents');
     const [searchTerm, setSearchTerm] = useState('');
-    const [softphoneFilter, setSoftphoneFilter] = useState<SoftphoneFilter>('all');
+    const [residentFilter, setResidentFilter] = useState<ResidentFilter>('all');
     const [editingResident, setEditingResident] = useState<Resident | null>(null);
     const [showAddModal, setShowAddModal] = useState(false);
     const [showAdminModal, setShowAdminModal] = useState(false);
@@ -50,9 +42,6 @@ export function ResidentsView({ residents, isAdmin, currentUser, onRefresh, init
     const [newPassword, setNewPassword] = useState('');
     const [newPhone, setNewPhone] = useState('');
     const [newEntryDate, setNewEntryDate] = useState(new Date().toISOString().split('T')[0]);
-    const [newSoftphoneExtension, setNewSoftphoneExtension] = useState('');
-    const [newSoftphoneDisplayName, setNewSoftphoneDisplayName] = useState('');
-    const [newSoftphoneEnabled, setNewSoftphoneEnabled] = useState(true);
     const [newHabilitado, setNewHabilitado] = useState(true);
     const [newMotivoBloqueio, setNewMotivoBloqueio] = useState('');
     const [newCpf, setNewCpf] = useState('');
@@ -90,13 +79,7 @@ export function ResidentsView({ residents, isAdmin, currentUser, onRefresh, init
                 resident.email.toLowerCase().includes(searchTerm.toLowerCase());
             if (!matchesSearch) return false;
             if (activeTab !== 'residents') return true;
-            switch (softphoneFilter) {
-                case 'ready':
-                    return resident.role === UserRole.RESIDENT && resident.habilitado !== false && resident.softphone_enabled !== false && Boolean(resident.softphone_extension) && resident.internet_active && Boolean(resident.mac_address);
-                case 'missing-extension':
-                    return resident.role === UserRole.RESIDENT && resident.habilitado !== false && resident.softphone_enabled !== false && !resident.softphone_extension;
-                case 'disabled':
-                    return resident.role === UserRole.RESIDENT && (resident.habilitado === false || resident.softphone_enabled === false);
+            switch (residentFilter) {
                 case 'resident-disabled':
                     return resident.role === UserRole.RESIDENT && resident.habilitado === false;
                 case 'missing-mac':
@@ -105,11 +88,8 @@ export function ResidentsView({ residents, isAdmin, currentUser, onRefresh, init
                     return true;
             }
         });
-    }, [activeTab, candidatesList, residentsList, searchTerm, softphoneFilter]);
+    }, [activeTab, candidatesList, residentsList, searchTerm, residentFilter]);
 
-    const readyCount = residentsList.filter((resident) => getSoftphoneBadge(resident).label === 'Pronto').length;
-    const missingExtensionCount = residentsList.filter((resident) => getSoftphoneBadge(resident).label === 'Sem ramal').length;
-    const disabledCount = residentsList.filter((resident) => resident.role === UserRole.RESIDENT && (resident.habilitado === false || resident.softphone_enabled === false)).length;
     const blockedCount = residentsList.filter((resident) => resident.role === UserRole.RESIDENT && resident.habilitado === false).length;
     const missingMacCount = residentsList.filter((resident) => resident.role === UserRole.RESIDENT && resident.habilitado !== false && !resident.mac_address).length;
 
@@ -151,9 +131,6 @@ export function ResidentsView({ residents, isAdmin, currentUser, onRefresh, init
                 entry_date: newEntryDate,
                 habilitado: newHabilitado,
                 motivo_bloqueio: newHabilitado ? null : newMotivoBloqueio.trim() || null,
-                softphone_extension: newSoftphoneExtension,
-                softphone_display_name: newSoftphoneDisplayName,
-                softphone_enabled: newSoftphoneEnabled,
                 cpf: newCpf,
                 rg: newRg,
                 birth_date: newBirthDate || null,
@@ -174,9 +151,6 @@ export function ResidentsView({ residents, isAdmin, currentUser, onRefresh, init
             setNewPassword('');
             setNewPhone('');
             setNewEntryDate(new Date().toISOString().split('T')[0]);
-            setNewSoftphoneExtension('');
-            setNewSoftphoneDisplayName('');
-            setNewSoftphoneEnabled(true);
             setNewHabilitado(true);
             setNewMotivoBloqueio('');
             setNewCpf('');
@@ -316,11 +290,8 @@ export function ResidentsView({ residents, isAdmin, currentUser, onRefresh, init
                         <input type="text" value={searchTerm} onChange={(event) => setSearchTerm(event.target.value)} placeholder="Buscar por nome ou email" className="w-full rounded-xl border border-slate-200 bg-white py-2 pl-10 pr-4 text-sm sm:w-72" />
                     </div>
                     {activeTab === 'residents' && (
-                        <select value={softphoneFilter} onChange={(event) => setSoftphoneFilter(event.target.value as SoftphoneFilter)} className="rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm">
+                        <select value={residentFilter} onChange={(event) => setResidentFilter(event.target.value as ResidentFilter)} className="rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm">
                             <option value="all">Todos os perfis</option>
-                            <option value="ready">Softphone pronto</option>
-                            <option value="missing-extension">Sem ramal</option>
-                            <option value="disabled">Softphone desativado</option>
                             <option value="resident-disabled">Morador bloqueado</option>
                             <option value="missing-mac">Sem MAC principal</option>
                         </select>
@@ -331,10 +302,7 @@ export function ResidentsView({ residents, isAdmin, currentUser, onRefresh, init
             </div>
 
             {isAdmin && activeTab === 'residents' && (
-                <div className="grid grid-cols-1 gap-4 md:grid-cols-5">
-                    <div className="rounded-2xl border border-emerald-100 bg-emerald-50 p-4"><div className="text-[10px] font-bold uppercase tracking-wider text-emerald-700">Prontos</div><div className="mt-2 text-3xl font-bold text-emerald-900">{readyCount}</div></div>
-                    <div className="rounded-2xl border border-amber-100 bg-amber-50 p-4"><div className="text-[10px] font-bold uppercase tracking-wider text-amber-700">Sem Ramal</div><div className="mt-2 text-3xl font-bold text-amber-900">{missingExtensionCount}</div></div>
-                    <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4"><div className="text-[10px] font-bold uppercase tracking-wider text-slate-600">Desativados</div><div className="mt-2 text-3xl font-bold text-slate-900">{disabledCount}</div></div>
+                <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                     <div className="rounded-2xl border border-violet-100 bg-violet-50 p-4"><div className="text-[10px] font-bold uppercase tracking-wider text-violet-700">Sem MAC</div><div className="mt-2 text-3xl font-bold text-violet-900">{missingMacCount}</div></div>
                     <div className="rounded-2xl border border-rose-100 bg-rose-50 p-4"><div className="text-[10px] font-bold uppercase tracking-wider text-rose-700">Bloqueados</div><div className="mt-2 text-3xl font-bold text-rose-900">{blockedCount}</div></div>
                 </div>
@@ -348,13 +316,13 @@ export function ResidentsView({ residents, isAdmin, currentUser, onRefresh, init
                                 <th className="px-6 py-4 text-xs font-bold uppercase tracking-wider text-slate-500">Pessoa</th>
                                 <th className="px-6 py-4 text-xs font-bold uppercase tracking-wider text-slate-500">Contato</th>
                                 <th className="px-6 py-4 text-xs font-bold uppercase tracking-wider text-slate-500">Status</th>
-                                <th className="px-6 py-4 text-xs font-bold uppercase tracking-wider text-slate-500">{activeTab === 'residents' ? 'Softphone' : 'Interesse'}</th>
+                                <th className="px-6 py-4 text-xs font-bold uppercase tracking-wider text-slate-500">{activeTab === 'residents' ? 'Situacao' : 'Interesse'}</th>
                                 <th className="px-6 py-4 text-right text-xs font-bold uppercase tracking-wider text-slate-500">Acoes</th>
                             </tr>
                         </thead>
                         <tbody className="divide-y divide-slate-100">
                             {currentRows.map((resident) => {
-                                const badge = getSoftphoneBadge(resident);
+                                const badge = getResidentBadge(resident);
                                 return (
                                     <tr key={resident.id} className="hover:bg-slate-50 transition-colors">
                                         <td className="px-6 py-4">
@@ -473,8 +441,6 @@ export function ResidentsView({ residents, isAdmin, currentUser, onRefresh, init
                                 <input value={editingResident.email} onChange={(event) => setEditingResident({ ...editingResident, email: event.target.value })} className="rounded-xl border border-slate-200 p-3" placeholder="E-mail" />
                                 <input value={editingResident.phone} onChange={(event) => setEditingResident({ ...editingResident, phone: event.target.value })} className="rounded-xl border border-slate-200 p-3" placeholder="Telefone" />
                                 <input value={editingResident.mac_address || ''} onChange={(event) => setEditingResident({ ...editingResident, mac_address: event.target.value })} className="rounded-xl border border-slate-200 p-3" placeholder="MAC principal" />
-                                <input value={editingResident.softphone_extension || ''} onChange={(event) => setEditingResident({ ...editingResident, softphone_extension: event.target.value })} className="rounded-xl border border-slate-200 p-3" placeholder="Ramal do softphone" />
-                                <input value={editingResident.softphone_display_name || ''} onChange={(event) => setEditingResident({ ...editingResident, softphone_display_name: event.target.value })} className="rounded-xl border border-slate-200 p-3" placeholder="Nome de exibicao no softphone" />
                                 <div className="md:col-span-2 grid grid-cols-1 gap-4 md:grid-cols-2">
                                     <label className="flex items-center gap-3 rounded-xl border border-slate-200 px-4 py-3"><input type="checkbox" checked={editingResident.habilitado !== false} onChange={(event) => setEditingResident({ ...editingResident, habilitado: event.target.checked, motivo_bloqueio: event.target.checked ? '' : editingResident.motivo_bloqueio })} className="h-4 w-4" /><span className="text-sm font-medium">Morador habilitado</span></label>
                                     <label className="flex items-center gap-3 rounded-xl border border-slate-200 px-4 py-3"><input type="checkbox" checked={editingResident.internet_active || false} onChange={(event) => setEditingResident({ ...editingResident, internet_active: event.target.checked })} className="h-4 w-4" /><span className="text-sm font-medium">Internet ativa</span></label>
@@ -558,8 +524,6 @@ export function ResidentsView({ residents, isAdmin, currentUser, onRefresh, init
                                         <span className="text-[10px] font-bold text-slate-400 uppercase ml-2">Data de Entrada</span>
                                         <input type="date" value={newEntryDate} onChange={(event) => setNewEntryDate(event.target.value)} className="rounded-xl border border-slate-200 p-3" />
                                     </div>
-                                    <input value={newSoftphoneExtension} onChange={(event) => setNewSoftphoneExtension(event.target.value)} className="mt-5 rounded-xl border border-slate-200 p-3" placeholder="Ramal do softphone" />
-                                    <input value={newSoftphoneDisplayName} onChange={(event) => setNewSoftphoneDisplayName(event.target.value)} className="md:col-span-2 rounded-xl border border-slate-200 p-3" placeholder="Nome de exibicao no softphone" />
                                     
                                     <div className="md:col-span-2 space-y-4 pt-2">
                                         <div className="bg-slate-50 p-4 rounded-2xl space-y-4">
@@ -596,7 +560,6 @@ export function ResidentsView({ residents, isAdmin, currentUser, onRefresh, init
 
                                     <div className="md:col-span-2 grid grid-cols-1 gap-4 md:grid-cols-2">
                                         <label className="flex items-center gap-3 rounded-xl border border-slate-200 px-4 py-3"><input type="checkbox" checked={newHabilitado} onChange={(event) => { setNewHabilitado(event.target.checked); if (event.target.checked) setNewMotivoBloqueio(''); }} className="h-4 w-4" /><span className="text-sm font-medium">Morador habilitado</span></label>
-                                        <label className="flex items-center gap-3 rounded-xl border border-slate-200 px-4 py-3"><input type="checkbox" checked={newSoftphoneEnabled} onChange={(event) => setNewSoftphoneEnabled(event.target.checked)} className="h-4 w-4" /><span className="text-sm font-medium">Habilitar softphone</span></label>
                                     </div>
                                     <textarea value={newMotivoBloqueio} onChange={(event) => setNewMotivoBloqueio(event.target.value)} disabled={newHabilitado} rows={2} className="md:col-span-2 rounded-xl border border-slate-200 p-3 disabled:bg-slate-50" placeholder="Motivo do bloqueio" />
                                 </div>

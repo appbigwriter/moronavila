@@ -1,4 +1,4 @@
-import React, { useState, useEffect, lazy, Suspense } from 'react';
+import React, { useState, useEffect } from 'react';
 import { ShieldAlert, Loader2, Eye } from 'lucide-react';
 
 import { supabase } from './lib/supabase';
@@ -32,12 +32,6 @@ import { LandingPage } from './views/LandingPage';
 import { RulesAcceptanceView } from './views/RulesAcceptanceView';
 import { ResidentProfileView } from './views/ResidentProfileView';
 import { ResidentDashboardView } from './views/ResidentDashboardView';
-
-const SoftphoneDock = lazy(() =>
-  import('./modules/softphone/SoftphoneDock').then((module) => ({
-    default: module.SoftphoneDock,
-  }))
-);
 
 function App() {
   const [session, setSession] = useState<any>(null);
@@ -451,11 +445,6 @@ function App() {
         </>
       )}
 
-      {currentUser.role === UserRole.RESIDENT && (
-        <Suspense fallback={null}>
-          <SoftphoneDock currentUser={currentUser} />
-        </Suspense>
-      )}
     </Layout>
   );
 }
