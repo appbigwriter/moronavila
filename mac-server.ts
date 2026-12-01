@@ -779,6 +779,15 @@ app.post('/api/send-approval-email', exigeLogin, exigeAdmin, async (req, res) =>
             if (asaasError) console.warn('Aprovacao sem cliente Asaas:', asaasError);
         }
 
+        // US-017: o principal recebe a fatura de entrada (caucao e mes corrente).
+        // Acesso, aparelhos e biometria esperam o pagamento. Falha aqui nao desfaz a aprovacao.
+        let faturaEntrada: Record<string, unknown> | null = null;
+        if (updatedResident?.id && updatedResident.role === 'Morador' && updatedResident.unit_role === 'principal' && updatedResident.room_id) {
+            const entrada = await emitirFaturaDeEntrada(updatedResident.id, (req as AuthenticatedRequest).authResident?.id);
+            faturaEntrada = entrada.body;
+            if (entrada.status >= 400) console.warn('Aprovacao sem fatura de entrada:', (entrada.body as any)?.error);
+        }
+
         const mailResult = await sendApprovalEmail(targetEmail, targetName);
 
         return res.json({
@@ -1443,14 +1452,17 @@ app.post('/api/payments/webhook', async (req, res) => {
         if ((pago || vencido) && pagamento.id) {
             const { data: fatura } = await supabase
                 .from('invoices')
-                .select('id, room_id, status')
+                .select('*')
                 .eq('asaas_payment_id', pagamento.id)
                 .maybeSingle();
             if (fatura) {
                 if (pago && fatura.status !== 'paga') {
                     await supabase.from('invoices').update({ status: 'paga', paid_at: new Date().toISOString() }).eq('id', fatura.id);
                     // US-021: fatura paga reativa a internet da unidade (as listas de rede refletem em ate 1 minuto)
-                    await supabase.from('residents').update({ internet_active: true }).eq('room_id', fatura.room_id).eq('role', 'Morador');
+                    // Fatura de saida nao reativa ninguem; so reativa quem ainda esta ativo
+                    if (fatura.kind !== 'saida') {
+                        await supabase.from('residents').update({ internet_active: true }).eq('room_id', fatura.room_id).eq('role', 'Morador').eq('status', 'Ativo');
+                    }
                 } else if (vencido && fatura.status === 'emitida') {
                     await supabase.from('invoices').update({ status: 'vencida' }).eq('id', fatura.id);
                 }
@@ -1464,6 +1476,277 @@ app.post('/api/payments/webhook', async (req, res) => {
     }
 
     res.status(200).send('OK');
+});
+
+// --- FATURAS (US-017, US-018, US-019, US-023, US-033, US-075) ---
+// O calculo mora em src/lib/regras/faturas.ts (com testes). Aqui so se le o
+// banco, grava a fatura e pede a cobranca ao Asaas. Nenhum valor e definido:
+// aluguel vem de rooms.price_one/price_two e caucao de rental_conditions.
+
+const FERIADOS = (process.env.FERIADOS || '').split(',').map((d) => d.trim()).filter((d) => /^\d{4}-\d{2}-\d{2}$/.test(d));
+const FATURA_EMISSAO_AUTOMATICA = process.env.FATURA_EMISSAO_AUTOMATICA === 'true';
+
+type ErroDeBanco = { code?: string; message: string };
+
+async function condicoesDeLocacao() {
+    const { data } = await supabase.from('rental_conditions').select('deposit_months, cleaning_fee_fixed, pro_rata_enabled').maybeSingle();
+    return {
+        mesesDeCaucao: Number(data?.deposit_months ?? 1),
+        chavesEDanos: Number(data?.cleaning_fee_fixed ?? 185),
+        proRataHabilitado: data?.pro_rata_enabled !== false
+    };
+}
+
+function faltaMigracaoDeFaturas(error: ErroDeBanco): boolean {
+    return error.code === '42P01' || error.code === '42703' || /invoices|invoice_items|kind|devolucao/.test(error.message);
+}
+
+// Grava a fatura (rascunho) com os itens. Se os itens falham, a fatura sai junto.
+async function gravaFatura(params: {
+    roomId: string; residentId: string; kind: 'entrada' | 'mensal' | 'saida';
+    calculo: FaturaCalculada; devolucao?: number; criadaPor?: string | null;
+}): Promise<{ id?: string; duplicada?: boolean; error?: ErroDeBanco }> {
+    const { data, error } = await supabase.from('invoices').insert({
+        room_id: params.roomId,
+        resident_id: params.residentId,
+        kind: params.kind,
+        reference_month: params.calculo.competencia,
+        due_date: params.calculo.vencimento,
+        total: params.calculo.total,
+        devolucao: params.devolucao || 0,
+        status: 'rascunho',
+        created_by: params.criadaPor || null
+    }).select('id').single();
+    if (error) return error.code === '23505' ? { duplicada: true } : { error };
+
+    const { error: itensError } = await supabase.from('invoice_items').insert(
+        params.calculo.itens.map((item) => ({ invoice_id: data.id, ...item }))
+    );
+    if (itensError) {
+        await supabase.from('invoices').delete().eq('id', data.id);
+        return { error: itensError };
+    }
+    return { id: data.id };
+}
+
+// Pede a cobranca PIX ao Asaas e passa a fatura para "emitida". Procura antes
+// pela externalReference para nao duplicar a cobranca se uma tentativa anterior
+// caiu no meio. Fatura de total zero (saida quitada pela caucao) nao vai ao Asaas.
+async function emitirFaturaNoAsaas(invoiceId: string): Promise<{ status: number; body: Record<string, unknown> }> {
+    const { data: fatura, error } = await supabase.from('invoices')
+        .select('id, room_id, resident_id, kind, status, total, due_date, reference_month, asaas_payment_id').eq('id', invoiceId).maybeSingle();
+    if (error) return { status: faltaMigracaoDeFaturas(error) ? 503 : 500, body: { success: false, error: faltaMigracaoDeFaturas(error) ? 'Migracao 20261202_11_faturas_emissao ainda nao aplicada.' : error.message } };
+    if (!fatura) return { status: 404, body: { success: false, error: 'Fatura nao encontrada.' } };
+    if (fatura.status === 'emitida' || fatura.status === 'paga') return { status: 200, body: { success: true, jaEmitida: true, status: fatura.status } };
+    if (fatura.status !== 'rascunho') return { status: 409, body: { success: false, error: `Fatura ${fatura.status} nao pode ser emitida.` } };
+
+    if (Number(fatura.total) === 0) {
+        await supabase.from('invoices').update({ status: 'paga', issued_at: new Date().toISOString(), paid_at: new Date().toISOString() }).eq('id', fatura.id);
+        return { status: 200, body: { success: true, status: 'paga', semCobranca: true } };
+    }
+    if (!ASAAS_API_KEY) return { status: 503, body: { success: false, error: 'ASAAS_API_KEY nao configurada no servidor.' } };
+
+    const { data: cliente } = await supabase.from('residents').select('id, asaas_customer_id').eq('id', fatura.resident_id).maybeSingle();
+    let customerId: string | null = cliente?.asaas_customer_id || null;
+    if (!customerId) {
+        const sync = await sincronizaClienteAsaas(fatura.resident_id);
+        customerId = ((sync.body as any)?.customerId as string) || null;
+        if (!customerId) return { status: sync.status >= 400 ? sync.status : 409, body: { success: false, error: (sync.body as any)?.error || 'Cliente de cobranca nao criado.' } };
+    }
+
+    try {
+        const headers = { 'Content-Type': 'application/json', 'access_token': ASAAS_API_KEY };
+        let cobranca: any = null;
+        const busca = await fetch(`${ASAAS_API_URL}/payments?externalReference=${encodeURIComponent(fatura.id)}`, { headers });
+        const buscaJson: any = await busca.json().catch(() => ({}));
+        if (busca.ok && Array.isArray(buscaJson.data) && buscaJson.data[0]?.id) cobranca = buscaJson.data[0];
+        if (!cobranca) {
+            const vencimento = fatura.due_date && fatura.due_date > hoje() ? fatura.due_date : hoje();
+            const resposta = await fetch(`${ASAAS_API_URL}/payments`, {
+                method: 'POST', headers,
+                body: JSON.stringify({
+                    billingType: 'PIX', customer: customerId, value: Number(fatura.total), dueDate: vencimento,
+                    description: `Fatura ${fatura.kind} ${String(fatura.reference_month).slice(0, 7)}`,
+                    externalReference: fatura.id
+                })
+            });
+            cobranca = await resposta.json().catch(() => ({}));
+            if (!resposta.ok || !cobranca?.id) throw new Error(cobranca?.errors?.[0]?.description || `Asaas respondeu ${resposta.status} ao criar a cobranca.`);
+        }
+        const qrResposta = await fetch(`${ASAAS_API_URL}/payments/${cobranca.id}/pixQrCode`, { headers });
+        const qr: any = await qrResposta.json().catch(() => ({}));
+        if (!qrResposta.ok || !qr?.payload) throw new Error(qr?.errors?.[0]?.description || `Asaas respondeu ${qrResposta.status} ao gerar o QR Code.`);
+
+        const { error: gravaError } = await supabase.from('invoices').update({
+            status: 'emitida', issued_at: new Date().toISOString(), asaas_payment_id: cobranca.id,
+            pix_qr_code: qr.encodedImage || null, pix_copy_paste: qr.payload, pix_expires_at: qr.expirationDate || null
+        }).eq('id', fatura.id);
+        if (gravaError) throw new Error(gravaError.message);
+        return { status: 200, body: { success: true, status: 'emitida', asaasPaymentId: cobranca.id } };
+    } catch (err: any) {
+        console.error('Erro ao emitir fatura no Asaas:', err?.message);
+        return { status: 502, body: { success: false, error: err?.message || 'Falha ao falar com o Asaas.' } };
+    }
+}
+
+// US-017: caucao mais mes corrente (e chaves e danos), em nome do principal.
+async function emitirFaturaDeEntrada(residentId: string, criadaPor?: string | null, emitir = true): Promise<{ status: number; body: Record<string, unknown> }> {
+    const { data: morador, error } = await supabase.from('residents')
+        .select('id, name, role, status, unit_role, room_id, entry_date').eq('id', residentId).maybeSingle();
+    if (error) return { status: 500, body: { success: false, error: error.message } };
+    if (!morador || morador.role !== 'Morador') return { status: 404, body: { success: false, error: 'Morador nao encontrado.' } };
+    if (morador.unit_role !== 'principal' || !morador.room_id) {
+        return { status: 409, body: { success: false, error: 'A fatura de entrada e do morador principal de uma unidade.' } };
+    }
+    const { data: unidade } = await supabase.from('rooms').select('id, price_one').eq('id', morador.room_id).maybeSingle();
+    if (!unidade?.price_one) return { status: 409, body: { success: false, error: 'A unidade nao tem price_one cadastrado.' } };
+
+    const condicoes = await condicoesDeLocacao();
+    const calculo = calculaFaturaDeEntrada({
+        aluguel: Number(unidade.price_one),
+        dataEntrada: String(morador.entry_date || hoje()).slice(0, 10),
+        ...condicoes
+    });
+    const gravada = await gravaFatura({ roomId: morador.room_id, residentId: morador.id, kind: 'entrada', calculo, criadaPor });
+    if (gravada.error) {
+        const falta = faltaMigracaoDeFaturas(gravada.error);
+        return { status: falta ? 503 : 500, body: { success: false, error: falta ? 'Migracao 20261202_11_faturas_emissao ainda nao aplicada.' : gravada.error.message } };
+    }
+    let faturaId = gravada.id;
+    if (gravada.duplicada) {
+        const { data: existente } = await supabase.from('invoices').select('id')
+            .eq('room_id', morador.room_id).eq('reference_month', calculo.competencia).eq('kind', 'entrada').neq('status', 'cancelada').maybeSingle();
+        faturaId = existente?.id;
+        if (!faturaId) return { status: 409, body: { success: false, error: 'Ja existe uma fatura de entrada para a unidade neste mes.' } };
+    }
+    await gravaAuditoria(null, 'fatura_entrada_criada', 'invoices', faturaId!, { room_id: morador.room_id, total: calculo.total });
+    if (!emitir) return { status: 201, body: { success: true, invoiceId: faturaId, total: calculo.total, status: 'rascunho' } };
+    const emissao = await emitirFaturaNoAsaas(faturaId!);
+    return { status: emissao.status === 200 ? 201 : emissao.status, body: { ...emissao.body, invoiceId: faturaId, total: calculo.total } };
+}
+
+// Unidades cuja fatura de entrada ainda nao foi paga: acesso, aparelhos e biometria esperam (RF-21)
+async function unidadesComEntradaPendente(): Promise<Set<string>> {
+    const { data, error } = await supabase.from('invoices').select('room_id').eq('kind', 'entrada').in('status', ['rascunho', 'emitida', 'vencida']);
+    if (error) return new Set();
+    return new Set((data || []).map((f: any) => f.room_id));
+}
+
+// US-018: uma fatura mensal por unidade, em nome do principal, valor pelos moradores ativos.
+// Repetir a rotina nao duplica (indice unico por unidade, mes e tipo).
+async function criaFaturasMensais(competenciaEntrada: string, emitir: boolean, criadaPor?: string | null) {
+    const competencia = primeiroDiaDoMes(competenciaEntrada);
+    const { data: unidades, error } = await supabase.from('rooms').select('id, name, price_one, price_two, is_common_area');
+    if (error) throw new Error(error.message);
+    const { data: moradores, error: moradoresError } = await supabase.from('residents')
+        .select('id, name, room_id, unit_role, status, role, entry_date').eq('role', 'Morador').not('room_id', 'is', null);
+    if (moradoresError) throw new Error(moradoresError.message);
+
+    const mesPassado = mesAnterior(competencia);
+    const criadas: string[] = [];
+    const jaExistiam: string[] = [];
+    const puladas: Array<{ roomId: string; motivo: string }> = [];
+
+    for (const unidade of (unidades || []).filter((u: any) => !u.is_common_area)) {
+        const ativos = (moradores || []).filter((m: any) => m.room_id === unidade.id && !STATUS_SEM_VAGA.includes(m.status));
+        if (ativos.length === 0) continue;
+        const principal = ativos.find((m: any) => m.unit_role === 'principal');
+        if (!principal) { puladas.push({ roomId: unidade.id, motivo: 'unidade sem morador principal ativo' }); continue; }
+        // Quem entrou depois do dia 1 do mes anterior paga o ajuste proporcional agora
+        const entradasDoSegundo = ativos
+            .filter((m: any) => m.unit_role === 'segundo' && m.entry_date && String(m.entry_date).slice(0, 7) === mesPassado.slice(0, 7))
+            .map((m: any) => ({ residentId: m.id, nome: m.name, dataEntrada: String(m.entry_date).slice(0, 10) }));
+        let calculo: FaturaCalculada;
+        try {
+            calculo = calculaFaturaMensal({
+                competencia, unidade: { price_one: unidade.price_one, price_two: unidade.price_two },
+                nomeDaUnidade: unidade.name, moradoresAtivos: Math.min(ativos.length, 2), entradasDoSegundo, feriados: FERIADOS
+            });
+        } catch (err: any) { puladas.push({ roomId: unidade.id, motivo: err.message }); continue; }
+
+        const gravada = await gravaFatura({ roomId: unidade.id, residentId: principal.id, kind: 'mensal', calculo, criadaPor });
+        if (gravada.duplicada) { jaExistiam.push(unidade.id); continue; }
+        if (gravada.error) { puladas.push({ roomId: unidade.id, motivo: gravada.error.message }); continue; }
+        criadas.push(gravada.id!);
+        // O consumo fechado do mes anterior entra como itens da fatura (US-075)
+        await anexaConsumoAFatura(gravada.id!, unidade.id, mesPassado).catch((e) => console.warn('Consumo nao anexado:', e?.message));
+        if (emitir) await emitirFaturaNoAsaas(gravada.id!);
+    }
+    return { competencia, criadas: criadas.length, jaExistiam: jaExistiam.length, puladas };
+}
+
+function competenciaDaRequisicao(valor: unknown): string | null {
+    const texto = String(valor || '').trim();
+    if (!texto) return primeiroDiaDoMes(hoje());
+    return /^\d{4}-(0[1-9]|1[0-2])$/.test(texto) ? `${texto}-01` : null;
+}
+
+app.post('/api/faturas/entrada', limitePorIp('fatura-entrada', 30, 15 * 60 * 1000), exigeLogin, exigeAdmin, async (req, res) => {
+    const admin = (req as AuthenticatedRequest).authResident;
+    const resultado = await emitirFaturaDeEntrada(String(req.body?.residentId || ''), admin?.id, req.body?.emitir !== false);
+    return res.status(resultado.status).json(resultado.body);
+});
+
+app.post('/api/faturas/mensal', limitePorIp('fatura-mensal', 10, 15 * 60 * 1000), exigeLogin, exigeAdmin, async (req, res) => {
+    const competencia = competenciaDaRequisicao(req.body?.competencia);
+    if (!competencia) return res.status(400).json({ success: false, error: 'competencia deve ser AAAA-MM.' });
+    try {
+        const admin = (req as AuthenticatedRequest).authResident;
+        const resumo = await criaFaturasMensais(competencia, req.body?.emitir === true, admin?.id);
+        await gravaAuditoria(admin?.auth_id, 'faturas_mensais_criadas', 'invoices', null, { competencia, criadas: resumo.criadas });
+        return res.json({ success: true, ...resumo });
+    } catch (err: any) {
+        const falta = faltaMigracaoDeFaturas({ message: err?.message || '' });
+        return res.status(falta ? 503 : 500).json({ success: false, error: falta ? 'Migracao 20261202_11_faturas_emissao ainda nao aplicada.' : err?.message });
+    }
+});
+
+// O administrador revisa o rascunho e emite
+app.post('/api/faturas/:id/emitir', limitePorIp('fatura-emitir', 60, 15 * 60 * 1000), exigeLogin, exigeAdmin, async (req, res) => {
+    const resultado = await emitirFaturaNoAsaas(String(req.params.id || ''));
+    if (resultado.status === 200) await gravaAuditoria((req as AuthenticatedRequest).authResident?.auth_id, 'fatura_emitida', 'invoices', String(req.params.id), {});
+    return res.status(resultado.status).json(resultado.body);
+});
+
+// US-023: na saida a caucao quita o ultimo periodo e danos descontam
+app.post('/api/faturas/saida', limitePorIp('fatura-saida', 20, 15 * 60 * 1000), exigeLogin, exigeAdmin, async (req, res) => {
+    const admin = (req as AuthenticatedRequest).authResident;
+    const danos = Number(req.body?.danos || 0);
+    if (!Number.isFinite(danos) || danos < 0) return res.status(400).json({ success: false, error: 'danos deve ser um numero maior ou igual a zero.' });
+
+    const { data: morador } = await supabase.from('residents')
+        .select('id, role, unit_role, room_id, data_saida').eq('id', String(req.body?.residentId || '')).maybeSingle();
+    if (!morador || morador.role !== 'Morador' || morador.unit_role !== 'principal' || !morador.room_id) {
+        return res.status(404).json({ success: false, error: 'Principal da unidade nao encontrado.' });
+    }
+    if (!morador.data_saida) return res.status(409).json({ success: false, error: 'O morador ainda nao avisou a saida.' });
+
+    const { data: unidade } = await supabase.from('rooms').select('price_one').eq('id', morador.room_id).maybeSingle();
+    const { data: entrada } = await supabase.from('invoices').select('id, status, items:invoice_items(tipo, valor, detalhes)')
+        .eq('room_id', morador.room_id).eq('kind', 'entrada').eq('status', 'paga').order('reference_month', { ascending: false }).limit(1).maybeSingle();
+    if (!entrada) return res.status(409).json({ success: false, error: 'Nao ha fatura de entrada paga para devolver a caucao.' });
+    let caucao = 0;
+    let chavesEDanos = 0;
+    for (const item of (entrada as any).items || []) {
+        if (item.tipo !== 'caucao') continue;
+        if (item.detalhes?.finalidade === 'chaves_e_danos') chavesEDanos += Number(item.valor);
+        else caucao += Number(item.valor);
+    }
+
+    // Periodo da saida ainda em aberto (a mensal do mes da saida, se nao foi paga)
+    const mesDaSaida = primeiroDiaDoMes(String(morador.data_saida));
+    const { data: mensal } = await supabase.from('invoices').select('total, status')
+        .eq('room_id', morador.room_id).eq('kind', 'mensal').eq('reference_month', mesDaSaida).neq('status', 'cancelada').maybeSingle();
+    const ultimoPeriodo = mensal && mensal.status !== 'paga' ? Number(mensal.total) : 0;
+
+    const quitacao = calculaQuitacaoDeSaida({ caucao, chavesEDanos, ultimoPeriodo, danos });
+    const calculo: FaturaCalculada = { competencia: mesDaSaida, vencimento: String(morador.data_saida), itens: quitacao.itens, total: quitacao.total };
+    const gravada = await gravaFatura({ roomId: morador.room_id, residentId: morador.id, kind: 'saida', calculo, devolucao: quitacao.devolucao, criadaPor: admin?.id });
+    if (gravada.duplicada) return res.status(409).json({ success: false, error: 'Ja existe fatura de saida para a unidade neste mes.' });
+    if (gravada.error) return res.status(faltaMigracaoDeFaturas(gravada.error) ? 503 : 500).json({ success: false, error: gravada.error.message });
+    await gravaAuditoria(admin?.auth_id, 'fatura_saida_criada', 'invoices', gravada.id!, { total: quitacao.total, devolucao: quitacao.devolucao });
+    const emissao = req.body?.emitir === false ? null : await emitirFaturaNoAsaas(gravada.id!);
+    return res.status(201).json({ success: true, invoiceId: gravada.id, total: quitacao.total, devolucao: quitacao.devolucao, emissao: emissao?.body || null });
 });
 
 // --- LISTAS DE REDE PARA O ROTEADOR (US-036) ---
