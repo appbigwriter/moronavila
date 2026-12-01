@@ -1,0 +1,119 @@
+# Backlog: registro de entrada e saída por reconhecimento facial (rev. A)
+
+Base: [PRD.md](PRD.md) e [pendencias.md](pendencias.md) (a numeração entre parênteses é a de lá). Status: `todo`, `doing`, `done`, `blocked`. Nas stories concluídas, o commit está em `SHA`. Este projeto não tem placa nem firmware; as sprints são de software e instalação.
+
+## S-1 Agente local
+
+### US-01 Requisitos e decisão de câmeras IP no lugar de placas
+- Descrição: requisitos com 4 câmeras PoE, 2 por sentido, confirmação por duas câmeras e tabela de alertas; versão com ESP32-S3 descartada.
+- Aceite: `requisitos.md` e README coerentes com a solução.
+- Dependências: nenhuma.
+- Status: done. `730c484`
+
+### US-02 Agente com confirmação, sentido e classificação
+- Descrição: biblioteca de rostos, regra de confirmação (60 s, ordem das câmeras), classificação, fila em disco e envio com id fixo; Dockerfile.
+- Aceite: 28 testes `pytest` passam (limite de 60 s, ordem invertida, repetição, fuso do dia do visitante, fila, sincronização, mensagens do Frigate).
+- Dependências: US-01.
+- Status: done. `406e745`
+
+### US-03 Ajustar o agente ao Frigate real
+- Descrição: confirmar o tópico e os campos MQTT (`sub_label`, confiança) e a API de rostos; reescrever `frigate_mqtt.py` e o adaptador `FrigateRostosAConfirmar` se for diferente (itens 1 e 2). Se a versão não tiver reconhecimento facial, escrever um adaptador InsightFace.
+- Aceite: biblioteca é alimentada e uma detecção real vira passagem.
+- Dependências: US-06.
+- Status: blocked (depende de instalar o Frigate).
+
+### US-04 Imagem de não identificado e agrupamento
+- Descrição: rota de upload da imagem do alerta com política de guarda; agrupar o mesmo desconhecido entre câmeras.
+- Aceite: imagem chega ao sistema e é apagada no prazo; um desconhecido gera um evento.
+- Dependências: US-03, US-10.
+- Status: todo.
+
+## S-2 Configuração do Frigate
+
+### US-05 Configuração de exemplo e docker-compose
+- Descrição: `docker-compose.yml` (Frigate e agente) e `frigate.config.exemplo.yml` para as 4 câmeras, com detecção de pessoa e reconhecimento facial; IPs e senha em variáveis.
+- Aceite: YAML válido; pontos a conferir comentados.
+- Dependências: US-02.
+- Status: done. `41a82aa`
+
+### US-06 Instalar o Frigate no servidor de segurança
+- Descrição: subir `docker compose` com Frigate e agente; criar a rede `moronavila_iot`; ajustar o caminho RTSP e a resolução do stream de detecção ao modelo das câmeras (item 6).
+- Aceite: `docker build` e `docker compose up` rodam; as 4 câmeras aparecem no Frigate.
+- Dependências: US-12, US-13.
+- Status: todo.
+
+### US-07 Usuário e senha no Mosquitto
+- Descrição: tirar o Mosquitto de `iot/infra/mosquitto` do modo anônimo e criar usuário e senha para o Frigate e para o agente (item 7).
+- Aceite: Frigate e agente conectam só com credencial.
+- Dependências: nenhuma.
+- Status: todo.
+
+## S-3 Integração com sistema
+
+### US-08 Migration `access_events`
+- Descrição: tabela com `confianca`, `camera`, `cameras` e `confirmado`, índices e políticas por função da fase 1; checagens `to_regclass`.
+- Aceite: SQL escrito e revisado; roda sem erro em banco de teste.
+- Dependências: US-02.
+- Status: done (não aplicada em banco). `8eb03a3`
+
+### US-09 Relatório da rev. A e pendências
+- Descrição: o que foi feito, verificações, o que ficou incerto e o que precisa de decisão.
+- Aceite: relatório e `pendencias.md` coerentes com o código.
+- Dependências: US-08.
+- Status: done. `b00d9d1`
+
+### US-10 Rotas do sistema e contrato
+- Descrição: implementar `GET /api/seguranca/pessoas.json`, `GET /api/seguranca/fotos/:id` e `POST /api/seguranca/eventos` no formato esperado pelo agente (ou ajustar `sistema.py`, `modelos.py` e `evento.py`); definir se os ids de residente e visitante podem coincidir (item 3).
+- Aceite: agente sincroniza a biblioteca e envia um evento de ponta a ponta.
+- Dependências: nenhuma.
+- Status: todo.
+
+### US-11 Aplicar a migration e criar a tabela de visitantes
+- Descrição: revisar, ajustar o `search_path` conforme a fase 1, criar `visitors` e aplicar (itens 8 e 9).
+- Aceite: `access_events` com chave para `visitors` e políticas ativas.
+- Dependências: fase 1 do banco (`mv_is_admin()`).
+- Status: todo.
+
+### US-12 Regra de ex-residente e RF-54
+- Descrição: decidir como alertar com nome sem manter o rosto: o sistema mantém o ex-residente na lista com `bloqueado: true` por um prazo (item 4).
+- Aceite: decisão registrada; agente e sistema ajustados.
+- Dependências: nenhuma.
+- Status: todo.
+
+### US-13 Prazos de guarda e aviso de câmera
+- Descrição: definir a guarda de gravações e imagens de não identificados (sugestão: 7 dias) e o aviso no corredor; parte jurídica com o usuário (item 5).
+- Aceite: prazos configurados no Frigate; aviso instalado.
+- Dependências: nenhuma.
+- Status: todo.
+
+### US-14 Telas de quem está em casa, histórico e alertas
+- Descrição: tela do último sentido de cada pessoa (com regra de desempate para "provável"), histórico por pessoa e por dia, alertas ao administrador e ao residente principal.
+- Aceite: administrador vê passagens e alertas; morador vê as próprias.
+- Dependências: US-10, US-11.
+- Status: todo.
+
+## S-4 Instalação e bancada
+
+### US-15 Escolher câmeras e switch, medir o corredor
+- Descrição: modelo das câmeras e do switch PoE+, comprimento do corredor, distância do rack, iluminação à noite (perguntas de `requisitos.md`; item 6).
+- Aceite: lista de equipamentos e pontos de instalação registrada.
+- Dependências: nenhuma.
+- Status: todo.
+
+### US-16 Instalar câmeras e cabeamento
+- Descrição: 4 câmeras a 1,8 a 2,2 m de altura, cabo externo Cat6 com DPS RJ45, extensor PoE se passar de 100 m, luz branca com presença.
+- Aceite: 4 câmeras no Frigate com imagem estável de dia e de noite.
+- Dependências: US-15, US-06.
+- Status: todo.
+
+### US-17 Teste no corredor com luz real
+- Descrição: contraluz, boné, noite, janela de 60 s com o ritmo real de caminhada, entradas e saídas simultâneas.
+- Aceite: confirmação correta nos cenários do dia a dia; ajustes de ângulo e luz registrados.
+- Dependências: US-16, US-03, US-10.
+- Status: todo.
+
+### US-18 Revisão e limpeza das pastas não usadas
+- Descrição: revisão independente do agente e da migration; o usuário decide apagar `firmware/`, `hardware/` e `servico-reconhecimento/`.
+- Aceite: relatório de revisão sem itens críticos; pastas removidas ou mantidas por decisão registrada.
+- Dependências: US-17.
+- Status: todo.
