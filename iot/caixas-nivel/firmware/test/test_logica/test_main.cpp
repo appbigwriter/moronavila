@@ -1,4 +1,5 @@
 // Testes da logica pura (rodam no PC: pio test -e native)
+#include <math.h>
 #include <stdio.h>
 #include <string.h>
 #include <unity.h>
@@ -1101,6 +1102,235 @@ void test_comando_desliga_prevalece_sobre_o_automatico() {
   }
 }
 
+// ---------------------------------------------------------------- cenarios extremos (US-36)
+// A B3 cobria a B1; a B1 foi consertada (reset). Sem funcao de reserva, a B3 em automatico
+// nao tem por que ficar ligada: tem de parar e deixar a B1 voltar.
+void test_b3_para_quando_a_funcao_de_reserva_acaba() {
+  ControleBaixo c = novoBaixo(Reserva::Ambas);
+  Saida s[3];
+  uint32_t t = 10 * MIN;
+  EntradasBaixo e = baixoNormal(t, NivelR::Abaixo15);
+  c.passo(e, t, s);
+  c.passo(e, t + 5 * S, s);   // B1 nao partiu
+  c.passo(e, t + 20 * S, s);  // B3 assume
+  TEST_ASSERT_TRUE(s[2].liga);
+  c.b[0].resetarFalha();
+  c.passo(e, t + 30 * S, s);
+  TEST_ASSERT_ENUM(FuncaoB3::Parada, c.funcaoB3());
+  TEST_ASSERT_FALSE(s[2].liga);
+  TEST_ASSERT_ENUM(Motivo::Concluido, c.b[2].ultimoMotivo());
+  // A B1 pode partir de novo (o intertravamento nao a prende mais)
+  e.cima.recebido_em = t + 6 * MIN;
+  c.passo(e, t + 6 * MIN, s);  // passado o intervalo minimo da B1
+  TEST_ASSERT_TRUE(s[0].liga);
+}
+
+void test_b3_manual_nao_e_parada_pela_falta_de_funcao() {
+  ControleBaixo c = novoBaixo(Reserva::Ambas);
+  Saida s[3];
+  uint32_t t = 10 * MIN;
+  EntradasBaixo e = baixoNormal(t, NivelR::Entre60e95);
+  c.b[2].comandoLiga(t, 10);
+  c.passo(e, t, s);
+  TEST_ASSERT_TRUE(s[2].liga);
+  for (int i = 1; i <= 8; i++) {
+    e.cima.recebido_em = t + i * MIN;
+    correntes(e, c, 5);
+    c.passo(e, t + i * MIN, s);
+    TEST_ASSERT_TRUE(s[2].liga);
+  }
+  e.cima.recebido_em = t + 10 * MIN;
+  c.passo(e, t + 10 * MIN, s);
+  TEST_ASSERT_FALSE(s[2].liga);
+  TEST_ASSERT_ENUM(Motivo::ManualFim, c.b[2].ultimoMotivo());
+}
+
+void test_reserva_so_b1_nao_cobre_a_b2() {
+  ControleBaixo c = novoBaixo(Reserva::SoB1);
+  Saida s[3];
+  uint32_t t = 10 * MIN;
+  EntradasBaixo e = baixoNormal(t, NivelR::Entre60e95);
+  e.cist_b.pct = 30;
+  c.passo(e, t, s);
+  TEST_ASSERT_TRUE(s[1].liga);
+  c.passo(e, t + 5 * S, s);  // sem corrente: nao partiu
+  TEST_ASSERT_ENUM(Falha::NaoPartiu, c.b[1].falha());
+  c.passo(e, t + 30 * S, s);
+  TEST_ASSERT_ENUM(FuncaoB3::Parada, c.funcaoB3());
+  TEST_ASSERT_FALSE(s[2].liga);
+  TEST_ASSERT_TRUE(c.alertas() & A_RESERVA_INDISPONIVEL);
+  TEST_ASSERT_FALSE(c.alertas() & A_TROCA_RESERVA);
+}
+
+void test_b1_e_b2_em_falha_b3_cobre_so_a_b1() {
+  ControleBaixo c;
+  ConfigBaixo cfg;
+  cfg.reserva = Reserva::Ambas;
+  cfg.exclusivas = false;  // a B2 tambem tenta partir com a B3 ocupada
+  ConfigBomba* todas[3] = {&cfg.b1, &cfg.b2, &cfg.b3};
+  for (ConfigBomba* b : todas) {
+    b->i_parada_a = 0.5f;
+    b->i_seca_a = 3.0f;
+    b->i_max_a = 9.0f;
+  }
+  c.configurar(cfg);
+  c.iniciar(0);
+  Saida s[3];
+  uint32_t t = 10 * MIN;
+  EntradasBaixo e = baixoNormal(t, NivelR::Abaixo15);
+  e.cist_b.pct = 30;
+  c.passo(e, t, s);
+  c.passo(e, t + 15 * S, s);  // B1 e B2 ligaram (escalonamento de 10 s) sem corrente
+  c.passo(e, t + 21 * S, s);
+  c.passo(e, t + 40 * S, s);
+  TEST_ASSERT_ENUM(Falha::NaoPartiu, c.b[0].falha());
+  TEST_ASSERT_ENUM(Falha::NaoPartiu, c.b[1].falha());
+  TEST_ASSERT_ENUM(FuncaoB3::ComoB1, c.funcaoB3());  // a B1 tem prioridade
+  TEST_ASSERT_TRUE(c.alertas() & A_TROCA_RESERVA);
+  TEST_ASSERT_TRUE(c.alertas() & A_RESERVA_INDISPONIVEL);  // ninguem cobre a B2
+}
+
+void test_b3_em_falha_nao_assume_a_funcao() {
+  ControleBaixo c = novoBaixo(Reserva::Ambas);
+  Saida s[3];
+  uint32_t t = 10 * MIN;
+  EntradasBaixo e = baixoNormal(t, NivelR::Abaixo15);
+  c.passo(e, t, s);
+  c.passo(e, t + 5 * S, s);
+  c.passo(e, t + 20 * S, s);  // B3 assume
+  c.passo(e, t + 26 * S, s);  // sem corrente: a B3 tambem nao parte
+  TEST_ASSERT_ENUM(Falha::NaoPartiu, c.b[2].falha());
+  c.passo(e, t + 40 * S, s);
+  TEST_ASSERT_ENUM(FuncaoB3::Parada, c.funcaoB3());
+  TEST_ASSERT_FALSE(s[2].liga);
+  TEST_ASSERT_TRUE(s[2].bloqueia);
+  TEST_ASSERT_TRUE(c.alertas() & A_RESERVA_INDISPONIVEL);
+}
+
+void test_b1_fronteiras_dos_limiares() {
+  Saida s[3];
+  uint32_t t = 10 * MIN;
+  EntradasBaixo e = baixoNormal(t, NivelR::Abaixo15);
+  // Liga so com B estritamente acima de 15 %
+  ControleBaixo c1 = novoBaixo();
+  e.cist_b.pct = 15;
+  c1.passo(e, t, s);
+  TEST_ASSERT_FALSE(s[0].liga);
+  TEST_ASSERT_FALSE(s[0].bloqueia);
+  ControleBaixo c2 = novoBaixo();
+  e.cist_b.pct = 15.1f;
+  c2.passo(e, t, s);
+  TEST_ASSERT_TRUE(s[0].liga);
+  // Protecao em 10 % ou menos
+  ControleBaixo c3 = novoBaixo();
+  e.cist_b.pct = 10;
+  c3.passo(e, t, s);
+  TEST_ASSERT_FALSE(s[0].liga);
+  TEST_ASSERT_TRUE(s[0].bloqueia);
+  ControleBaixo c4 = novoBaixo();
+  e.cist_b.pct = 10.1f;
+  c4.passo(e, t, s);
+  TEST_ASSERT_FALSE(s[0].bloqueia);
+  // R em 60 a 95 %: a B1 nao e chamada
+  ControleBaixo c5 = novoBaixo();
+  e.cist_b.pct = 80;
+  e.cima.r = NivelR::Entre60e95;
+  c5.passo(e, t, s);
+  TEST_ASSERT_FALSE(s[0].liga);
+}
+
+void test_baixo_nada_liga_com_entradas_invalidas_no_boot() {
+  ControleBaixo c = novoBaixo(Reserva::Ambas);
+  Saida s[3];
+  uint32_t t = 10 * MIN;
+  EntradasBaixo e = baixoNormal(t, NivelR::Abaixo15);
+  e.cist_b.pct = 30;
+  e.valido = false;
+  for (int i = 0; i < 20; i++) {
+    c.passo(e, t + i * S, s);
+    for (int k = 0; k < 3; k++) {
+      TEST_ASSERT_FALSE(s[k].liga);
+      TEST_ASSERT_TRUE(s[k].bloqueia);
+    }
+  }
+}
+
+void test_baixo_as_duas_cisternas_invalidas_bloqueiam_e_alertam() {
+  ControleBaixo c = novoBaixo();
+  Saida s[3];
+  uint32_t t = 10 * MIN;
+  EntradasBaixo e = baixoNormal(t, NivelR::Abaixo15);
+  e.cist_a.valida = false;
+  e.cist_b.valida = false;
+  c.passo(e, t, s);
+  TEST_ASSERT_FALSE(s[0].liga);
+  TEST_ASSERT_FALSE(s[1].liga);
+  TEST_ASSERT_TRUE(c.alertas() & A_SENSOR_4_20_FALHA);
+  TEST_ASSERT_TRUE(s[0].bloqueia);
+  TEST_ASSERT_TRUE(s[1].bloqueia);
+}
+
+void test_4_20ma_nan_e_infinito_sao_invalidos() {
+  const float nan = NAN;
+  const float inf = INFINITY;
+  TEST_ASSERT_FALSE(nivelDeTensao(nan).valida);
+  TEST_ASSERT_FALSE(nivelDeTensao(inf).valida);
+  TEST_ASSERT_FALSE(nivelDeTensao(-inf).valida);
+  TEST_ASSERT_FALSE(nivelDeTensao(-0.5f).valida);
+}
+
+void test_cima_sem_caixa_usada_nao_liga_e_nao_alerta() {
+  ControleCima c = novoCima();
+  EntradasCima e = cimaNormal();
+  for (int i = 0; i < N_CAIXAS; i++) e.caixa_usada[i] = false;
+  e.agua30[0] = false;
+  c.passo(e, 10 * MIN);
+  Saida s = c.passo(e, 60 * MIN);
+  TEST_ASSERT_FALSE(s.liga);
+  TEST_ASSERT_FALSE(c.alertas() & A_CAIXA_BAIXA);
+}
+
+void test_cima_oito_caixas_baixas_ligam_uma_vez_so() {
+  ControleCima c = novoCima();
+  EntradasCima e = cimaNormal();
+  for (int i = 0; i < N_CAIXAS; i++) e.agua30[i] = false;
+  uint32_t t = 10 * MIN;
+  c.passo(e, t);
+  TEST_ASSERT_TRUE(c.passo(e, t + 15 * MIN).liga);
+  const uint32_t eventos = c.b4.contadorEventos();
+  e.corrente_b4 = 4;
+  for (int m = 16; m < 25; m++) {
+    TEST_ASSERT_TRUE(c.passo(e, t + m * MIN).liga);
+    TEST_ASSERT_EQUAL_UINT32(eventos, c.b4.contadorEventos());  // nenhuma partida extra
+  }
+}
+
+void test_cima_pressostato_desde_o_boot_impede_a_partida() {
+  ControleCima c = novoCima();
+  EntradasCima e = cimaNormal();
+  e.pressostato_mapeado = true;
+  e.pressao_alta = true;
+  e.agua30[0] = false;
+  c.passo(e, 10 * MIN);
+  TEST_ASSERT_FALSE(c.passo(e, 40 * MIN).liga);
+}
+
+void test_corrente_no_limite_da_sobrecorrente_nao_e_falha() {
+  ControleCima c = novoCima();
+  EntradasCima e = cimaNormal();
+  e.agua30[0] = false;
+  uint32_t t = 10 * MIN;
+  c.passo(e, t);
+  c.passo(e, t + 15 * MIN);
+  const uint32_t t0 = t + 15 * MIN;
+  e.corrente_b4 = 6.0f;  // exatamente o limite: nao e sobrecorrente
+  for (int i = 1; i <= 40; i++) c.passo(e, t0 + i * S);
+  TEST_ASSERT_ENUM(Falha::Nenhuma, c.b4.falha());
+  e.corrente_b4 = 6.1f;
+  for (int i = 41; i <= 60; i++) c.passo(e, t0 + i * S);
+  TEST_ASSERT_ENUM(Falha::Sobrecorrente, c.b4.falha());
+}
+
 int main(int, char**) {
   UNITY_BEGIN();
   RUN_TEST(test_filtro_so_muda_apos_5s);
@@ -1175,5 +1405,18 @@ int main(int, char**) {
   RUN_TEST(test_manual_zero_minutos_usa_tempo_maximo_e_conta_como_parada_por_tempo);
   RUN_TEST(test_manual_acima_do_maximo_e_limitado);
   RUN_TEST(test_comando_desliga_prevalece_sobre_o_automatico);
+  RUN_TEST(test_b3_para_quando_a_funcao_de_reserva_acaba);
+  RUN_TEST(test_b3_manual_nao_e_parada_pela_falta_de_funcao);
+  RUN_TEST(test_reserva_so_b1_nao_cobre_a_b2);
+  RUN_TEST(test_b1_e_b2_em_falha_b3_cobre_so_a_b1);
+  RUN_TEST(test_b3_em_falha_nao_assume_a_funcao);
+  RUN_TEST(test_b1_fronteiras_dos_limiares);
+  RUN_TEST(test_baixo_nada_liga_com_entradas_invalidas_no_boot);
+  RUN_TEST(test_baixo_as_duas_cisternas_invalidas_bloqueiam_e_alertam);
+  RUN_TEST(test_4_20ma_nan_e_infinito_sao_invalidos);
+  RUN_TEST(test_cima_sem_caixa_usada_nao_liga_e_nao_alerta);
+  RUN_TEST(test_cima_oito_caixas_baixas_ligam_uma_vez_so);
+  RUN_TEST(test_cima_pressostato_desde_o_boot_impede_a_partida);
+  RUN_TEST(test_corrente_no_limite_da_sobrecorrente_nao_e_falha);
   return UNITY_END();
 }

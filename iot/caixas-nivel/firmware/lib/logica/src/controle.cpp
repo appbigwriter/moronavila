@@ -161,6 +161,9 @@ void ControleBaixo::passo(const EntradasBaixo& e, uint32_t agora, Saida saida[3]
     // Sem funcao: so liga por comando manual, mas a protecao e a soma das de B1 e B2
     // (qualquer cisterna invalida/baixa ou boia vazia impede a B3 de rodar a seco).
     c[2].protecao = !e.valido || c[0].protecao || c[1].protecao;
+    // Acabou a funcao de reserva (a B1 ou a B2 voltou): a B3 em automatico nao tem
+    // motivo para continuar ligada. Em comando manual ela segue ate o fim do tempo.
+    c[2].deve_parar = b[2].modo() == Modo::Auto;
   }
 
   for (int i = 0; i < 3; i++) {

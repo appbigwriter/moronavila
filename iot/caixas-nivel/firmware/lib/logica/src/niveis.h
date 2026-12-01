@@ -76,7 +76,8 @@ inline LeituraNivel nivelDeTensao(float volts, float shunt_ohm = 150.0f) {
   LeituraNivel l;
   l.mA = volts / shunt_ohm * 1000.0f;
   // Abaixo de 3,6 mA: laco aberto ou transdutor sem alimentacao. Acima de 21 mA: curto.
-  if (l.mA < 3.6f || l.mA > 21.0f) {
+  // (a forma negada tambem recusa NaN, que passaria por "< 3,6 || > 21")
+  if (!(l.mA >= 3.6f && l.mA <= 21.0f)) {
     l.valida = false;
     return l;
   }
