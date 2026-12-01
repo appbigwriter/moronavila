@@ -825,6 +825,186 @@ void test_mapa_padrao_e_invalido() {
   TEST_ASSERT_ENUM(Func::BoiaB, m[1].func);
 }
 
+// ---------------------------------------------------------------- casos de borda
+void test_filtro_atravessa_virada_do_millis() {
+  Filtro f(5 * S);
+  const uint32_t t0 = 0xFFFFFFFFu - 2 * S;  // 2 s antes de o contador de 32 bits voltar a zero
+  f.atualiza(true, t0);
+  f.atualiza(true, t0 + 5 * S);  // passa pela virada; 5 s estavel
+  TEST_ASSERT_TRUE(f.valido());
+  TEST_ASSERT_TRUE(f.estado());
+}
+
+void test_4_20ma_limites_do_laco() {
+  LeituraNivel l = nivelDeTensao(0.54f);  // 3,6 mA: ainda valido, abaixo do zero da escala
+  TEST_ASSERT_TRUE(l.valida);
+  TEST_ASSERT_FLOAT_WITHIN(0.01f, 0.0f, l.pct);  // nunca negativo
+  TEST_ASSERT_FALSE(nivelDeTensao(0.53f).valida);  // 3,53 mA: laco aberto
+  l = nivelDeTensao(3.15f);  // 21 mA: ainda valido, acima do fundo de escala
+  TEST_ASSERT_TRUE(l.valida);
+  TEST_ASSERT_FLOAT_WITHIN(0.01f, 100.0f, l.pct);  // nunca acima de 100
+  TEST_ASSERT_FALSE(nivelDeTensao(3.16f).valida);  // 21,07 mA: curto
+  TEST_ASSERT_FALSE(nivelDeTensao(-0.1f).valida);  // tensao negativa do ADC
+}
+
+void test_nivel_r_todas_as_combinacoes() {
+  // 8 combinacoes de (15, 60, 95): so as 4 "empilhadas" fazem sentido fisico
+  const NivelR esperado[8] = {NivelR::Abaixo15,   NivelR::Entre15e60, NivelR::Incoerente, NivelR::Entre60e95,
+                              NivelR::Incoerente, NivelR::Incoerente, NivelR::Incoerente, NivelR::Cheia};
+  for (int i = 0; i < 8; i++) {
+    const bool a15 = i & 1, a60 = i & 2, a95 = i & 4;
+    TEST_ASSERT_ENUM(esperado[i], nivelR(a15, a60, a95));
+  }
+}
+
+void test_bomba_tempo_maximo_atravessa_virada_do_millis() {
+  ControleCima c = novoCima();
+  EntradasCima e = cimaNormal();
+  e.agua30[0] = false;
+  e.corrente_b4 = 4.0f;
+  const uint32_t t0 = 0xFFFFFFFFu - 10 * MIN;  // 10 min antes da virada
+  c.iniciar(t0 - 30 * MIN);
+  c.passo(e, t0);
+  TEST_ASSERT_TRUE(c.passo(e, t0 + 15 * MIN).liga);  // 15 min depois: ja virou
+  TEST_ASSERT_TRUE(c.passo(e, t0 + 15 * MIN + 29 * MIN).liga);
+  TEST_ASSERT_FALSE(c.passo(e, t0 + 15 * MIN + 30 * MIN).liga);
+  TEST_ASSERT_ENUM(Motivo::TempoMaximo, c.b4.ultimoMotivo());
+}
+
+void test_b1_noticia_no_limite_de_10min() {
+  ControleBaixo c = novoBaixo();
+  Saida s[3];
+  uint32_t t = 30 * MIN;
+  EntradasBaixo e = baixoNormal(t, NivelR::Abaixo15);
+  c.passo(e, t + 10 * MIN, s);  // exatamente 10 min: ainda vale
+  TEST_ASSERT_TRUE(c.noticiaRecente());
+  TEST_ASSERT_TRUE(s[0].liga);
+  ControleBaixo c2 = novoBaixo();
+  c2.passo(e, t + 10 * MIN + 1, s);  // 1 ms a mais: nao vale
+  TEST_ASSERT_FALSE(c2.noticiaRecente());
+  TEST_ASSERT_FALSE(s[0].liga);
+  TEST_ASSERT_TRUE(c2.alertas() & A_SEM_NOTICIA_CIMA);
+}
+
+void test_b2_fronteiras_dos_limiares() {
+  Saida s[3];
+  uint32_t t = 10 * MIN;
+  EntradasBaixo e = baixoNormal(t, NivelR::Entre60e95);  // R nao pede B1
+  // Liga so com B estritamente abaixo de 50 % e A estritamente acima de 15 %
+  ControleBaixo c1 = novoBaixo();
+  e.cist_b.pct = 50;
+  c1.passo(e, t, s);
+  TEST_ASSERT_FALSE(s[1].liga);
+  ControleBaixo c2 = novoBaixo();
+  e.cist_b.pct = 49.9f;
+  e.cist_a.pct = 15;
+  c2.passo(e, t, s);
+  TEST_ASSERT_FALSE(s[1].liga);
+  TEST_ASSERT_FALSE(s[1].bloqueia);  // 15 % ainda acima do corte de protecao (10 %)
+  ControleBaixo c3 = novoBaixo();
+  e.cist_a.pct = 15.1f;
+  c3.passo(e, t, s);
+  TEST_ASSERT_TRUE(s[1].liga);
+  // Origem em 10 % ou menos: protecao e rele de bloqueio
+  ControleBaixo c4 = novoBaixo();
+  e.cist_a.pct = 10;
+  c4.passo(e, t, s);
+  TEST_ASSERT_FALSE(s[1].liga);
+  TEST_ASSERT_TRUE(s[1].bloqueia);
+  // Destino em 95 %: nao liga
+  e.cist_a.pct = 80;
+  e.cist_b.pct = 95;
+  ControleBaixo c5 = novoBaixo();
+  c5.passo(e, t, s);
+  TEST_ASSERT_FALSE(s[1].liga);
+}
+
+void test_reset_da_falha_nao_partiu_permite_nova_partida() {
+  ControleBaixo c = novoBaixo();
+  Saida s[3];
+  uint32_t t = 10 * MIN;
+  EntradasBaixo e = baixoNormal(t, NivelR::Abaixo15);
+  c.passo(e, t, s);
+  c.passo(e, t + 5 * S, s);  // corrente zero: nao partiu
+  TEST_ASSERT_ENUM(Falha::NaoPartiu, c.b[0].falha());
+  e.cima.recebido_em = t + 30 * MIN;
+  c.passo(e, t + 30 * MIN, s);
+  TEST_ASSERT_FALSE(s[0].liga);  // travada ate o reset
+  TEST_ASSERT_TRUE(s[0].bloqueia);
+  c.b[0].resetarFalha();
+  c.passo(e, t + 30 * MIN + S, s);
+  TEST_ASSERT_TRUE(s[0].liga);
+  TEST_ASSERT_ENUM(Falha::Nenhuma, c.b[0].falha());
+}
+
+void test_escalonamento_vale_mesmo_sem_exclusivas() {
+  ControleBaixo c;
+  ConfigBaixo cfg;
+  cfg.exclusivas = false;
+  c.configurar(cfg);
+  c.iniciar(0);
+  Saida s[3];
+  uint32_t t = 10 * MIN;
+  EntradasBaixo e = baixoNormal(t, NivelR::Abaixo15);
+  e.cist_b.pct = 40;  // B1 e B2 querem ligar
+  c.passo(e, t, s);
+  TEST_ASSERT_TRUE(s[0].liga);
+  TEST_ASSERT_FALSE(s[1].liga);  // 10 s entre partidas
+  e.corrente[0] = 5;
+  c.passo(e, t + 9 * S, s);
+  TEST_ASSERT_FALSE(s[1].liga);
+  c.passo(e, t + 10 * S, s);
+  TEST_ASSERT_TRUE(s[1].liga);  // sem exclusivas, as duas podem andar juntas
+  TEST_ASSERT_TRUE(s[0].liga);
+}
+
+void test_manual_zero_minutos_usa_tempo_maximo_e_conta_como_parada_por_tempo() {
+  // Documenta o comportamento atual: um comando manual "0 min" roda ate o tempo maximo e a
+  // parada e registrada como tempo maximo (conta para o travamento de 2 seguidas).
+  ControleBaixo c = novoBaixo();
+  Saida s[3];
+  uint32_t t = 30 * MIN;
+  EntradasBaixo e = baixoNormal(t, NivelR::Abaixo15);
+  c.b[0].comandoLiga(t, 0);
+  c.passo(e, t, s);
+  TEST_ASSERT_TRUE(s[0].liga);
+  correntes(e, c, 5);
+  e.cima.recebido_em = t + 20 * MIN;
+  c.passo(e, t + 20 * MIN, s);
+  TEST_ASSERT_FALSE(s[0].liga);
+  TEST_ASSERT_ENUM(Motivo::TempoMaximo, c.b[0].ultimoMotivo());
+  TEST_ASSERT_ENUM(Modo::Auto, c.b[0].modo());
+}
+
+void test_manual_acima_do_maximo_e_limitado() {
+  ControleBaixo c = novoBaixo();
+  Saida s[3];
+  uint32_t t = 30 * MIN;
+  EntradasBaixo e = baixoNormal(t, NivelR::Entre60e95);  // automatico nao pede
+  c.b[1].comandoLiga(t, 600);  // pede 10 h; maximo da B2 e 180 min
+  c.passo(e, t, s);
+  TEST_ASSERT_TRUE(s[1].liga);
+  correntes(e, c, 5);
+  c.passo(e, t + 179 * MIN, s);
+  TEST_ASSERT_TRUE(s[1].liga);
+  c.passo(e, t + 180 * MIN, s);
+  TEST_ASSERT_FALSE(s[1].liga);
+}
+
+void test_comando_desliga_prevalece_sobre_o_automatico() {
+  ControleBaixo c = novoBaixo();
+  Saida s[3];
+  uint32_t t = 30 * MIN;
+  EntradasBaixo e = baixoNormal(t, NivelR::Abaixo15);
+  c.b[0].comandoDesliga();
+  for (int i = 0; i < 5; i++) {
+    e.cima.recebido_em = t + i * MIN;
+    c.passo(e, t + i * MIN, s);
+    TEST_ASSERT_FALSE(s[0].liga);
+    TEST_ASSERT_TRUE(s[0].bloqueia);
+  }
+}
+
 int main(int, char**) {
   UNITY_BEGIN();
   RUN_TEST(test_filtro_so_muda_apos_5s);
@@ -880,5 +1060,16 @@ int main(int, char**) {
   RUN_TEST(test_espnow_adulteracao_e_crc_forjado_recusados);
   RUN_TEST(test_espnow_anti_repeticao);
   RUN_TEST(test_mapa_padrao_e_invalido);
+  RUN_TEST(test_filtro_atravessa_virada_do_millis);
+  RUN_TEST(test_4_20ma_limites_do_laco);
+  RUN_TEST(test_nivel_r_todas_as_combinacoes);
+  RUN_TEST(test_bomba_tempo_maximo_atravessa_virada_do_millis);
+  RUN_TEST(test_b1_noticia_no_limite_de_10min);
+  RUN_TEST(test_b2_fronteiras_dos_limiares);
+  RUN_TEST(test_reset_da_falha_nao_partiu_permite_nova_partida);
+  RUN_TEST(test_escalonamento_vale_mesmo_sem_exclusivas);
+  RUN_TEST(test_manual_zero_minutos_usa_tempo_maximo_e_conta_como_parada_por_tempo);
+  RUN_TEST(test_manual_acima_do_maximo_e_limitado);
+  RUN_TEST(test_comando_desliga_prevalece_sobre_o_automatico);
   return UNITY_END();
 }
