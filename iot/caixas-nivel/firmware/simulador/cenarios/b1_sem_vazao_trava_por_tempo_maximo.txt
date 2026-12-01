@@ -1,0 +1,17 @@
+# A R nunca enche (registro fechado na rua, por exemplo): a B1 liga, para por tempo maximo
+# (20 min), religa depois do intervalo, para de novo e trava em falha. Reset do operador libera.
+# espera: tempo_maximo
+# espera: bloqueio NF acionado
+r abaixo15
+min 25
+estado
+min 10
+estado
+min 25
+estado
+min 30
+estado
+reset b1
+r 15_60
+min 6
+estado

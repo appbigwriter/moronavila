@@ -1,0 +1,20 @@
+# B1 (R baixa) e B2 (B baixa) querem ligar juntas. Com exclusivas so uma roda; a outra espera
+# a primeira parar. Depois, sem exclusivas, a B1 parte com a B2 ainda ligada.
+# espera: B1 LIGOU
+# espera: B2 LIGOU
+# nao-espera: bloqueio NF acionado
+r abaixo15
+a 80
+b 30
+min 1
+estado
+r cheia
+min 1
+estado
+min 6
+estado
+exclusivas 0
+b 30
+r abaixo15
+min 10
+estado

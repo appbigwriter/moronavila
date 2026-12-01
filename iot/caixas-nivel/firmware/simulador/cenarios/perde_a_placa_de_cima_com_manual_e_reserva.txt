@@ -1,0 +1,17 @@
+# Noite de falhas: B1 ligada em manual por 15 min, a placa de cima some; o manual vale ate o
+# fim do tempo, depois o automatico nao liga sem noticia. A placa volta e a B1 retoma.
+# espera: B1 LIGOU
+# espera: sem_noticia_cima
+# espera: manual_fim
+# nao-espera: motivo=sem_permissao
+r abaixo15
+liga b1 15
+min 5
+semcima
+min 12
+estado
+min 20
+estado
+comcima
+min 7
+estado

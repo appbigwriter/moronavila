@@ -1,0 +1,22 @@
+# Reserva "ambas", sem exclusivas: B1 e B2 partem juntas e as duas emperram. A B3 so cobre uma
+# (a B1 tem prioridade); para a B2 sai reserva_indisponivel. Com a B1 consertada (reset), a B3
+# passa a cobrir a B2; a B1 volta sozinha depois do intervalo minimo.
+# espera: troca_reserva
+# espera: reserva_indisponivel
+# espera: B3 LIGOU
+# espera: B1 LIGOU
+reserva ambas
+exclusivas 0
+r abaixo15
+a 80
+b 30
+emperra b1 1
+emperra b2 1
+min 1
+estado
+emperra b1 0
+reset b1
+min 1
+estado
+min 6
+estado

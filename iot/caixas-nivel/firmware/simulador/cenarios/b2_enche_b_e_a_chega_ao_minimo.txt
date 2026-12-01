@@ -1,0 +1,24 @@
+# B2 transfere da cisterna A para a B. A cai ate o minimo no meio do trabalho:
+# a B2 para por protecao (A abaixo de 10%) e so volta com A acima de 15% e depois do intervalo.
+# espera: B2 LIGOU
+# espera: B2 desligou
+# espera: cisterna_a_baixa
+r 60_95
+a 80
+b 40
+min 1
+a 40
+min 1
+a 12
+min 1
+a 9
+min 1
+estado
+# A volta a 80%, mas a B2 respeita o intervalo minimo de 5 min desde a parada
+a 80
+min 2
+estado
+min 5
+b 94
+min 10
+estado

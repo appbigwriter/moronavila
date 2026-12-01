@@ -57,6 +57,28 @@ class Gerar(unittest.TestCase):
         with tempfile.TemporaryDirectory() as vazio:
             self.assertEqual(r.main(["--exe", "x", "--cenarios", vazio]), 2)
 
+    def test_expectativas_cumpridas_e_nao_cumpridas(self):
+        roteiro = "# espera: B1 LIGOU\n# nao-espera: falha=\n# espera: B9 LIGOU\nr cheia\n"
+        esp = r.expectativas(roteiro)
+        self.assertEqual(esp, [(True, "B1 LIGOU"), (False, "falha="), (True, "B9 LIGOU")])
+        conf = r.conferir(SAIDA, esp)
+        self.assertEqual([c[2] for c in conf], [True, False, False])  # SAIDA tem "falha=sobrecorrente"
+
+    def test_cenario_com_expectativa_nao_cumprida_e_erro_mesmo_com_codigo_0(self):
+        self.a.write_text("# espera: B7 LIGOU\nmin 1\n", encoding="utf-8")
+        h = r.gerar([self.a], lambda p: (0, SAIDA), agora=datetime(2026, 12, 1, 10, 0))
+        self.assertIn("0 de 1 cenários", h)
+        self.assertIn("expectativa não cumprida", h)
+        self.assertIn("esperava: B7 LIGOU", h)
+
+    def test_tabela_resumo_e_duracao_simulada(self):
+        h = r.gerar([self.a, self.b], lambda p: (0, SAIDA))
+        self.assertIn("<table>", h)
+        self.assertIn('<a href="#um">um</a>', h)
+        self.assertEqual(r.duracao_simulada(SAIDA), 5 * 60)
+        self.assertEqual(r.duracao_simulada("sem carimbo\n"), 0)
+        self.assertIn("Duração simulada: 0:05:00", h)
+
 
 if __name__ == "__main__":
     unittest.main()
