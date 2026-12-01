@@ -13,10 +13,12 @@ Rodar (Python com skidl 3 e schematizer):
 Especificação: ../docs/projeto-placa.md. Escolhas que não estão lá estão em
 ../docs/pendencias.md (cada uma com o motivo).
 
-Regra que não pode ser quebrada: com o ESP32 travado, em reset ou desligado,
-a saída J3 continua ligada. Por isso o corte da saída (Q3) só acontece enquanto
-o ESP32 gera um sinal PWM em IO3 (bomba de carga D7/D8 -> Q5 -> Q4). Sinal
-parado em 0 ou em 1, ou pino flutuando, deixa a saída ligada.
+Regra de projeto: o corte da saída (Q3) só acontece enquanto o ESP32 gera um
+sinal PWM em IO3 (bomba de carga D7/D8 -> Q5 -> Q4). Sinal parado em 0 ou em 1,
+ou pino flutuando, deixa a saída ligada. Vale para reset e ESP32 desligado, e
+é por isso que o firmware não usa deep sleep depois do corte. Com o ESP32
+travado só vale em parte: o PWM do LEDC continua em hardware (a saída segue
+cortada) e, se o watchdog reiniciar, rtc_cortada restaura o corte.
 """
 
 import builtins

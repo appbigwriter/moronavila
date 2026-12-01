@@ -7,9 +7,11 @@
 //    bloquear por até 15 s e isso não atrasa o corte.
 //  - loop do Arduino: Wi-Fi/MQTT, página local, publicação e comandos.
 //
-// Segurança (hardware): a saída só é cortada enquanto IO3 gera PWM. ESP32
-// travado, em reset ou desligado = saída ligada; quem protege a bateria
-// nesse caso é o BMS do pacote.
+// Segurança (hardware): a saída só é cortada enquanto IO3 gera PWM. Reset ou
+// ESP32 desligado = saída ligada; quem protege a bateria nesse caso é o BMS do
+// pacote. Travamento: o PWM do LEDC continua em hardware (saída segue cortada)
+// e, se o watchdog reiniciar, rtc_cortada restaura o corte. Por isso não há
+// deep sleep depois do corte: o PWM pararia e a saída religaria.
 #include <Arduino.h>
 #include <INA226.h>
 #include <MoronaIoT.h>
@@ -453,6 +455,25 @@ void setup() {
 }
 
 void loop() {
+  // Saída cortada e sem rede: Wi-Fi desligado (o consumo do rádio sairia da
+  // reserva de 10 %). Volta sozinho quando a rede volta (iot.loop reconecta).
+  static bool wifi_desligado = false;
+  bool economia;
+  {
+    Trava t;
+    economia = modoEconomia(chave.ligada(), rede.presente());
+  }
+  if (economia) {
+    if (!wifi_desligado) {
+      WiFi.disconnect(true);
+      WiFi.mode(WIFI_OFF);
+      wifi_desligado = true;
+    }
+    delay(500);
+    return;
+  }
+  wifi_desligado = false;
+
   iot.loop();
   servidor.handleClient();
 

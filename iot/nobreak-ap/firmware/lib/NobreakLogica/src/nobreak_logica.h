@@ -155,6 +155,11 @@ class ChaveSaida {
   float _t = 0;
 };
 
+// Depois do corte e sem rede o ESP32 só precisa gerar o PWM do corte e medir:
+// Wi-Fi e MQTT desligados para não gastar a reserva do pacote. (Deep sleep não
+// serve: o PWM para e o hardware religa a saída; ver docs/pendencias.md.)
+inline bool modoEconomia(bool saida_ligada, bool rede) { return !saida_ligada && !rede; }
+
 // Carga permitida só entre 0 e 45 °C, com histerese. NTC fora da faixa
 // plausível (aberto ou em curto) também bloqueia a carga.
 class ControleTemperatura {

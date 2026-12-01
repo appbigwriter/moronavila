@@ -218,6 +218,13 @@ void test_com_rede_e_carga_positiva_nao_corta() {
   TEST_ASSERT_TRUE(s.ligada());
 }
 
+void test_modo_economia_so_cortada_e_sem_rede() {
+  TEST_ASSERT_TRUE(modoEconomia(false, false));
+  TEST_ASSERT_FALSE(modoEconomia(false, true));
+  TEST_ASSERT_FALSE(modoEconomia(true, false));
+  TEST_ASSERT_FALSE(modoEconomia(true, true));
+}
+
 void test_religa_so_com_rede_e_bateria_acima_de_12v8() {
   ChaveSaida s;
   s.restaurar(true);
@@ -403,6 +410,7 @@ int main(int, char**) {
   RUN_TEST(test_com_rede_nao_corta);
   RUN_TEST(test_com_rede_e_descarga_corta_a_11v6);
   RUN_TEST(test_com_rede_e_carga_positiva_nao_corta);
+  RUN_TEST(test_modo_economia_so_cortada_e_sem_rede);
   RUN_TEST(test_religa_so_com_rede_e_bateria_acima_de_12v8);
   RUN_TEST(test_detector_de_rede);
   RUN_TEST(test_temperatura_libera_carga_entre_0_e_45);
