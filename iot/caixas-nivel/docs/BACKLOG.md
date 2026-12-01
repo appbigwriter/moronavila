@@ -199,3 +199,21 @@ Base: [PRD.md](PRD.md) e [pendencias.md](pendencias.md) (a numeração entre par
 - Aceite: 72 de 72 testes (MSVC), sem avisos.
 - Dependências: US-13.
 - Status: done. `747548a`
+
+### US-32 Relatório HTML da simulação
+- Descrição: `scripts/relatorio_simulacao.py` roda os cenários do simulador (US-28) e gera uma página HTML com roteiro, saída colorida, partidas, paradas, falhas e alertas por cenário; 5 testes em `scripts/test_relatorio_simulacao.py`.
+- Aceite: com o simulador compilado, os 5 cenários saem no relatório, todos sem erro.
+- Dependências: US-28.
+- Status: done. `c85388b`
+
+### US-33 Guia dos bornes com desenhos
+- Descrição: `guia-bornes.md` com a ordem das vias de J1 a J16, ligação de sensor XKC-Y25, boia, 4-20 mA, RS485 e relés, e o que cada placa usa. A posição física dos bornes só se confirma com a placa fabricada.
+- Aceite: numeração e funções batem com `hardware/controlador_bombas.py`.
+- Dependências: US-01.
+- Status: done. `77eaa83`
+
+### US-34 Procedimento de troca de placa
+- Descrição: `procedimento-troca-placa.md`: o que anotar, retirar, configurar na placa nova (inclui reiniciar a outra placa por causa do contador de boot do ESP-NOW) e conferir depois. Rascunho, a validar na bancada.
+- Aceite: passos coerentes com o firmware (`protocolos.h`, `rede.cpp`) e o guia de instalação.
+- Dependências: US-30.
+- Status: done. `1d8f54b`

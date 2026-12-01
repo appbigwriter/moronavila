@@ -95,3 +95,6 @@ Lista completa em `docs/pendencias.md`. Os principais:
 - Continua parado, por depender do usuário, da bancada ou do local: tamanho da placa, revisão visual, relé G5LE-1, LCSC, gcc para `pio test`, ajustes de firmware, migração, agente local, painel, levantamento no local, testes de campo, revisão independente.
 
 - Testes da lógica: de 64 para 72 casos, com as bordas do HMAC e do anti-repetição do ESP-NOW (US-31). Passam no MSVC.
+
+- Relatório HTML da simulação (`scripts/relatorio_simulacao.py`, US-32): roda os cinco cenários do simulador e gera a página; testado com o simulador compilado no MSVC.
+- `guia-bornes.md` (US-33) e `procedimento-troca-placa.md` (US-34), em rascunho. Ao escrever a troca de placa notei que a outra placa guarda o contador de boot em RAM: depois de trocar uma placa, a outra precisa reiniciar, senão descarta as mensagens da nova.
