@@ -4,6 +4,7 @@ import express from 'express';
 import { exec } from 'child_process';
 import { promisify } from 'util';
 import path from 'path';
+import { timingSafeEqual } from 'crypto';
 import { fileURLToPath } from 'url';
 import { createClient } from '@supabase/supabase-js';
 import dotenv from 'dotenv';
@@ -1359,6 +1360,102 @@ app.post('/api/payments/webhook', async (req, res) => {
 
     res.status(200).send('OK');
 });
+
+// --- LISTAS DE REDE PARA O ROTEADOR (US-036) ---
+// O roteador busca as listas por token e aplica no firewall. Regras:
+//  - texto puro, um MAC por linha, comentarios com "#";
+//  - a ultima linha e sempre "# fim". Lista sem "# fim" esta incompleta e o
+//    roteador deve manter a anterior (falha segura);
+//  - erro devolve status HTTP de erro e nenhum corpo de lista, nunca uma
+//    lista vazia valida.
+// Os estados abaixo ainda nao usam carencia nem visitas (P-2, P-4, P-9 e S-4
+// pendentes): a funcao estadoDeRede e o unico lugar a mudar quando chegarem.
+
+const NETWORK_SYNC_TOKEN = process.env.NETWORK_SYNC_TOKEN || '';
+const LISTAS_DE_REDE = ['liberados', 'suspensos', 'bloqueados', 'visitantes'] as const;
+type ListaDeRede = typeof LISTAS_DE_REDE[number];
+
+function normalizaMac(valor: unknown): string | null {
+    const limpo = String(valor || '').toLowerCase().replace(/[^0-9a-f]/g, '');
+    if (limpo.length !== 12) return null;
+    return limpo.match(/.{2}/g)!.join(':');
+}
+
+function tokenDeRedeValido(req: express.Request): boolean {
+    if (!NETWORK_SYNC_TOKEN) return false;
+    const auth = String(req.headers.authorization || '');
+    const enviado = auth.startsWith('Bearer ') ? auth.slice(7).trim() : String(req.headers['x-network-token'] || '').trim();
+    const a = Buffer.from(enviado);
+    const b = Buffer.from(NETWORK_SYNC_TOKEN);
+    return a.length === b.length && timingSafeEqual(a, b);
+}
+
+// Estado do aparelho na rede, a partir do aparelho e do dono.
+function estadoDeRede(dispositivo: { status?: string | null }, morador: { habilitado?: boolean | null; internet_active?: boolean | null } | undefined): ListaDeRede | null {
+    if (!morador) return null;
+    if (dispositivo.status === 'Bloqueado') return 'bloqueados';
+    if (morador.habilitado === false) return 'bloqueados';
+    if (dispositivo.status !== 'Ativo') return null;
+    return morador.internet_active === true ? 'liberados' : 'suspensos';
+}
+
+async function montaListaDeRede(lista: ListaDeRede): Promise<string[]> {
+    // Visitantes dependem das tabelas de visita (S-4). Sem elas, ninguem entra
+    // como visitante: lista vazia e valida aqui, e continua terminando em "# fim".
+    if (lista === 'visitantes') return [];
+
+    const [devicesResult, residentsResult] = await Promise.all([
+        supabase.from('devices').select('resident_id, mac_address, status').limit(5000),
+        supabase.from('residents').select('id, role, habilitado, internet_active, mac_address').limit(5000)
+    ]);
+    if (devicesResult.error) throw new Error(`devices: ${devicesResult.error.message}`);
+    if (residentsResult.error) throw new Error(`residents: ${residentsResult.error.message}`);
+
+    const moradores = new Map<string, any>((residentsResult.data || []).map((r: any) => [r.id, r]));
+    // O mesmo MAC pode aparecer em mais de uma fonte: vale o estado mais restritivo
+    const peso: Record<string, number> = { liberados: 1, suspensos: 2, bloqueados: 3 };
+    const estadoPorMac = new Map<string, ListaDeRede>();
+    const registra = (mac: string | null, estado: ListaDeRede | null) => {
+        if (!mac || !estado) return;
+        const atual = estadoPorMac.get(mac);
+        if (!atual || peso[estado] > peso[atual]) estadoPorMac.set(mac, estado);
+    };
+
+    for (const dispositivo of devicesResult.data || []) {
+        registra(normalizaMac(dispositivo.mac_address), estadoDeRede(dispositivo, moradores.get(dispositivo.resident_id)));
+    }
+    // MAC principal gravado no cadastro do morador, enquanto o aparelho nao esta em devices
+    for (const morador of moradores.values()) {
+        if (morador.role !== 'Morador') continue;
+        registra(normalizaMac(morador.mac_address), estadoDeRede({ status: 'Ativo' }, morador));
+    }
+    const macs = Array.from(estadoPorMac.entries()).filter(([, estado]) => estado === lista).map(([mac]) => mac);
+    return macs.sort();
+}
+
+for (const nomeDaLista of LISTAS_DE_REDE) {
+    app.get(`/api/network/${nomeDaLista}.txt`, limitePorIp('rede', 120, 60 * 1000), async (req, res) => {
+        res.setHeader('Cache-Control', 'no-store');
+        if (!NETWORK_SYNC_TOKEN) {
+            return res.status(503).type('text/plain').send('Listas de rede indisponiveis.\n');
+        }
+        if (!tokenDeRedeValido(req)) {
+            return res.status(401).type('text/plain').send('Nao autorizado.\n');
+        }
+        try {
+            const macs = await montaListaDeRede(nomeDaLista);
+            const linhas = [
+                `# moronavila ${nomeDaLista} gerado=${new Date().toISOString()} total=${macs.length}`,
+                ...macs,
+                '# fim'
+            ];
+            return res.status(200).type('text/plain; charset=utf-8').send(linhas.join('\n') + '\n');
+        } catch (err: any) {
+            console.error(`Erro ao montar a lista de rede ${nomeDaLista}:`, err?.message);
+            return res.status(500).type('text/plain').send('Erro ao montar a lista.\n');
+        }
+    });
+}
 
 // --- UTILITÁRIOS ---
 
