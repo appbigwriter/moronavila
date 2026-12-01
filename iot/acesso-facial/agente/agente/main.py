@@ -12,6 +12,7 @@ from .evento import montar_evento
 from .fila import Fila
 from .frigate_mqtt import deteccao_de_mensagem
 from .gravador import FrigateRostosAConfirmar, GravadorEmArquivos
+from . import logs
 from .passagem import Rastreador
 from .sistema import Sistema
 
@@ -26,7 +27,7 @@ def _env(nome: str, padrao: str | None = None) -> str:
 
 
 def main() -> None:
-    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
+    logs.configurar(_env("LOG_NIVEL", "INFO"), _env("LOG_FORMATO", "json"))
     dados = _env("DADOS_DIR", "/dados")
     sistema = Sistema(_env("SISTEMA_URL"), _env("SECURITY_AGENT_TOKEN"))
     fila = Fila(f"{dados}/fila")
@@ -59,7 +60,10 @@ def main() -> None:
                 ev = montar_evento(p, pessoas)
                 fila.adicionar(ev)
                 log.info("evento %s %s %s confirmado=%s", ev["classificacao"],
-                         ev["sentido"], ev["camera"], ev["confirmado"])
+                         ev["sentido"], ev["camera"], ev["confirmado"],
+                         extra={"evento_id": ev["id"], "classificacao": ev["classificacao"],
+                                "sentido": ev["sentido"], "camera": ev["camera"],
+                                "confirmado": ev["confirmado"], "alerta": ev["alerta"]})
 
     import paho.mqtt.client as mqtt
 
