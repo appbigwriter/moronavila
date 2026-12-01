@@ -2,7 +2,7 @@
 
 Roda no servidor local, junto do broker. Assina a telemetria, o estado e os alertas de energia e de água, converte para o formato da rota `POST /api/iot/leituras` e envia à VPS. Se a VPS estiver fora, guarda em disco e reenvia na ordem. Atende os dois projetos (`iot/energia` e `iot/agua-consumo`).
 
-**Situação:** só a parte local está pronta e testada (15 testes). A rota na VPS e o banco ainda não existem: a migração não foi aplicada. Nada aqui foi rodado contra broker ou VPS reais.
+**Situação:** só a parte local está pronta e testada (26 testes). A rota na VPS e o banco ainda não existem: a migração não foi aplicada. Nada aqui foi rodado contra broker ou VPS reais.
 
 ## Módulos
 
@@ -12,6 +12,9 @@ Roda no servidor local, junto do broker. Assina a telemetria, o estado e os aler
 | `fila.py` | fila em disco (JSON Lines), ordem preservada, para na primeira falha, ignora linha truncada |
 | `contato.py` | placa sem contato por mais de 1 hora (avisa uma vez por queda) |
 | `envio.py` | POST com `Authorization: Bearer <IOT_AGENT_TOKEN>`; 4xx (menos 408 e 429) tira o lote da fila |
+| `backoff.py` | espera crescente (5 s até 5 min) entre tentativas de envio quando a VPS falha; zera no sucesso |
+| `banco_memoria.py` | imita a gravação da rota (idempotência por ponto e instante, `numeric(14,3)`, lote inválido não grava nada) |
+| `rota_local.py` | servidor HTTP em 127.0.0.1 só para teste, sobre o banco em memória |
 | `__main__.py` | liga tudo ao MQTT (QoS 1, sessão persistente) |
 
 ## Formato enviado
@@ -36,5 +39,14 @@ pip install -r requirements.txt
 python -m pytest -q
 MQTT_HOST=... MQTT_USUARIO=... MQTT_SENHA=... IOT_API_URL=https://... IOT_AGENT_TOKEN=... python -m agente_ingestao
 ```
+
+Teste de ponta a ponta sem a VPS:
+
+```
+IOT_AGENT_TOKEN=teste python -m agente_ingestao.rota_local --porta 8099 --ponto A1B2C3:1:ponto-1
+IOT_API_URL=http://127.0.0.1:8099 IOT_AGENT_TOKEN=teste MQTT_HOST=... python -m agente_ingestao
+```
+
+`GET /estado` (com o token) mostra o que foi gravado. A rota de teste não substitui a de produção.
 
 O token e as senhas ficam no ambiente, nunca no git.
