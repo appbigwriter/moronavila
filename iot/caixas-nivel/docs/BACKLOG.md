@@ -193,3 +193,9 @@ Base: [PRD.md](PRD.md) e [pendencias.md](pendencias.md) (a numeração entre par
 - Aceite: documentos coerentes com o firmware e o contrato MQTT.
 - Dependências: US-10.
 - Status: done. `7f16c7b`
+
+### US-31 Testes de borda do HMAC e do anti-repetição do ESP-NOW
+- Descrição: 8 testes novos: qualquer byte alterado invalida a mensagem, mensagem da placa de baixo assinada, chave vazia, longa e quase igual, assinaturas distintas por mensagem, `boot` e `seq` em 0, buracos na sequência, limite do contador de 32 bits e fluxo conferir-depois-aceitar.
+- Aceite: 72 de 72 testes (MSVC), sem avisos.
+- Dependências: US-13.
+- Status: done. `747548a`

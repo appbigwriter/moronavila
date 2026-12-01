@@ -93,3 +93,5 @@ Lista completa em `docs/pendencias.md`. Os principais:
 - `scripts/validar_backlog.py` valida o BACKLOG.
 - `guia-instalacao.md` e `troubleshooting-faq.md`, em rascunho.
 - Continua parado, por depender do usuário, da bancada ou do local: tamanho da placa, revisão visual, relé G5LE-1, LCSC, gcc para `pio test`, ajustes de firmware, migração, agente local, painel, levantamento no local, testes de campo, revisão independente.
+
+- Testes da lógica: de 64 para 72 casos, com as bordas do HMAC e do anti-repetição do ESP-NOW (US-31). Passam no MSVC.
