@@ -1816,6 +1816,7 @@ async function processaSaidasVencidas(): Promise<{ processados: number; promovid
         const { error: saiError } = await supabase.from('residents')
             .update({ status: 'Saiu', habilitado: false, internet_active: false, motivo_bloqueio: 'Saida da unidade.' }).eq('id', r.id);
         if (saiError) { console.error('Saida nao processada:', r.id, saiError.message); continue; }
+        await removeBiometria(r.id);
         if (r.unit_role === 'principal' && r.room_id && await promoveSegundoAPrincipal(r.room_id)) promovidos++;
         await gravaAuditoria(null, 'saida_processada', 'residents', r.id, { room_id: r.room_id });
     }
@@ -1910,6 +1911,133 @@ app.delete('/api/units/:id/visitas/:visitId', limitePorIp('visita', 30, 15 * 60 
     if (!data) return res.status(404).json({ success: false, error: 'Visita agendada nao encontrada.' });
     return res.json({ success: true });
 });
+
+// --- BIOMETRIA E ROTAS DO AGENTE DE SEGURANCA (US-050, US-051, US-052, US-055) ---
+
+const SECURITY_AGENT_TOKEN = process.env.SECURITY_AGENT_TOKEN || '';
+const BUCKET_BIOMETRIA = 'biometria';
+
+function tokenDoAgenteValido(req: express.Request, esperado: string): boolean {
+    const auth = String(req.headers.authorization || '');
+    const enviado = auth.startsWith('Bearer ') ? auth.slice(7).trim() : String(req.headers['x-agent-token'] || '').trim();
+    return segredoIgual(enviado, esperado);
+}
+
+const exigeAgenteDeSeguranca: express.RequestHandler = (req, res, next) => {
+    if (!SECURITY_AGENT_TOKEN) return res.status(503).json({ success: false, error: 'Agente de seguranca nao configurado.' });
+    if (!tokenDoAgenteValido(req, SECURITY_AGENT_TOKEN)) return res.status(401).json({ success: false, error: 'Nao autorizado.' });
+    next();
+};
+
+// Foto do rosto: data URL jpeg ou png, ate 3 MB, gravada no bucket privado
+function decodificaFoto(valor: unknown): { buffer: Buffer; tipo: string; extensao: string } | null {
+    const m = /^data:(image\/(jpeg|png));base64,([A-Za-z0-9+/=]+)$/.exec(String(valor || ''));
+    if (!m) return null;
+    const buffer = Buffer.from(m[3], 'base64');
+    if (buffer.length < 2000 || buffer.length > 3 * 1024 * 1024) return null;
+    return { buffer, tipo: m[1], extensao: m[2] === 'png' ? 'png' : 'jpg' };
+}
+
+// O proprio morador envia a foto; a administracao aprova depois (status pendente)
+app.post('/api/biometria/foto', limitePorIp('biometria-foto', 10, 15 * 60 * 1000), exigeLogin, async (req, res) => {
+    const morador = (req as AuthenticatedRequest).authResident;
+    if (!morador || morador.role !== 'Morador') {
+        return res.status(403).json({ success: false, error: 'Somente moradores enviam foto de biometria.' });
+    }
+    const foto = decodificaFoto(req.body?.imagem);
+    if (!foto) {
+        return res.status(400).json({ success: false, error: 'Envie uma foto jpeg ou png de ate 3 MB.' });
+    }
+    if (req.body?.consentimento !== true) {
+        return res.status(400).json({ success: false, error: 'E preciso consentir o uso da imagem para o reconhecimento facial.' });
+    }
+
+    const caminho = `moradores/${morador.id}/${Date.now()}.${foto.extensao}`;
+    const { error: uploadError } = await supabase.storage.from(BUCKET_BIOMETRIA).upload(caminho, foto.buffer, { contentType: foto.tipo, upsert: false });
+    if (uploadError) {
+        return res.status(uploadError.message.includes('not found') ? 503 : 500).json({
+            success: false,
+            error: uploadError.message.includes('not found') ? 'Bucket biometria ainda nao criado (migracao 20261202_07).' : uploadError.message
+        });
+    }
+    const anterior = morador.biometria_foto_path as string | null | undefined;
+    const { error } = await supabase.from('residents')
+        .update({ biometria_foto_path: caminho, biometria_status: 'pendente', biometria_atualizada_em: new Date().toISOString() })
+        .eq('id', morador.id);
+    if (error) {
+        await supabase.storage.from(BUCKET_BIOMETRIA).remove([caminho]);
+        const faltaMigracao = /biometria_/.test(error.message);
+        return res.status(faltaMigracao ? 503 : 500).json({ success: false, error: faltaMigracao ? 'Migracao 20261202_07_biometria ainda nao aplicada.' : error.message });
+    }
+    if (anterior) await supabase.storage.from(BUCKET_BIOMETRIA).remove([anterior]);
+    await gravaAuditoria(morador.auth_id, 'biometria_foto_enviada', 'residents', morador.id, {});
+    return res.status(201).json({ success: true, status: 'pendente' });
+});
+
+// Administrador aprova ou reprova a foto enviada
+app.post('/api/biometria/:residentId/revisao', limitePorIp('biometria-revisao', 60, 15 * 60 * 1000), exigeLogin, exigeAdmin, async (req, res) => {
+    const decisao = req.body?.aprovada === true ? 'aprovada' : req.body?.aprovada === false ? 'reprovada' : null;
+    if (!decisao) return res.status(400).json({ success: false, error: 'Informe aprovada: true ou false.' });
+    const { data, error } = await supabase.from('residents')
+        .update({ biometria_status: decisao }).eq('id', req.params.residentId).not('biometria_foto_path', 'is', null)
+        .select('id').maybeSingle();
+    if (error) return res.status(500).json({ success: false, error: error.message });
+    if (!data) return res.status(404).json({ success: false, error: 'Morador sem foto enviada.' });
+    await gravaAuditoria((req as AuthenticatedRequest).authResident?.auth_id, `biometria_${decisao}`, 'residents', data.id, {});
+    return res.json({ success: true, status: decisao });
+});
+
+// Quem pode entrar: moradores ativos com foto aprovada e visitantes com visita hoje
+app.get('/api/seguranca/pessoas.json', limitePorIp('seguranca-pessoas', 60, 60 * 1000), exigeAgenteDeSeguranca, async (_req, res) => {
+    res.setHeader('Cache-Control', 'no-store');
+    const { data: moradores, error } = await supabase.from('residents')
+        .select('id, name, room_id, unit_role, biometria_atualizada_em')
+        .eq('role', 'Morador').eq('status', 'Ativo').eq('habilitado', true).eq('biometria_status', 'aprovada')
+        .not('biometria_foto_path', 'is', null).limit(2000);
+    if (error) return res.status(500).json({ success: false, error: error.message });
+
+    const pessoas: Array<Record<string, unknown>> = (moradores || []).map((m: any) => ({
+        id: m.id, tipo: 'morador', nome: m.name, unidade: m.room_id, papel: m.unit_role,
+        atualizadoEm: m.biometria_atualizada_em, foto: `/api/seguranca/fotos/${m.id}`
+    }));
+
+    const { data: visitas, error: visitasError } = await supabase.from('visits')
+        .select('visitor_id').eq('visit_date', hoje()).eq('status', 'agendada');
+    if (visitasError && visitasError.code !== '42P01') return res.status(500).json({ success: false, error: visitasError.message });
+    const ids = (visitas || []).map((v: any) => v.visitor_id);
+    if (ids.length > 0) {
+        const { data: visitantes } = await supabase.from('visitors')
+            .select('id, name, room_id, photo_path').in('id', ids).eq('status', 'ativo').not('photo_path', 'is', null);
+        for (const v of visitantes || []) {
+            pessoas.push({ id: v.id, tipo: 'visitante', nome: v.name, unidade: v.room_id, foto: `/api/seguranca/fotos/${v.id}` });
+        }
+    }
+    return res.json({ success: true, geradoEm: new Date().toISOString(), total: pessoas.length, pessoas });
+});
+
+// Imagem de uma pessoa, so para o agente. O id do morador ou do visitante basta: nao ha colisao entre uuids.
+app.get('/api/seguranca/fotos/:id', limitePorIp('seguranca-fotos', 300, 60 * 1000), exigeAgenteDeSeguranca, async (req, res) => {
+    const id = String(req.params.id || '');
+    const { data: morador } = await supabase.from('residents').select('biometria_foto_path, biometria_status, status').eq('id', id).maybeSingle();
+    let caminho: string | null = null;
+    if (morador && morador.biometria_status === 'aprovada' && morador.status === 'Ativo') caminho = morador.biometria_foto_path;
+    if (!caminho) {
+        const { data: visitante } = await supabase.from('visitors').select('photo_path, status').eq('id', id).maybeSingle();
+        if (visitante && visitante.status === 'ativo') caminho = visitante.photo_path;
+    }
+    if (!caminho) return res.status(404).json({ success: false, error: 'Foto nao encontrada.' });
+    const { data: arquivo, error } = await supabase.storage.from(BUCKET_BIOMETRIA).download(caminho);
+    if (error || !arquivo) return res.status(404).json({ success: false, error: 'Foto nao encontrada.' });
+    res.setHeader('Cache-Control', 'no-store');
+    res.type(arquivo.type || 'image/jpeg').send(Buffer.from(await arquivo.arrayBuffer()));
+});
+
+// US-055: na saida, a foto some do armazenamento e a pessoa sai da lista do agente
+async function removeBiometria(residentId: string) {
+    const { data } = await supabase.from('residents').select('biometria_foto_path').eq('id', residentId).maybeSingle();
+    if (data?.biometria_foto_path) await supabase.storage.from(BUCKET_BIOMETRIA).remove([data.biometria_foto_path]);
+    await supabase.from('residents').update({ biometria_foto_path: null, biometria_status: 'ausente' }).eq('id', residentId);
+}
 
 // --- UTILITÁRIOS ---
 
