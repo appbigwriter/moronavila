@@ -2155,6 +2155,103 @@ app.get('/api/ocorrencias/evidencias/:evidenceId/url', limitePorIp('evidencia-ur
     return res.json({ success: true, url: data.signedUrl, expiraEmSegundos: 60 });
 });
 
+// --- CONSUMO: TARIFAS E FECHAMENTO MANUAL (US-073, US-074) ---
+
+// Administrador cadastra a tarifa vigente. O valor vem dele: o sistema nao define tarifa.
+app.post('/api/consumo/tarifas', limitePorIp('consumo-tarifa', 30, 15 * 60 * 1000), exigeLogin, exigeAdmin, async (req, res) => {
+    const tipo = req.body?.tipo === 'agua' ? 'agua' : req.body?.tipo === 'energia' ? 'energia' : null;
+    const valor = Number(req.body?.valorUnitario);
+    const desde = String(req.body?.vigenteDesde || '');
+    if (!tipo || !Number.isFinite(valor) || valor < 0 || !/^\d{4}-\d{2}-\d{2}$/.test(desde)) {
+        return res.status(400).json({ success: false, error: 'tipo (energia ou agua), valorUnitario e vigenteDesde (AAAA-MM-DD) sao obrigatorios.' });
+    }
+    const admin = (req as AuthenticatedRequest).authResident;
+    const { data, error } = await supabase.from('utility_tariffs')
+        .insert({ kind: tipo, valor_unit: valor, valid_from: desde, created_by: admin?.id || null })
+        .select('id').single();
+    if (error) {
+        if (error.code === '23505') return res.status(409).json({ success: false, error: 'Ja existe tarifa deste tipo para esta data.' });
+        return erroDeMigracao(res, error, /utility_tariffs/, '20261202_09_consumo_tarifas_fechamentos');
+    }
+    await gravaAuditoria(admin?.auth_id, 'tarifa_cadastrada', 'utility_tariffs', data.id, { tipo, valor, desde });
+    return res.status(201).json({ success: true, tariffId: data.id });
+});
+
+// Consumo do mes a partir das leituras acumuladas. Acumulado que diminui
+// (medidor trocado ou zerado) vira novo ponto de partida.
+function consumoDasLeituras(leituras: number[]): number {
+    let total = 0;
+    for (let i = 1; i < leituras.length; i++) {
+        total += leituras[i] >= leituras[i - 1] ? leituras[i] - leituras[i - 1] : leituras[i];
+    }
+    return Math.round(total * 1000) / 1000;
+}
+
+// Fechamento manual de um mes (AAAA-MM). Idempotente: ponto ja fechado e pulado.
+app.post('/api/consumo/fechamento', limitePorIp('consumo-fechamento', 10, 15 * 60 * 1000), exigeLogin, exigeAdmin, async (req, res) => {
+    const mes = String(req.body?.mes || '');
+    if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(mes)) {
+        return res.status(400).json({ success: false, error: 'mes deve ser AAAA-MM.' });
+    }
+    const inicio = `${mes}-01`;
+    const proximo = new Date(`${inicio}T00:00:00Z`);
+    proximo.setUTCMonth(proximo.getUTCMonth() + 1);
+    const fim = proximo.toISOString().slice(0, 10);
+    const ultimoDia = somaDias(fim, -1);
+    if (ultimoDia >= hoje()) {
+        return res.status(409).json({ success: false, error: 'O mes ainda nao terminou.' });
+    }
+
+    const { data: pontos, error: pontosError } = await supabase.from('iot_meter_points').select('id, kind, room_id, label').eq('active', true);
+    if (pontosError) return erroDeMigracao(res, pontosError, /iot_meter_points/, '20261202_09_consumo_tarifas_fechamentos');
+
+    const fechados: string[] = [];
+    const pulados: Array<{ pointId: string; motivo: string }> = [];
+    for (const ponto of pontos || []) {
+        const { data: jaFechado } = await supabase.from('utility_closings').select('id').eq('point_id', ponto.id).eq('reference_month', inicio).maybeSingle();
+        if (jaFechado) { pulados.push({ pointId: ponto.id, motivo: 'ja fechado' }); continue; }
+
+        const { data: tarifa } = await supabase.from('utility_tariffs').select('id, valor_unit')
+            .eq('kind', ponto.kind).lte('valid_from', ultimoDia).order('valid_from', { ascending: false }).limit(1).maybeSingle();
+        if (!tarifa) { pulados.push({ pointId: ponto.id, motivo: 'sem tarifa vigente' }); continue; }
+
+        // Ultima leitura antes do mes e todas as do mes
+        const { data: anterior } = await supabase.from('iot_readings').select('acumulado')
+            .eq('point_id', ponto.id).lt('read_at', `${inicio}T00:00:00-03:00`).order('read_at', { ascending: false }).limit(1).maybeSingle();
+        const { data: doMes } = await supabase.from('iot_readings').select('acumulado')
+            .eq('point_id', ponto.id).gte('read_at', `${inicio}T00:00:00-03:00`).lt('read_at', `${fim}T00:00:00-03:00`).order('read_at', { ascending: true });
+
+        const serie = [...(anterior ? [Number(anterior.acumulado)] : []), ...(doMes || []).map((l: any) => Number(l.acumulado))];
+        let consumo = 0;
+        let estimado = false;
+        if (serie.length >= 2) {
+            consumo = consumoDasLeituras(serie);
+        } else {
+            // Falta leitura: repete o fechamento anterior e marca como estimado
+            estimado = true;
+            const { data: ultimo } = await supabase.from('utility_closings').select('consumo')
+                .eq('point_id', ponto.id).lt('reference_month', inicio).order('reference_month', { ascending: false }).limit(1).maybeSingle();
+            consumo = ultimo ? Number(ultimo.consumo) : 0;
+        }
+        const valorTarifa = Number(tarifa.valor_unit);
+        const { error } = await supabase.from('utility_closings').insert({
+            point_id: ponto.id,
+            reference_month: inicio,
+            leitura_inicial: serie.length > 0 ? serie[0] : null,
+            leitura_final: serie.length > 1 ? serie[serie.length - 1] : null,
+            consumo,
+            estimado,
+            tarifa_id: tarifa.id,
+            tarifa_usada: valorTarifa,
+            valor: Math.round(consumo * valorTarifa * 100) / 100
+        });
+        if (error) { pulados.push({ pointId: ponto.id, motivo: error.message }); continue; }
+        fechados.push(ponto.id);
+    }
+    await gravaAuditoria((req as AuthenticatedRequest).authResident?.auth_id, 'consumo_fechado', 'utility_closings', null, { mes, fechados: fechados.length, pulados: pulados.length });
+    return res.json({ success: true, mes, fechados: fechados.length, pulados });
+});
+
 // --- UTILITÁRIOS ---
 
 async function sendWhatsAppNotification(name: string, phone: string) {
