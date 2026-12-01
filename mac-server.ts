@@ -1972,6 +1972,11 @@ app.post('/api/network/alerta', limitePorIp('rede-alerta', 30, 60 * 1000), async
     const link = String(req.body?.link || '').replace(/[<>&"]/g, '').slice(0, 60);
     if (!tipo || !link) return res.status(400).json({ success: false, error: 'tipo (queda ou retorno) e link obrigatorios.' });
 
+    // A tela do administrador mostra a situacao dos links; sem a tabela (migracao 13), so envia o e-mail
+    const { error: linkError } = await supabase.from('network_links')
+        .upsert({ name: link, status: tipo === 'queda' ? 'fora_do_ar' : 'no_ar', changed_at: new Date().toISOString() }, { onConflict: 'name' });
+    if (linkError) console.warn('network_links:', linkError.message);
+
     const destino = process.env.NETWORK_ALERT_EMAIL || SENDER_EMAIL;
     const quando = new Date().toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo' });
     const resultado = await sendMailWithFallback({
@@ -1981,6 +1986,72 @@ app.post('/api/network/alerta', limitePorIp('rede-alerta', 30, 60 * 1000), async
         html: `<p>O link <strong>${link}</strong> ${tipo === 'queda' ? 'caiu' : 'voltou'} em ${quando}.</p>`
     });
     return res.status(resultado.sent ? 200 : 502).json({ success: resultado.sent, error: resultado.error });
+});
+
+// --- ADMINISTRACAO DA REDE PELO PAINEL (US-039, US-040, US-043) ---
+
+// Bloqueia ou libera um aparelho, ou o morador inteiro. As listas do roteador refletem
+// na proxima busca (a cada minuto). Tudo fica no audit_logs.
+app.post('/api/network/bloqueio', limitePorIp('rede-bloqueio', 60, 15 * 60 * 1000), exigeLogin, exigeAdmin, async (req, res) => {
+    const admin = (req as AuthenticatedRequest).authResident;
+    const bloquear = req.body?.bloqueado === true;
+    const motivo = String(req.body?.motivo || '').trim().slice(0, 300);
+    if (bloquear && !motivo) return res.status(400).json({ success: false, error: 'Informe o motivo do bloqueio.' });
+
+    if (req.body?.deviceId) {
+        const { data, error } = await supabase.from('devices')
+            .update({ status: bloquear ? 'Bloqueado' : 'Ativo', motivo_bloqueio: bloquear ? motivo : null })
+            .eq('id', String(req.body.deviceId)).select('id').maybeSingle();
+        if (error) return res.status(/motivo_bloqueio/.test(error.message) ? 503 : 500).json({ success: false, error: /motivo_bloqueio/.test(error.message) ? 'Migracao 20261202_13_rede_painel ainda nao aplicada.' : error.message });
+        if (!data) return res.status(404).json({ success: false, error: 'Aparelho nao encontrado.' });
+        await gravaAuditoria(admin?.auth_id, bloquear ? 'aparelho_bloqueado' : 'aparelho_liberado', 'devices', data.id, { motivo });
+        return res.json({ success: true, efeitoEmAte: '1 minuto' });
+    }
+    if (req.body?.residentId) {
+        const { data, error } = await supabase.from('residents')
+            .update({ habilitado: !bloquear, motivo_bloqueio: bloquear ? motivo : null })
+            .eq('id', String(req.body.residentId)).eq('role', 'Morador').select('id').maybeSingle();
+        if (error) return res.status(500).json({ success: false, error: error.message });
+        if (!data) return res.status(404).json({ success: false, error: 'Morador nao encontrado.' });
+        await gravaAuditoria(admin?.auth_id, bloquear ? 'morador_bloqueado' : 'morador_liberado', 'residents', data.id, { motivo });
+        return res.json({ success: true, efeitoEmAte: '1 minuto' });
+    }
+    return res.status(400).json({ success: false, error: 'Informe deviceId ou residentId.' });
+});
+
+// Suspende ou religa o acesso a internet do morador sem bloquear a conta
+app.post('/api/network/suspensao', limitePorIp('rede-suspensao', 60, 15 * 60 * 1000), exigeLogin, exigeAdmin, async (req, res) => {
+    const admin = (req as AuthenticatedRequest).authResident;
+    const ativa = req.body?.internetAtiva === true;
+    const { data, error } = await supabase.from('residents')
+        .update({ internet_active: ativa }).eq('id', String(req.body?.residentId || '')).eq('role', 'Morador').select('id').maybeSingle();
+    if (error) return res.status(500).json({ success: false, error: error.message });
+    if (!data) return res.status(404).json({ success: false, error: 'Morador nao encontrado.' });
+    await gravaAuditoria(admin?.auth_id, ativa ? 'internet_religada' : 'internet_suspensa', 'residents', data.id, {});
+    return res.json({ success: true, efeitoEmAte: '1 minuto' });
+});
+
+// Chave de autocadastro de aparelhos por morador (US-039)
+app.post('/api/network/autocadastro-chave', limitePorIp('rede-chave', 60, 15 * 60 * 1000), exigeLogin, exigeAdmin, async (req, res) => {
+    const admin = (req as AuthenticatedRequest).authResident;
+    const ativo = req.body?.ativo === true;
+    const { data, error } = await supabase.from('residents')
+        .update({ autocadastro_rede: ativo }).eq('id', String(req.body?.residentId || '')).eq('role', 'Morador').select('id').maybeSingle();
+    if (error) return res.status(/autocadastro_rede/.test(error.message) ? 503 : 500).json({ success: false, error: /autocadastro_rede/.test(error.message) ? 'Migracao 20261202_04_rede_autocadastro ainda nao aplicada.' : error.message });
+    if (!data) return res.status(404).json({ success: false, error: 'Morador nao encontrado.' });
+    await gravaAuditoria(admin?.auth_id, ativo ? 'autocadastro_ligado' : 'autocadastro_desligado', 'residents', data.id, {});
+    return res.json({ success: true, ativo });
+});
+
+// O portal /rede/cadastrar confere o link antes de pedir o login (so informa se vale)
+app.get('/api/network/portal', limitePorIp('rede-portal', 60, 15 * 60 * 1000), (req, res) => {
+    if (!NETWORK_PORTAL_KEY) return res.status(503).json({ success: false, error: 'Autocadastro de rede indisponivel.' });
+    const mac = normalizaMac(req.query.mac);
+    const ts = Number(req.query.ts);
+    if (!mac || !linkDoPortalValido(mac, ts, req.query.sig)) {
+        return res.status(400).json({ success: false, error: 'Link invalido ou vencido. Reconecte ao Wi-Fi e tente de novo.' });
+    }
+    return res.json({ success: true, mac, expiraEmSegundos: Math.max(0, 600 - (Math.floor(Date.now() / 1000) - ts)) });
 });
 
 // --- UNIDADES: CONVITE, SAIDA E TROCA DE PRINCIPAL (US-030, US-031, US-032) ---
