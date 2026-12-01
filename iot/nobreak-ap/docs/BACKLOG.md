@@ -240,4 +240,10 @@ Base: [PRD.md](PRD.md) e [pendencias.md](pendencias.md) (a numeração entre par
 - Descrição: `zerar_contador` apaga energia, `calibrado` e `capacidade_medida` da NVS e do RTC sem regravar o firmware, para usar na troca da bateria. Hoje só `pio run -t erase`.
 - Aceite: teste da lógica; comando no contrato; procedimento de troca atualizado.
 - Dependências: US-36.
-- Status: todo.
+- Status: done. `84695ef`
+
+### US-39 Buffer MQTT da lib comum conferido nas outras placas
+- Descrição: `scripts/test_buffer_mqtt.py` lê o `setBufferSize` da `MoronaIoT` e confere que a pior telemetria do nobreak (todos os campos, 7 alertas, 8 eventos, teste ativo com resultado, números mais longos) usa no máximo 75 % do buffer: 1 122 bytes publicados, contra 1 536 de limite em 2 048. Em 1 KB a mesma mensagem já não tinha folga. Também conferido: `pio run` de energia e de agua-consumo compilados contra a lib de 2 KB.
+- Aceite: 7 testes passam; `pio run` de energia (duas cópias) e de agua-consumo (duas cópias) com sucesso.
+- Dependências: US-35.
+- Status: done. `3db8ed5`
