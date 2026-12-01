@@ -1,0 +1,9 @@
+# B2 com a cisterna B nunca enchendo (sensor travado em 40%): para por tempo maximo duas vezes e trava.
+r 60_95
+b 40
+min 190
+min 10
+min 190
+estado
+reset b2
+estado

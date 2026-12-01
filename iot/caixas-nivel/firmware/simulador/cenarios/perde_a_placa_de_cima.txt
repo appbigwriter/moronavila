@@ -1,0 +1,9 @@
+# B1 ligada e a placa de cima some: depois de 10 min sem noticia a B1 desliga e nao religa.
+r abaixo15
+min 2
+semcima
+min 11
+estado
+comcima
+min 6
+estado

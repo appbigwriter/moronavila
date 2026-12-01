@@ -1,0 +1,12 @@
+# Comando manual respeita a protecao: com a cisterna B vazia, a B1 recusa; com a B em 60%, aceita.
+r 60_95
+a 12
+b 8
+liga b1 5
+min 1
+estado
+b 60
+a 80
+liga b1 5
+min 6
+estado

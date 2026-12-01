@@ -1,0 +1,7 @@
+# B1 enche a caixa R: liga com a R baixa e desliga quando a R enche.
+r 15_60
+min 1
+estado
+r cheia
+min 1
+estado

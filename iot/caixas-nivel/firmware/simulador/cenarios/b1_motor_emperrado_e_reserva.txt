@@ -1,0 +1,6 @@
+# O rele da B1 liga mas o motor nao gira: falha "nao_partiu" e a B3 assume (reserva ambas).
+reserva ambas
+r abaixo15
+emperra b1 1
+t 20
+estado
