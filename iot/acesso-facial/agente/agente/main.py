@@ -36,7 +36,9 @@ def main() -> None:
         gravador = FrigateRostosAConfirmar(
             _env("FRIGATE_URL", "http://frigate:5000"),
             _env("FRIGATE_ROSTOS_LISTAR", ""), _env("FRIGATE_ROSTOS_ADICIONAR", ""),
-            _env("FRIGATE_ROSTOS_REMOVER", ""))
+            _env("FRIGATE_ROSTOS_REMOVER", ""),
+            metodo_remover=_env("FRIGATE_ROSTOS_REMOVER_METODO", "POST"),
+            campo_arquivo=_env("FRIGATE_ROSTOS_CAMPO_ARQUIVO", "file"))
     biblioteca = Biblioteca(gravador, f"{dados}/biblioteca.json")
     mapa = {_env(f"CAMERA_{c}", f"corredor_{c.lower()}"): c for c in ("C1", "C2", "C3", "C4")}
 

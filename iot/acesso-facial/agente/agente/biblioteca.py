@@ -13,7 +13,7 @@ from pathlib import Path
 from typing import Callable
 
 from .gravador import GravadorRostos
-from .modelos import Pessoa, pessoa_de_nome_rosto
+from .modelos import Pessoa, nome_rosto_valido, pessoa_de_nome_rosto
 
 log = logging.getLogger(__name__)
 
@@ -40,8 +40,16 @@ class Biblioteca:
         """Devolve contagens {adicionadas, atualizadas, removidas, falhas}."""
         conhecido = self._ler()          # nome_rosto -> foto_hash já enviada
         no_gravador = self.gravador.listar()
-        alvo = {p.nome_rosto: p for p in pessoas if p.foto_hash}
         cont = {"adicionadas": 0, "atualizadas": 0, "removidas": 0, "falhas": 0}
+        alvo = {}
+        for p in pessoas:
+            if not p.foto_hash:
+                continue
+            if not nome_rosto_valido(p.nome_rosto):
+                log.error("pessoa %s/%s ignorada: id fora do padrão (letras, números, _ e -)", p.tipo, p.id)
+                cont["falhas"] += 1
+                continue
+            alvo[p.nome_rosto] = p
 
         for nome, p in alvo.items():
             if nome in no_gravador and conhecido.get(nome) == p.foto_hash:

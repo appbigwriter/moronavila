@@ -1,6 +1,7 @@
 """Tipos de dados do agente. Sem dependências externas."""
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass, field
 from datetime import datetime
 from enum import Enum
@@ -49,10 +50,19 @@ def nome_rosto(tipo: str, id_: str) -> str:
     return f"{tipo}_{id_}"
 
 
+NOME_ROSTO_VALIDO = re.compile(r"(residente|visitante)_[A-Za-z0-9_-]{1,64}")
+
+
+def nome_rosto_valido(nome: str) -> bool:
+    """Só letras, números, '_' e '-': o nome vai para caminho de URL, nome de pasta
+    e cabeçalho multipart, então nada de '/', '..', aspas ou quebra de linha."""
+    return isinstance(nome, str) and NOME_ROSTO_VALIDO.fullmatch(nome) is not None
+
+
 def pessoa_de_nome_rosto(nome: str) -> tuple[str, str] | None:
-    tipo, sep, id_ = nome.partition("_")
-    if not sep or tipo not in ("residente", "visitante") or not id_:
+    if not nome_rosto_valido(nome):
         return None
+    tipo, _, id_ = nome.partition("_")
     return tipo, id_
 
 

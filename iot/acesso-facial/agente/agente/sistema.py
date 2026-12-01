@@ -4,6 +4,7 @@ from __future__ import annotations
 import json
 import logging
 import urllib.error
+import urllib.parse
 import urllib.request
 
 from .modelos import Pessoa
@@ -34,7 +35,7 @@ class Sistema:
         return [Pessoa.de_json(i) for i in itens]
 
     def foto(self, pessoa_id: str) -> bytes:
-        with urllib.request.urlopen(self._req(f"/api/seguranca/fotos/{pessoa_id}"),
+        with urllib.request.urlopen(self._req("/api/seguranca/fotos/" + urllib.parse.quote(str(pessoa_id), safe="")),
                                     timeout=self.timeout) as r:
             return r.read()
 
