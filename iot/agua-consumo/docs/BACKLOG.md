@@ -128,13 +128,25 @@ Base: [PRD.md](PRD.md) e [pendencias.md](pendencias.md) (a numeração entre par
 - Descrição: gravar telemetria em `iot_readings`, alerta em `iot_agua_alertas` e estado em `iot_devices` (mapeamento em `integracao.md`).
 - Aceite: leitura publicada aparece no banco; alerta abre e fecha.
 - Dependências: US-19, US-23.
-- Status: todo.
+- Status: todo (a parte local está na US-26; falta a rota na VPS e o banco).
 
 ### US-21 Regras de correção pelo mostrador e fator padrão
 - Descrição: decidir a regra de diferença (proposta: 1 % ou 50 L marca o fechamento como estimado) e usar o ponto só depois de `calibrado_em` (itens 9 e 10); decidir sobre a água da calibração (11).
 - Aceite: regras registradas e aplicadas na migration ou no fechamento.
 - Dependências: US-19.
 - Status: todo.
+
+### US-26 Núcleo do agente de ingestão (lógica e fila)
+- Descrição: `iot/infra/agente-ingestao/`, compartilhado com o projeto de energia: converte telemetria, estado e alerta para o formato da rota, fila em disco, alerta de placa sem contato por mais de 1 hora, envio HTTP. Parte local da US-20.
+- Aceite: 15 testes `pytest` passam. Rota na VPS e gravação em banco continuam na US-20.
+- Dependências: nenhuma.
+- Status: done. `567922f`
+
+### US-27 Guia de instalação e solução de problemas
+- Descrição: `guia-instalacao.md`, roteiro por aparelho e tabela de sintomas, só com o que já estava documentado.
+- Aceite: guia escrito; itens de bancada marcados "a confirmar".
+- Dependências: nenhuma.
+- Status: done. `f6f79b6`
 
 ## S-5 Pendências e bancada
 

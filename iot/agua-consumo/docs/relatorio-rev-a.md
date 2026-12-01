@@ -89,3 +89,9 @@ A biblioteca comum MoronaIoT não foi usada (lê Wi-Fi e MQTT de `credenciais.h`
 7. Cotar hidrômetro comum, módulo TCRT5000 e placa para fechar o custo por ponto.
 
 A revisão por um agente separado, pedida no roteiro, não foi feita: trabalhei sozinho, sem criar subagentes.
+
+## Rodada de 01/12/2026 (autônoma, sem bancada)
+
+- `../../infra/agente-ingestao/` (US-26, `567922f`): núcleo do agente local de ingestão, o mesmo do projeto de energia. Entende a telemetria da água (campos `pulsos`, `pulsos_por_litro`, `vazao_lpm`, `vazamento`, e `bateria_v`, `rssi`, `energia` no cabeçalho) e o alerta de vazamento. 15 testes `pytest` passam. Não foi rodado contra broker nem VPS, e a rota e o banco ainda não existem: a US-20 continua `todo`.
+- `guia-instalacao.md` (US-27, `f6f79b6`): roteiro de instalação e tabela de sintomas, só com o que já estava documentado. Itens de bancada marcados "a confirmar".
+- Não feito, por depender de decisão, bancada, aplicação em banco ou do Freerouting: US-09 a US-11, US-15, US-16, US-19 a US-25.

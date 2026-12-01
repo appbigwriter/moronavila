@@ -51,3 +51,6 @@ Escolhas que não estavam no projeto da placa, com a opção adotada e o motivo,
 ## Candidatos à biblioteca comum (`_comum/firmware-lib`)
 
 31. `firmware/lib/AguaRede`: configuração por AP e NVS, fila de 7 dias em LittleFS e página local com senha e `/api/leituras`. A MoronaIoT de hoje lê Wi-Fi e MQTT de `credenciais.h` na compilação e não foi usada. O projeto de energia precisa das mesmas três coisas.
+
+32. **Agente de ingestão compartilhado.** `iot/infra/agente-ingestao/` já converte telemetria, estado e alerta da água. Falta a rota na VPS e o fechamento do alerta: o agente envia o alerta ao abrir; o fechamento vem em `vazamento: false` na telemetria seguinte, e a rota precisa tratá-lo (ver `integracao.md`). O tópico `cmd` ainda não é tratado.
+33. **Códigos LCSC** do BOM (item 24): continuam por preencher; exigem consulta na rede, que esta rodada não fez.
