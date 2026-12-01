@@ -15,6 +15,7 @@ from .gravador import FrigateRostosAConfirmar, GravadorEmArquivos
 from . import logs
 from .metricas import Metricas, servir
 from .passagem import Rastreador
+from .retry import PoliticaRetry
 from .sistema import Sistema
 
 log = logging.getLogger("agente")
@@ -97,8 +98,16 @@ def main() -> None:
     cli.connect_async(_env("MQTT_HOST", "mosquitto"), int(_env("MQTT_PORTA", "1883")))
     cli.loop_start()
 
+    try:
+        retry_envio = PoliticaRetry.do_ambiente(os.environ, "ENVIO_RETRY")
+        retry_sync = PoliticaRetry.do_ambiente(os.environ, "SYNC_RETRY", base_s=30, maximo_s=900)
+    except ValueError as e:
+        raise SystemExit(f"Configuração de retry inválida: {e}") from None
+    adiou = [False]
+
     def enviar(ev: dict) -> str:
         r = sistema.enviar_evento(ev)
+        adiou[0] = adiou[0] or r not in ("ok", "rejeitado")
         if r == "ok":
             metricas.incrementar("envios_ok_total")
             metricas.agora("ultimo_envio_ok_unix")
@@ -112,19 +121,29 @@ def main() -> None:
     intervalo = int(_env("SINCRONIZAR_A_CADA_S", "300"))
     while True:
         agora = time.time()
-        if agora - ultimo_sync >= intervalo:
+        if agora - ultimo_sync >= intervalo and retry_sync.pode_tentar(agora):
             try:
                 sincronizar()
                 ultimo_sync = agora
+                retry_sync.sucesso()
             except Exception:
                 metricas.incrementar("sincronizacoes_falhas_total")
-                log.exception("sincronização falhou; tenta de novo em 30 s")
-                ultimo_sync = agora - intervalo + 30
+                espera = retry_sync.falhou(agora)
+                log.exception("sincronização falhou; tenta de novo em %.0f s", espera,
+                              extra={"falhas_seguidas": retry_sync.falhas, "espera_s": round(espera, 1)})
         try:
             with trava:
                 prontos = rastreador.descarregar(datetime.now(timezone.utc))
             emitir(prontos)
-            fila.esvaziar(enviar)
+            if retry_envio.pode_tentar(agora):
+                adiou[0] = False
+                fila.esvaziar(enviar)
+                if adiou[0]:
+                    espera = retry_envio.falhou(agora)
+                    log.warning("envio adiado; próxima tentativa em %.0f s", espera,
+                                extra={"falhas_seguidas": retry_envio.falhas, "espera_s": round(espera, 1)})
+                else:
+                    retry_envio.sucesso()
             metricas.definir("fila_pendentes", len(fila.pendentes()))
             metricas.definir("fila_rejeitados", len(list(fila.rejeitados.glob("*.json"))))
         except Exception:
