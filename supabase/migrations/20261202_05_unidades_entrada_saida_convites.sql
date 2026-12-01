@@ -3,6 +3,7 @@
 -- =====================================================================
 -- NAO APLICADA. Depende de 20261125_fase1_01 (rooms, residents, unit_role).
 -- Nenhum valor (caucao, ajuste) e definido aqui.
+-- ATENCAO: data_entrada foi um erro (duplica entry_date). A migracao 20261202_10_corrige_data_entrada.sql remove a coluna; aplique as duas em sequencia.
 -- =====================================================================
 
 ALTER TABLE residents ADD COLUMN IF NOT EXISTS data_entrada      date;
