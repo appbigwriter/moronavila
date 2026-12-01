@@ -11,6 +11,9 @@ import dotenv from 'dotenv';
 import OpenAI from 'openai';
 import nodemailer from 'nodemailer';
 import pg from 'pg';
+import { somaDias, mesAnterior, mesSeguinte, primeiroDiaDoMes } from './src/lib/regras/datas';
+import { calculaFaturaDeEntrada, calculaFaturaMensal, calculaQuitacaoDeSaida, type FaturaCalculada } from './src/lib/regras/faturas';
+import { normalizaMac, estadoDeRede, type ListaDeRede } from './src/lib/regras/rede';
 
 // Garantir prioridade IPv4 em containers Docker / Node 20 (evita TypeError: fetch failed por IPv6)
 dns.setDefaultResultOrder('ipv4first');
@@ -1474,13 +1477,6 @@ app.post('/api/payments/webhook', async (req, res) => {
 
 const NETWORK_SYNC_TOKEN = process.env.NETWORK_SYNC_TOKEN || '';
 const LISTAS_DE_REDE = ['liberados', 'suspensos', 'bloqueados', 'visitantes'] as const;
-type ListaDeRede = typeof LISTAS_DE_REDE[number];
-
-function normalizaMac(valor: unknown): string | null {
-    const limpo = String(valor || '').toLowerCase().replace(/[^0-9a-f]/g, '');
-    if (limpo.length !== 12) return null;
-    return limpo.match(/.{2}/g)!.join(':');
-}
 
 function tokenDeRedeValido(req: express.Request): boolean {
     if (!NETWORK_SYNC_TOKEN) return false;
@@ -1489,15 +1485,6 @@ function tokenDeRedeValido(req: express.Request): boolean {
     const a = Buffer.from(enviado);
     const b = Buffer.from(NETWORK_SYNC_TOKEN);
     return a.length === b.length && timingSafeEqual(a, b);
-}
-
-// Estado do aparelho na rede, a partir do aparelho e do dono.
-function estadoDeRede(dispositivo: { status?: string | null }, morador: { habilitado?: boolean | null; internet_active?: boolean | null } | undefined): ListaDeRede | null {
-    if (!morador) return null;
-    if (dispositivo.status === 'Bloqueado') return 'bloqueados';
-    if (morador.habilitado === false) return 'bloqueados';
-    if (dispositivo.status !== 'Ativo') return null;
-    return morador.internet_active === true ? 'liberados' : 'suspensos';
 }
 
 async function montaListaDeRede(lista: ListaDeRede): Promise<string[]> {
@@ -1699,12 +1686,6 @@ const STATUS_SEM_VAGA = ['Inativo', 'Candidato', 'Pendente', 'Saiu'];
 
 function hoje(): string {
     return new Date().toLocaleDateString('en-CA', { timeZone: 'America/Sao_Paulo' });
-}
-
-function somaDias(data: string, dias: number): string {
-    const d = new Date(`${data}T12:00:00Z`);
-    d.setUTCDate(d.getUTCDate() + dias);
-    return d.toISOString().slice(0, 10);
 }
 
 async function gravaAuditoria(userId: string | null | undefined, action: string, targetType: string, targetId: string | null, details: Record<string, unknown>) {

@@ -28,6 +28,8 @@ COPY --from=builder /app/node_modules ./node_modules
 COPY --from=builder /app/dist ./dist
 COPY --from=builder /app/public ./public
 COPY --from=builder /app/mac-server.ts ./mac-server.ts
+# Regras puras (faturas, datas, rede) que o servidor importa
+COPY --from=builder /app/src/lib/regras ./src/lib/regras
 
 # Expor portas 3000 (padrão do contrato Easypanel) e 4000
 EXPOSE 3000
