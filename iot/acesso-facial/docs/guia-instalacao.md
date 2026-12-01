@@ -11,6 +11,8 @@ Para quem sobe o servidor de segurança. Nada aqui foi testado com Frigate nem c
 
 ## Passo a passo
 
+Atalho: `./setup.sh` (dentro de `servidor/`) faz os passos 1 e 2 que não pedem decisão sua: confere o Docker, cria `config/` e `gravacoes/`, copia os arquivos de exemplo que faltam (sem sobrescrever nada), valida o `docker-compose.yml` e lista o que ainda precisa ser preenchido. `./setup.sh --criar-rede` cria a rede só para testar isolado; `./setup.sh --subir` roda `docker compose up -d` quando tudo estiver preenchido. Ele nunca inventa senha nem token.
+
 1. **Rede Docker.** Crie a rede que o compose espera e ligue o Mosquitto nela: `docker network create moronavila_iot`.
 2. **Arquivos de configuração**, dentro de `servidor/`:
    - `cp frigate.env.exemplo frigate.env` e preencha IPs das câmeras e senhas;
@@ -47,6 +49,9 @@ Em `agente/`: `py -m venv .venv`, `.venv\Scripts\pip install -r requirements-dev
 
 ## Onde olhar
 
-- Logs: `docker compose logs agente` e `docker compose logs frigate`.
+- Logs: `docker compose logs agente` e `docker compose logs frigate`. O agente escreve uma linha JSON por registro (`LOG_FORMATO=texto` volta ao texto simples; `LOG_NIVEL` muda o nível). Cada evento traz `evento_id`, `classificacao`, `sentido`, `camera`, `confirmado` e `alerta`.
+- Métricas: com `METRICAS_PORTA` diferente de 0, o agente serve `/metricas` (texto Prometheus: mensagens do Frigate, eventos criados, envios ok, rejeitados e adiados, fila, sincronização) e `/saude`. Só escuta em `127.0.0.1`; dentro do Docker use `METRICAS_HOST=0.0.0.0` e publique a porta só em `127.0.0.1` no compose.
+- Nova tentativa: sem resposta do sistema, o envio e a sincronização esperam 5 s, 10 s, 20 s... até 5 min (envio) ou 15 min (sincronização). Ajuste com `ENVIO_RETRY_*` e `SYNC_RETRY_*` (ver `agente.exemplo.env`). Os eventos ficam na fila em disco o tempo todo.
+- Contrato das rotas do sistema: [contrato-api-sistema.md](contrato-api-sistema.md).
 - Estado do agente: volume `agente-dados` (`biblioteca.json`, `fila/`, `fila/rejeitados/`).
 - Pendências conhecidas: [pendencias.md](pendencias.md).

@@ -42,3 +42,10 @@ Está em [pendencias.md](pendencias.md). Em resumo: confirmar a API de rostos e 
 ## Continuação (retomada)
 
 Adaptador do Frigate com testes e validação de nomes (US-19), teste de ponta a ponta do agente (US-20) e [guia de instalação](guia-instalacao.md) (US-21). Continua valendo: nada foi testado contra Frigate, MQTT ou sistema reais.
+
+### Segunda retomada
+
+- Agente com logs estruturados em JSON (US-22), métricas básicas com `/metricas` e `/saude` opcionais (US-23) e política de retry configurável com backoff exponencial para o envio e a sincronização (US-24). 159 testes do agente passam (eram 110).
+- `servidor/setup.sh` (US-25): confere Docker, cria pastas, copia exemplos sem sobrescrever e valida o compose. Testado com um `docker` falso e uma vez com o Docker real desta máquina (o compose é válido; a rede `moronavila_iot` não existe aqui, e o script avisa).
+- Contrato das rotas `/api/seguranca/*` conferido contra a migration (US-26): `agente/agente/contrato.py` e testes que comparam os `CHECK` do SQL com o agente. Achado: `residents.id` é uuid, e os testes de ponta a ponta usavam ids `1` e `2`; o contrato exige uuid em `pessoa_id`. As rotas continuam sem existir no sistema (US-10).
+- Continua parado por depender do Frigate instalado, de decisão sua ou de equipamento: US-03, US-04, US-06, US-07 a US-18.

@@ -137,3 +137,33 @@ Base: [PRD.md](PRD.md) e [pendencias.md](pendencias.md) (a numeração entre par
 - Aceite: `docs/guia-instalacao.md` coerente com `docker-compose.yml` e `agente.exemplo.env`.
 - Dependências: US-05.
 - Status: done. `b4434ae`
+
+### US-22 Logs estruturados do agente
+- Descrição: `agente/logs.py` com formatador JSON (uma linha por registro, campos extras, exceção em campo próprio), `LOG_FORMATO` e `LOG_NIVEL`; o log de evento do `main.py` leva `evento_id`, `classificacao`, `sentido`, `camera`, `confirmado` e `alerta`.
+- Aceite: 7 testes; agente importa e a suíte inteira passa.
+- Dependências: US-02.
+- Status: done. `7a53f43`
+
+### US-23 Métricas básicas do agente
+- Descrição: `agente/metricas.py` com contadores (mensagens do Frigate, eventos, envios ok/rejeitados/adiados, sincronizações) e medidores (fila, último envio, última sincronização) em texto Prometheus; `/metricas` e `/saude` em `METRICAS_PORTA` (0 = desligado, só `127.0.0.1` por padrão).
+- Aceite: 5 testes, inclusive incremento concorrente e servidor HTTP.
+- Dependências: US-22.
+- Status: done. `a1cfa35`
+
+### US-24 Política de retry configurável
+- Descrição: `agente/retry.py` (espera base x fator^falhas, teto e jitter) usada no envio de eventos (`ENVIO_RETRY_*`) e na sincronização da biblioteca (`SYNC_RETRY_*`, padrão de 30 s a 15 min), no lugar do 30 s fixo e do ciclo de 5 s.
+- Aceite: 12 testes; valores inválidos fazem o agente sair com mensagem clara.
+- Dependências: US-02.
+- Status: done. `72bcc7a`
+
+### US-25 Script de setup do Docker
+- Descrição: `servidor/setup.sh` (`--criar-rede`, `--subir`): confere Docker e compose, cria `config/` e `gravacoes/`, copia exemplos sem sobrescrever, aponta valores de exemplo ainda não trocados (sem imprimi-los) e valida o `docker-compose.yml`.
+- Aceite: 9 testes com `docker` falso; execução real aponta o que falta e valida o compose.
+- Dependências: US-05.
+- Status: done. `afbd59f`
+
+### US-26 Contrato das rotas /api/seguranca/* conferido
+- Descrição: `docs/contrato-api-sistema.md` e `agente/contrato.py` com testes que comparam o agente com os `CHECK` da migration `access_events`. Não cria as rotas (US-10).
+- Aceite: eventos do agente cumprem o contrato; enums e colunas batem com o SQL.
+- Dependências: US-08.
+- Status: done. `b0ab6b3`
