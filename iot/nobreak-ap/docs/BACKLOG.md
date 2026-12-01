@@ -173,3 +173,35 @@ Base: [PRD.md](PRD.md) e [pendencias.md](pendencias.md) (a numeração entre par
 - Aceite: `pio test -e native` roda na máquina de desenvolvimento; lista de equipamentos registrada em `requisitos.md`.
 - Dependências: nenhuma.
 - Status: todo.
+
+## Sprint 6: apoio sem bancada (feito sem o usuário)
+
+### US-28 Testes de borda da lógica
+- Descrição: 19 testes novos: percentual por tensão, fronteiras de corte e religamento, histerese de temperatura, NTC, virada do `millis`, início e fim do teste de autonomia, limites de alerta.
+- Aceite: 54 de 54 testes (MSVC), sem avisos.
+- Dependências: US-05.
+- Status: done. `c1c451f`
+
+### US-29 Calibração por arquivo JSON
+- Descrição: `include/calibracao.json` vira `include/calibracao.h` por `scripts/gerar_calibracao.py`, que recusa valores fora da faixa segura; `nobreak_calibracao.h` guarda os padrões e `static_assert` repete as regras. Sem o arquivo, nada muda.
+- Aceite: 12 testes do gerador; `pio run` compila com e sem o arquivo; valor inseguro não compila.
+- Dependências: US-05.
+- Status: done. `4dc83ab`
+
+### US-30 Validador de telemetria
+- Descrição: `scripts/validar_telemetria.py` confere uma mensagem (ou lista) contra o contrato MQTT, com avisos de coerência entre campos.
+- Aceite: exemplo do contrato passa; 15 testes de casos inválidos.
+- Dependências: US-06.
+- Status: done. `015d387`
+
+### US-31 Validador do BACKLOG
+- Descrição: `scripts/validar_backlog.py` confere campos, status, SHA no git, dependências e ciclos.
+- Aceite: este BACKLOG passa sem erro.
+- Dependências: nenhuma.
+- Status: done. `d1d35b2`
+
+### US-32 Guia de instalação e troubleshooting
+- Descrição: `guia-instalacao.md` e `troubleshooting-faq.md`. Rascunho, a validar na bancada.
+- Aceite: documentos coerentes com o firmware e o contrato MQTT.
+- Dependências: US-05.
+- Status: done. `130bc55`

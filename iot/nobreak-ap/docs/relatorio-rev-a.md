@@ -47,3 +47,11 @@ A carga também tem proteção de temperatura em hardware: o pino TS do BQ24650 
 ## Fora da pasta do projeto
 
 Só `supabase/migrations/20261201_iot_nobreak-ap.sql`. O arquivo `iot/_comum/BRIEF-EXECUCAO.md` citado na ordem de serviço não existe no repositório; segui as regras repetidas na ordem e no `ROTEIRO-AUTONOMO.md`.
+
+## Atualização: trabalho sem bancada (01/12/2026)
+
+- Testes da lógica: de 35 para 54 casos, todos passando no MSVC sem avisos.
+- Calibração por arquivo (`calibracao.json`), com validação no gerador e `static_assert` de segurança no firmware. `pio run` compila com e sem o arquivo.
+- `scripts/validar_telemetria.py` (telemetria contra o contrato MQTT) e `scripts/validar_backlog.py`.
+- `guia-instalacao.md` e `troubleshooting-faq.md`, em rascunho.
+- Continua parado, por depender do usuário, da bancada ou do Freerouting: roteamento, revisão visual, Gerber, LCSC, medições de potência e de autonomia, decisões de religamento e de deep sleep, migration, agente local, credenciais e gcc.
