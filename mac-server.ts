@@ -2039,6 +2039,122 @@ async function removeBiometria(residentId: string) {
     await supabase.from('residents').update({ biometria_foto_path: null, biometria_status: 'ausente' }).eq('id', residentId);
 }
 
+// --- ACESSOS, PRESENCA E OCORRENCIAS (US-054, US-056, US-058, US-059, US-062) ---
+
+const BUCKET_EVIDENCIAS = 'evidencias';
+
+function erroDeMigracao(res: express.Response, error: { code?: string; message: string }, termo: RegExp, migracao: string) {
+    const falta = error.code === '42P01' || termo.test(error.message);
+    return res.status(falta ? 503 : 500).json({ success: false, error: falta ? `Migracao ${migracao} ainda nao aplicada.` : error.message });
+}
+
+// O agente envia cada entrada ou saida; event_id repetido nao duplica
+app.post('/api/seguranca/acessos', limitePorIp('seguranca-acessos', 300, 60 * 1000), exigeAgenteDeSeguranca, async (req, res) => {
+    const b = req.body || {};
+    const direcao = b.direcao === 'saida' ? 'saida' : b.direcao === 'entrada' ? 'entrada' : null;
+    const quando = new Date(b.ocorridoEm);
+    if (!direcao || !String(b.porta || '').trim() || Number.isNaN(quando.getTime())) {
+        return res.status(400).json({ success: false, error: 'direcao, porta e ocorridoEm sao obrigatorios.' });
+    }
+    const { error } = await supabase.from('access_events').upsert({
+        event_id: b.eventId ? String(b.eventId).slice(0, 120) : null,
+        resident_id: b.tipo === 'morador' ? b.pessoaId : null,
+        visitor_id: b.tipo === 'visitante' ? b.pessoaId : null,
+        door: String(b.porta).slice(0, 60),
+        direction: direcao,
+        method: ['rosto', 'tag', 'manual'].includes(b.metodo) ? b.metodo : 'rosto',
+        identified: b.identificado !== false,
+        occurred_at: quando.toISOString()
+    }, { onConflict: 'event_id', ignoreDuplicates: true });
+    if (error) return erroDeMigracao(res, error, /access_events/, '20261202_08_cameras_ocorrencias');
+    return res.status(201).json({ success: true });
+});
+
+// Presenca por area (a area e criada na primeira vez que aparece)
+app.post('/api/seguranca/presenca', limitePorIp('seguranca-presenca', 600, 60 * 1000), exigeAgenteDeSeguranca, async (req, res) => {
+    const b = req.body || {};
+    const nomeDaArea = String(b.area || '').trim().slice(0, 60);
+    const quando = new Date(b.ocorridoEm);
+    if (!nomeDaArea || Number.isNaN(quando.getTime())) {
+        return res.status(400).json({ success: false, error: 'area e ocorridoEm sao obrigatorios.' });
+    }
+    const { data: area, error: areaError } = await supabase.from('security_areas')
+        .upsert({ name: nomeDaArea, camera_ref: b.camera ? String(b.camera).slice(0, 60) : null }, { onConflict: 'name' })
+        .select('id').single();
+    if (areaError) return erroDeMigracao(res, areaError, /security_areas/, '20261202_08_cameras_ocorrencias');
+    const { error } = await supabase.from('presence_events').upsert({
+        event_id: b.eventId ? String(b.eventId).slice(0, 120) : null,
+        area_id: area.id,
+        resident_id: b.tipo === 'morador' ? b.pessoaId : null,
+        visitor_id: b.tipo === 'visitante' ? b.pessoaId : null,
+        identified: b.identificado !== false && !!b.pessoaId,
+        occurred_at: quando.toISOString()
+    }, { onConflict: 'event_id', ignoreDuplicates: true });
+    if (error) return erroDeMigracao(res, error, /presence_events/, '20261202_08_cameras_ocorrencias');
+    return res.status(201).json({ success: true });
+});
+
+// Administrador abre a ocorrencia (sem multa: o valor so entra depois de US-060 e US-070)
+app.post('/api/ocorrencias', limitePorIp('ocorrencia', 60, 15 * 60 * 1000), exigeLogin, exigeAdmin, async (req, res) => {
+    const b = req.body || {};
+    const descricao = String(b.descricao || '').trim().slice(0, 2000);
+    const quando = new Date(b.ocorridoEm);
+    if (!b.roomId || !descricao || Number.isNaN(quando.getTime())) {
+        return res.status(400).json({ success: false, error: 'roomId, descricao e ocorridoEm sao obrigatorios.' });
+    }
+    const admin = (req as AuthenticatedRequest).authResident;
+    const { data, error } = await supabase.from('incidents').insert({
+        room_id: b.roomId,
+        resident_id: b.residentId || null,
+        visitor_id: b.visitorId || null,
+        rule_ref: b.regra ? String(b.regra).slice(0, 200) : null,
+        description: descricao,
+        occurred_at: quando.toISOString(),
+        opened_by: admin?.id || null
+    }).select('id, status').single();
+    if (error) return erroDeMigracao(res, error, /incidents/, '20261202_08_cameras_ocorrencias');
+    await gravaAuditoria(admin?.auth_id, 'ocorrencia_aberta', 'incidents', data.id, { room_id: b.roomId });
+    return res.status(201).json({ success: true, incident: data });
+});
+
+// Evidencia (imagem ou video curto) enviada pelo administrador ao bucket privado
+app.post('/api/ocorrencias/:id/evidencias', limitePorIp('evidencia', 60, 15 * 60 * 1000), exigeLogin, exigeAdmin, async (req, res) => {
+    const m = /^data:((image\/(jpeg|png))|(video\/mp4));base64,([A-Za-z0-9+/=]+)$/.exec(String(req.body?.arquivo || ''));
+    if (!m) return res.status(400).json({ success: false, error: 'Envie imagem jpeg, png ou video mp4 em data URL.' });
+    const buffer = Buffer.from(m[5], 'base64');
+    if (buffer.length < 200 || buffer.length > 18 * 1024 * 1024) {
+        return res.status(400).json({ success: false, error: 'Arquivo vazio ou maior que 18 MB.' });
+    }
+    const extensao = m[1] === 'video/mp4' ? 'mp4' : m[1] === 'image/png' ? 'png' : 'jpg';
+    const caminho = `${req.params.id}/${Date.now()}.${extensao}`;
+    const { error: uploadError } = await supabase.storage.from(BUCKET_EVIDENCIAS).upload(caminho, buffer, { contentType: m[1] });
+    if (uploadError) return res.status(500).json({ success: false, error: uploadError.message });
+    const { data, error } = await supabase.from('incident_evidence')
+        .insert({ incident_id: req.params.id, kind: extensao === 'mp4' ? 'video' : 'imagem', storage_path: caminho })
+        .select('id').single();
+    if (error) {
+        await supabase.storage.from(BUCKET_EVIDENCIAS).remove([caminho]);
+        return erroDeMigracao(res, error, /incident_evidence/, '20261202_08_cameras_ocorrencias');
+    }
+    return res.status(201).json({ success: true, evidenceId: data.id });
+});
+
+// Abre uma evidencia por URL assinada de 60 s e registra quem viu (US-062).
+// Admin ve qualquer uma; morador, so as da propria unidade.
+app.get('/api/ocorrencias/evidencias/:evidenceId/url', limitePorIp('evidencia-url', 120, 15 * 60 * 1000), exigeLogin, async (req, res) => {
+    const usuario = (req as AuthenticatedRequest).authResident;
+    const { data: ev } = await supabase.from('incident_evidence')
+        .select('id, storage_path, incidents(room_id)').eq('id', req.params.evidenceId).maybeSingle();
+    const roomId = (ev as any)?.incidents?.room_id;
+    if (!ev || !(usuario?.role === 'Administrador' || (usuario?.room_id && usuario.room_id === roomId))) {
+        return res.status(404).json({ success: false, error: 'Evidencia nao encontrada.' });
+    }
+    const { data, error } = await supabase.storage.from(BUCKET_EVIDENCIAS).createSignedUrl(ev.storage_path, 60);
+    if (error || !data) return res.status(500).json({ success: false, error: error?.message || 'Falha ao assinar a URL.' });
+    await gravaAuditoria(usuario.auth_id, 'evidencia_visualizada', 'incident_evidence', ev.id, { room_id: roomId });
+    return res.json({ success: true, url: data.signedUrl, expiraEmSegundos: 60 });
+});
+
 // --- UTILITÁRIOS ---
 
 async function sendWhatsAppNotification(name: string, phone: string) {
