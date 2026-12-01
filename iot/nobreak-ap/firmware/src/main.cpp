@@ -170,7 +170,8 @@ static void tarefaControle(void*) {
       }
     }
     if (pedido_teste_s) {
-      const char* r = teste.iniciar(pedido_teste_s, rede.presente(), l.vbat, contador.percentual());
+      const char* r = l.ina_ok ? teste.iniciar(pedido_teste_s, rede.presente(), l.vbat, contador.percentual())
+                               : "sem_medidor";
       strlcpy(ultima_recusa, r, sizeof(ultima_recusa));
       eventos |= *r ? EV_ALERTA : EV_TESTE_INICIO;
       pedido_teste_s = 0;
@@ -205,8 +206,15 @@ static void tarefaControle(void*) {
       } else if (rede.presente() && !teste.ativo() && media.amostras() > 0) {
         media.limpar();  // nova queda começa uma janela nova; potencia_ref_w guarda a última
       }
+    }
 
-      if (teste.ativo()) {
+    // Teste de autonomia fora do bloco do INA226: se o medidor falhar, o teste
+    // termina (e o buck volta) em vez de ficar parado com o buck desligado.
+    if (teste.ativo()) {
+      if (!l.ina_ok) {
+        teste.falhaMedidor();
+        eventos |= EV_TESTE_FIM;
+      } else {
         float reserva_pct = contador.params().reserva_frac * 100.0f;
         if (teste.atualizar(dt, l.vbat, l.ibat, contador.percentual(), rede.presente(), reserva_pct)) {
           eventos |= EV_TESTE_FIM;

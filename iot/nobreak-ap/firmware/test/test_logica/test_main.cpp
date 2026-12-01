@@ -313,6 +313,19 @@ void test_teste_autonomia_para_na_queda_real_e_na_tensao_minima() {
   TEST_ASSERT_EQUAL_STRING("cancelado", t4.resultado().motivo_fim);
 }
 
+void test_teste_autonomia_termina_se_medidor_falha() {
+  TesteAutonomia t;
+  t.iniciar(3600, true, 13.3f, 100);
+  t.atualizar(1.0f, 13.0f, -1.0f, 99, true, 10);
+  TEST_ASSERT_TRUE(t.ativo());
+  TEST_ASSERT_TRUE(t.falhaMedidor());
+  TEST_ASSERT_FALSE(t.ativo());
+  TEST_ASSERT_EQUAL_STRING("medidor_falhou", t.resultado().motivo_fim);
+  // sem teste ativo não muda nada
+  TEST_ASSERT_TRUE(t.falhaMedidor());
+  TEST_ASSERT_EQUAL_STRING("medidor_falhou", t.resultado().motivo_fim);
+}
+
 // ------------------------------------------------------------ publicação e alertas
 void test_politica_de_publicacao() {
   PoliticaPublicacao p;
@@ -373,6 +386,7 @@ int main(int, char**) {
   RUN_TEST(test_teste_autonomia_recusa_sem_rede_ou_bateria_baixa);
   RUN_TEST(test_teste_autonomia_concluido);
   RUN_TEST(test_teste_autonomia_para_na_queda_real_e_na_tensao_minima);
+  RUN_TEST(test_teste_autonomia_termina_se_medidor_falha);
   RUN_TEST(test_politica_de_publicacao);
   RUN_TEST(test_alerta_bateria_baixa_com_histerese);
   return UNITY_END();

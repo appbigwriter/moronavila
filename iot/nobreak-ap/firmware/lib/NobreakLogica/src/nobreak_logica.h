@@ -201,6 +201,9 @@ class TesteAutonomia {
   // Retorna "" se começou, ou o motivo da recusa.
   const char* iniciar(uint32_t duracao_s, bool rede, float vbat, float pct);
   void cancelar() { if (_ativo) terminar("cancelado"); }
+  // Medidor (INA226) sem resposta: sem medição não há como proteger a bateria,
+  // então o teste termina e o buck volta a alimentar a carga.
+  bool falhaMedidor() { if (_ativo) terminar("medidor_falhou"); return !_ativo; }
   // Chamar a cada amostra enquanto ativo. Retorna true no ciclo em que terminou.
   bool atualizar(float dt_s, float vbat, float i, float pct, bool rede, float reserva_pct);
 
