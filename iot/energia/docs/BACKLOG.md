@@ -140,13 +140,13 @@ Base: [PRD.md](PRD.md) e [pendencias.md](pendencias.md) (a numeração entre par
 - Descrição: no agente compartilhado, `rota_local.py` (HTTP em 127.0.0.1), `banco_memoria.py` (formato do Supabase, idempotência, `numeric(14,3)`) e `backoff.py` ligado ao laço de envio; fila ignora linha que é JSON válido mas não é item.
 - Aceite: 26 testes `pytest` passam, incluindo envio de ponta a ponta contra a rota local, reenvio sem duplicar, queda no meio da gravação e contador acima do limite.
 - Dependências: US-26.
-- Status: done. `SHA_US28`
+- Status: done. `97e17f6`
 
 ### US-29 Views de consumo diário, mensal e situação das placas
 - Descrição: migration incremental `20261202_iot_consumo_diario.sql` (`iot_consumo_diario`, `iot_consumo_mensal`, `iot_dispositivos_status`, todas com `security_invoker`), mais cenário de teste em `testes-sql/`. Não aplicada.
 - Aceite: roda duas vezes no Postgres 16 descartável; cenário com reset de total e virada de dia em Brasília dá os valores esperados.
 - Dependências: US-14.
-- Status: done (não aplicada no Supabase). `SHA_US29`
+- Status: done (não aplicada no Supabase). `25678e2`
 
 ### US-27 Guia de instalação e solução de problemas
 - Descrição: `guia-instalacao.md`, roteiro por aparelho e tabela de sintomas, só com o que já estava documentado.
@@ -190,10 +190,10 @@ Base: [PRD.md](PRD.md) e [pendencias.md](pendencias.md) (a numeração entre par
 - Descrição: `procedimentos.md`, só com o que já estava documentado.
 - Aceite: documento escrito; itens de bancada marcados "a confirmar".
 - Dependências: US-27.
-- Status: done. `SHA_US30`
+- Status: done. `3a10fd2`
 
 ### US-31 Revisão do firmware da placa alternativa com `-Wall -Wextra`
 - Descrição: `pio run` com `PLATFORMIO_BUILD_FLAGS="-Wall -Wextra"` (alcança as bibliotecas locais) e `build_src_flags` no `platformio.ini` para o `src/`.
 - Aceite: zero avisos; uso de memória registrado.
 - Dependências: US-10.
-- Status: done. 0 avisos; RAM 12,0 %, flash 83,1 % da partição de aplicação (1,25 MB), margem curta para o OTA. `SHA_US31`
+- Status: done. 0 avisos; RAM 12,0 %, flash 83,1 % da partição de aplicação (1,25 MB), margem curta para o OTA. `b625ab6`
