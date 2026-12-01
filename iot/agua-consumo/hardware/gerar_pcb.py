@@ -104,10 +104,15 @@ POS = {
     "U6": (68.0, 50.0, 90),
     "C11": (73.5, 50.0, 90),
     # alimentacao dos sensores: polyfuse + 10 uF por grupo de 4
-    "F1": (14.0, 50.0, 0),
-    "C12": (14.0, 53.5, 0),
-    "F2": (52.0, 50.0, 0),
-    "C13": (52.0, 53.5, 0),
+    "F1": (12.0, 50.0, 0),
+    "C12": (12.0, 53.5, 0),
+    "F2": (50.0, 50.0, 0),
+    "C13": (50.0, 53.5, 0),
+    # limitacao de corrente (10 R) e TVS de cada trilho de sensores
+    "R41": (20.5, 50.0, 0),
+    "D2": (20.5, 54.5, 0),
+    "R42": (58.5, 50.0, 0),
+    "D3": (58.5, 54.5, 0),
 }
 
 # Bornes dos sensores (3 vias: 3V3, GND, sinal) na borda de baixo, canal 1 a 8

@@ -28,7 +28,7 @@ Na noite do mesmo dia o sensor mudou, por decisão sua: sai o hidrômetro com sa
 
 ## 1. Circuito (`hardware/agua.py`, `agua.net`)
 
-ESP32-C3-WROOM-02U, 8 entradas de sensor, USB-C e borne de 5 V, diodo SS14, carregador MCP73831 a 303 mA, célula 18650 com MOSFET P no caminho de energia, regulador AP7361C-33E, 2 polyfuses, botões BOOT e RESET, LED de status e de carga. São 83 peças e 47 redes.
+ESP32-C3-WROOM-02U, 8 entradas de sensor, USB-C e borne de 5 V, diodo SS14, carregador MCP73831 a 303 mA, célula 18650 com MOSFET P no caminho de energia, regulador AP7361C-33E, 2 polyfuses, botões BOOT e RESET, LED de status e de carga. São 87 peças e 49 redes (inclui, em cada grupo de 4 sensores, um resistor de 10 Ω e um TVS que limitam o curto no cabo; pendência 27a).
 
 Todos os símbolos e encapsulamentos foram conferidos na biblioteca do KiCad 10.0.8. Mudanças em relação ao projeto original: o DMG2305UX usa o símbolo do DMG2301L (pinagem a confirmar), a detecção de 5 V foi para o GPIO8 e o divisor da bateria ganhou um MOSFET P no lado alto. Motivos nas pendências 13 a 16.
 
@@ -47,14 +47,14 @@ O script roda no Python do KiCad, lê a netlist e monta a placa: 2 camadas, 112 
 - Regulador SOT-223 no meio da placa, a ~16 mm da bateria, com o GND ligado cheio no plano. Polyfuses perto do grupo de canais que cada um alimenta.
 - Zona de GND nas duas faces; isolação 0,2 mm, trilha 0,25 mm, via 0,6/0,3 mm, furo mínimo 0,2 mm (vias térmicas do módulo).
 
-Conferência: os 229 pinos da placa estão na mesma rede da netlist. DRC: 0 erros além das 125 conexões não roteadas e 32 avisos de serigrafia (referências das peças pequenas). Relatório em `hardware/drc.rpt`.
+Conferência: os pinos da placa estão na mesma rede da netlist. DRC: 0 erros além das 129 conexões não roteadas e 32 avisos de serigrafia (referências das peças pequenas). Relatório em `hardware/drc.rpt`.
 
 **Não roteada.** O Freerouting foi bloqueado pelo controle de permissões desta sessão duas vezes: de dentro de um script Python e, depois da troca de sensor, chamando o `java` direto pelo shell, como funcionou no projeto de energia. A placa fica sem trilhas e o silk diz "NAO ROTEADO - NAO FABRICAR". O caminho está pronto em `hardware/rotear.py` (pendência 7).
 
 ## 4. Fabricação (`hardware/gerar_fabricacao.py`, `hardware/fabricacao/rev-a/`)
 
-- `agua-bom-jlcpcb.csv`: 27 linhas no formato da JLCPCB, com fabricante e modelo; códigos LCSC "a confirmar". Os módulos TCRT5000 ficam fora da placa e não estão no BOM.
-- `agua-cpl-jlcpcb.csv`: posição e rotação das 79 peças montadas.
+- `agua-bom-jlcpcb.csv`: 29 linhas no formato da JLCPCB, com fabricante e modelo; códigos LCSC "a confirmar". Os módulos TCRT5000 ficam fora da placa e não estão no BOM.
+- `agua-cpl-jlcpcb.csv`: posição e rotação das 83 peças montadas.
 - `gerber-NAO-ROTEADO-NAO-FABRICAR/`: Gerber e furação só para conferir contorno, furos e serigrafia.
 
 ## 5. Firmware (`firmware/`)

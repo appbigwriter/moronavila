@@ -295,14 +295,26 @@ TVS = [(u7, "K1"), (u7, "K2"), (u7, "K3"), (u7, "K4"),
 
 # Alimentacao dos sensores TCRT5000: 3,3 V do mesmo regulador, um polyfuse por
 # grupo de 4 entradas (4 x 20 mA = 80 mA; fusivel de 200 mA de manutencao).
+# Em serie com cada polyfuse vai um resistor de 10 ohm / 1 W que limita a
+# corrente de um curto no cabo a ~0,3 A (3,3 V / ~11 ohm) enquanto o polyfuse
+# nao desarma; sem ele o curto puxava mais que o regulador de 1 A e o ESP32
+# reiniciava. Queda normal com 80 mA: ~0,9 V (sensor com ~2,4 V; o LM393 e o
+# LED do modulo funcionam, a confirmar na bancada). TVS em cada trilho.
 SENS = []
-for g, (ref_f, nome) in enumerate((("F1", "+3V3_SENS_A"), ("F2", "+3V3_SENS_B"))):
+LIM = []
+for g, (ref_f, ref_r, ref_d, nome) in enumerate((("F1", "R41", "D2", "+3V3_SENS_A"),
+                                                 ("F2", "R42", "D3", "+3V3_SENS_B"))):
     rail = Net(nome)
+    pos_f = Net(f"+3V3_F{'AB'[g]}")   # saida do polyfuse, antes do resistor
     f = Part("Device", "Polyfuse", ref=ref_f, value="200mA", footprint="Fuse:Fuse_1206_3216Metric")
     f.fields["MPN"] = "PTC 1206 0,2 A manutencao, 6 V"
-    f[1, 2] += v33, rail
+    f[1, 2] += v33, pos_f
+    LIM.append((ref_r, pos_f, rail))
     c = C("10uF", FP_C0805)
     c[1, 2] += rail, gnd
+    d = Part("Device", "D_TVS", ref=ref_d, value="PESD3V3L1BA", footprint="Diode_SMD:D_SOD-323")
+    d.fields["MPN"] = "PESD3V3L1BA (TVS SOD-323, 3,3 V)"
+    d[1, 2] += rail, gnd
     SENS.append(rail)
 
 for ch in range(1, 9):
@@ -327,6 +339,13 @@ for ch in range(1, 9):
     u[ent] += rc
     u[sai] += gpio
     u1[GPIO_PINO[ch]] += gpio
+
+# Resistores limitadores criados depois dos canais: o SKiDL numera as pecas
+# sem ref pelo contador e os de referencia fixa criados antes deslocavam R15..R30.
+for ref_r, pos_f, rail in LIM:
+    rl = Part("Device", "R", ref=ref_r, value="10R", footprint="Resistor_SMD:R_2512_6332Metric")
+    rl.fields["MPN"] = "2512 10R 1 W 5%"
+    rl[1, 2] += pos_f, rail
 
 # ---------------------------------------------------------------- furos de fixacao
 for i in range(1, 5):

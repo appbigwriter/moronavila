@@ -5,6 +5,7 @@ Comment,Designator,Footprint,LCSC Part #,MPN,Qtd
 100nF,"C7,C9,C10,C11,C14,C15,C16,C17,C18,C19,C20,C21",C_0603_1608Metric,a confirmar,0603 100nF >=10V X5R/X7R,12
 1uF,C8,C_0603_1608Metric,a confirmar,0603 1uF >=10V X5R/X7R,1
 SS14,D1,D_SMA,a confirmar,SS14,1
+PESD3V3L1BA,"D2,D3",D_SOD-323,a confirmar,"PESD3V3L1BA (TVS SOD-323, 3,3 V)",2
 200mA,"F1,F2",Fuse_1206_3216Metric,a confirmar,"PTC 1206 0,2 A manutencao, 6 V",2
 "Borne 3,5 mm 2 vias",J1,"TerminalBlock_Phoenix_PT-1,5-2-3.5-H_1x02_P3.50mm_Horizontal",a confirmar,"Borne 3,5 mm 2 vias",1
 USB-C,J2,USB_C_Receptacle_HRO_TYPE-C-31-M-12,a confirmar,HRO TYPE-C-31-M-12,1
@@ -19,6 +20,7 @@ DMG2305UX,"Q1,Q3",SOT-23,a confirmar,DMG2305UX-7,2
 100k,"R5,R12,R13,R14",R_0603_1608Metric,a confirmar,0603 100k 1%,4
 10k,"R6,R7,R8,R11,R15,R17,R19,R21,R23,R25,R27,R29",R_0603_1608Metric,a confirmar,0603 10k 1%,12
 15k,R9,R_0603_1608Metric,a confirmar,0603 15k 1%,1
+10R,"R41,R42",R_2512_6332Metric,a confirmar,2512 10R 1 W 5%,2
 BOOT,SW1,SW_Push_1P1T_XKB_TS-1187A,a confirmar,XKB TS-1187A-B-A-B,1
 RESET,SW2,SW_Push_1P1T_XKB_TS-1187A,a confirmar,XKB TS-1187A-B-A-B,1
 ESP32-C3-WROOM-02U,U1,ESP32-C3-WROOM-02U,a confirmar,ESP32-C3-WROOM-02U-N4,1

@@ -2,7 +2,7 @@
   (version "D")
   (design
     (source "agua.py")
-    (date "11/30/2026 08:02 PM")
+    (date "12/01/2026 01:03 AM")
     (tool "SKiDL (3.0.0)")
     (sheet
       (number 1)
@@ -641,6 +641,58 @@
       (component_classes)
       (tstamps "730dc923-5f42-5190-a58b-2dbed3a5d5b0"))
     (comp
+      (ref "D2")
+      (value "PESD3V3L1BA")
+      (description "Bidirectional transient-voltage-suppression diode")
+      (footprint "Diode_SMD:D_SOD-323")
+      (fields
+        (field
+          (name "MPN") "PESD3V3L1BA (TVS SOD-323, 3,3 V)")
+        (field
+          (name "Description") "Bidirectional transient-voltage-suppression diode")
+        (field
+          (name "Footprint") "Diode_SMD:D_SOD-323")
+        (field
+          (name "Datasheet"))
+        (field
+          (name "SKiDL Tag") "D2")
+        (field
+          (name "SKiDL Line") "agua.py:315"))
+      (libsource
+        (lib "Device")
+        (part "D_TVS"))
+      (sheetpath
+        (names "/")
+        (tstamps "/"))
+      (component_classes)
+      (tstamps "06934a86-3c08-5320-b71c-96bf0d33127c"))
+    (comp
+      (ref "D3")
+      (value "PESD3V3L1BA")
+      (description "Bidirectional transient-voltage-suppression diode")
+      (footprint "Diode_SMD:D_SOD-323")
+      (fields
+        (field
+          (name "MPN") "PESD3V3L1BA (TVS SOD-323, 3,3 V)")
+        (field
+          (name "Description") "Bidirectional transient-voltage-suppression diode")
+        (field
+          (name "Footprint") "Diode_SMD:D_SOD-323")
+        (field
+          (name "Datasheet"))
+        (field
+          (name "SKiDL Tag") "D3")
+        (field
+          (name "SKiDL Line") "agua.py:315"))
+      (libsource
+        (lib "Device")
+        (part "D_TVS"))
+      (sheetpath
+        (names "/")
+        (tstamps "/"))
+      (component_classes)
+      (tstamps "a31abf81-24ee-5c50-91fe-d4cecac4e7dd"))
+    (comp
       (ref "F1")
       (value "200mA")
       (description "Resettable fuse, polymeric positive temperature coefficient")
@@ -657,7 +709,7 @@
         (field
           (name "SKiDL Tag") "F1")
         (field
-          (name "SKiDL Line") "agua.py:301"))
+          (name "SKiDL Line") "agua.py:309"))
       (libsource
         (lib "Device")
         (part "Polyfuse"))
@@ -683,7 +735,7 @@
         (field
           (name "SKiDL Tag") "F2")
         (field
-          (name "SKiDL Line") "agua.py:301"))
+          (name "SKiDL Line") "agua.py:309"))
       (libsource
         (lib "Device")
         (part "Polyfuse"))
@@ -709,7 +761,7 @@
         (field
           (name "SKiDL Tag") "H1")
         (field
-          (name "SKiDL Line") "agua.py:333"))
+          (name "SKiDL Line") "agua.py:352"))
       (libsource
         (lib "Mechanical")
         (part "MountingHole"))
@@ -735,7 +787,7 @@
         (field
           (name "SKiDL Tag") "H2")
         (field
-          (name "SKiDL Line") "agua.py:333"))
+          (name "SKiDL Line") "agua.py:352"))
       (libsource
         (lib "Mechanical")
         (part "MountingHole"))
@@ -761,7 +813,7 @@
         (field
           (name "SKiDL Tag") "H3")
         (field
-          (name "SKiDL Line") "agua.py:333"))
+          (name "SKiDL Line") "agua.py:352"))
       (libsource
         (lib "Mechanical")
         (part "MountingHole"))
@@ -787,7 +839,7 @@
         (field
           (name "SKiDL Tag") "H4")
         (field
-          (name "SKiDL Line") "agua.py:333"))
+          (name "SKiDL Line") "agua.py:352"))
       (libsource
         (lib "Mechanical")
         (part "MountingHole"))
@@ -839,7 +891,7 @@
         (field
           (name "SKiDL Tag") "J10")
         (field
-          (name "SKiDL Line") "agua.py:312"))
+          (name "SKiDL Line") "agua.py:324"))
       (libsource
         (lib "Connector")
         (part "Screw_Terminal_01x03"))
@@ -891,7 +943,7 @@
         (field
           (name "SKiDL Tag") "J3")
         (field
-          (name "SKiDL Line") "agua.py:312"))
+          (name "SKiDL Line") "agua.py:324"))
       (libsource
         (lib "Connector")
         (part "Screw_Terminal_01x03"))
@@ -917,7 +969,7 @@
         (field
           (name "SKiDL Tag") "J4")
         (field
-          (name "SKiDL Line") "agua.py:312"))
+          (name "SKiDL Line") "agua.py:324"))
       (libsource
         (lib "Connector")
         (part "Screw_Terminal_01x03"))
@@ -943,7 +995,7 @@
         (field
           (name "SKiDL Tag") "J5")
         (field
-          (name "SKiDL Line") "agua.py:312"))
+          (name "SKiDL Line") "agua.py:324"))
       (libsource
         (lib "Connector")
         (part "Screw_Terminal_01x03"))
@@ -969,7 +1021,7 @@
         (field
           (name "SKiDL Tag") "J6")
         (field
-          (name "SKiDL Line") "agua.py:312"))
+          (name "SKiDL Line") "agua.py:324"))
       (libsource
         (lib "Connector")
         (part "Screw_Terminal_01x03"))
@@ -995,7 +1047,7 @@
         (field
           (name "SKiDL Tag") "J7")
         (field
-          (name "SKiDL Line") "agua.py:312"))
+          (name "SKiDL Line") "agua.py:324"))
       (libsource
         (lib "Connector")
         (part "Screw_Terminal_01x03"))
@@ -1021,7 +1073,7 @@
         (field
           (name "SKiDL Tag") "J8")
         (field
-          (name "SKiDL Line") "agua.py:312"))
+          (name "SKiDL Line") "agua.py:324"))
       (libsource
         (lib "Connector")
         (part "Screw_Terminal_01x03"))
@@ -1047,7 +1099,7 @@
         (field
           (name "SKiDL Tag") "J9")
         (field
-          (name "SKiDL Line") "agua.py:312"))
+          (name "SKiDL Line") "agua.py:324"))
       (libsource
         (lib "Connector")
         (part "Screw_Terminal_01x03"))
@@ -1837,6 +1889,58 @@
       (component_classes)
       (tstamps "a3a00a8b-c8d1-582e-9de2-300987de8d24"))
     (comp
+      (ref "R41")
+      (value "10R")
+      (description "Resistor")
+      (footprint "Resistor_SMD:R_2512_6332Metric")
+      (fields
+        (field
+          (name "MPN") "2512 10R 1 W 5%")
+        (field
+          (name "Description") "Resistor")
+        (field
+          (name "Footprint") "Resistor_SMD:R_2512_6332Metric")
+        (field
+          (name "Datasheet"))
+        (field
+          (name "SKiDL Tag") "R41")
+        (field
+          (name "SKiDL Line") "agua.py:346"))
+      (libsource
+        (lib "Device")
+        (part "R"))
+      (sheetpath
+        (names "/")
+        (tstamps "/"))
+      (component_classes)
+      (tstamps "0eeb2e24-c85a-546d-90d3-6410ab1f1e2f"))
+    (comp
+      (ref "R42")
+      (value "10R")
+      (description "Resistor")
+      (footprint "Resistor_SMD:R_2512_6332Metric")
+      (fields
+        (field
+          (name "MPN") "2512 10R 1 W 5%")
+        (field
+          (name "Description") "Resistor")
+        (field
+          (name "Footprint") "Resistor_SMD:R_2512_6332Metric")
+        (field
+          (name "Datasheet"))
+        (field
+          (name "SKiDL Tag") "R42")
+        (field
+          (name "SKiDL Line") "agua.py:346"))
+      (libsource
+        (lib "Device")
+        (part "R"))
+      (sheetpath
+        (names "/")
+        (tstamps "/"))
+      (component_classes)
+      (tstamps "3ca913fa-03de-5e92-bfa0-c55208fc4c18"))
+    (comp
       (ref "R5")
       (value "100k")
       (description "Resistor")
@@ -2295,6 +2399,30 @@
         (pintype "POWER-IN")))
     (net
       (code 2)
+      (name "+3V3_FA")
+      (class "Default")
+      (node
+        (ref "F1")
+        (pin "2")
+        (pintype "PASSIVE"))
+      (node
+        (ref "R41")
+        (pin "1")
+        (pintype "PASSIVE")))
+    (net
+      (code 3)
+      (name "+3V3_FB")
+      (class "Default")
+      (node
+        (ref "F2")
+        (pin "2")
+        (pintype "PASSIVE"))
+      (node
+        (ref "R42")
+        (pin "1")
+        (pintype "PASSIVE")))
+    (net
+      (code 4)
       (name "+3V3_SENS_A")
       (class "Default")
       (node
@@ -2302,8 +2430,8 @@
         (pin "1")
         (pintype "PASSIVE"))
       (node
-        (ref "F1")
-        (pin "2")
+        (ref "D2")
+        (pin "1")
         (pintype "PASSIVE"))
       (node
         (ref "J3")
@@ -2320,9 +2448,13 @@
       (node
         (ref "J6")
         (pin "1")
+        (pintype "PASSIVE"))
+      (node
+        (ref "R41")
+        (pin "2")
         (pintype "PASSIVE")))
     (net
-      (code 3)
+      (code 5)
       (name "+3V3_SENS_B")
       (class "Default")
       (node
@@ -2330,8 +2462,8 @@
         (pin "1")
         (pintype "PASSIVE"))
       (node
-        (ref "F2")
-        (pin "2")
+        (ref "D3")
+        (pin "1")
         (pintype "PASSIVE"))
       (node
         (ref "J10")
@@ -2348,9 +2480,13 @@
       (node
         (ref "J9")
         (pin "1")
+        (pintype "PASSIVE"))
+      (node
+        (ref "R42")
+        (pin "2")
         (pintype "PASSIVE")))
     (net
-      (code 4)
+      (code 6)
       (name "+5V")
       (class "Default")
       (node
@@ -2402,7 +2538,7 @@
         (pin "4")
         (pintype "POWER-IN")))
     (net
-      (code 5)
+      (code 7)
       (name "ADC_BAT")
       (class "Default")
       (node
@@ -2422,7 +2558,7 @@
         (pin "3")
         (pintype "BIDIRECTIONAL")))
     (net
-      (code 6)
+      (code 8)
       (name "BAT_EN")
       (class "Default")
       (node
@@ -2438,7 +2574,7 @@
         (pin "16")
         (pintype "BIDIRECTIONAL")))
     (net
-      (code 7)
+      (code 9)
       (name "BAT_G")
       (class "Default")
       (node
@@ -2454,7 +2590,7 @@
         (pin "2")
         (pintype "PASSIVE")))
     (net
-      (code 8)
+      (code 10)
       (name "BOOT")
       (class "Default")
       (node
@@ -2470,7 +2606,7 @@
         (pin "8")
         (pintype "BIDIRECTIONAL")))
     (net
-      (code 9)
+      (code 11)
       (name "CC1")
       (class "Default")
       (node
@@ -2482,7 +2618,7 @@
         (pin "1")
         (pintype "PASSIVE")))
     (net
-      (code 10)
+      (code 12)
       (name "CC2")
       (class "Default")
       (node
@@ -2494,7 +2630,7 @@
         (pin "1")
         (pintype "PASSIVE")))
     (net
-      (code 11)
+      (code 13)
       (name "CHG_PROG")
       (class "Default")
       (node
@@ -2506,7 +2642,7 @@
         (pin "5")
         (pintype "INPUT")))
     (net
-      (code 12)
+      (code 14)
       (name "CHG_STAT")
       (class "Default")
       (node
@@ -2518,7 +2654,7 @@
         (pin "1")
         (pintype "TRISTATE")))
     (net
-      (code 13)
+      (code 15)
       (name "DET_5V")
       (class "Default")
       (node
@@ -2534,7 +2670,7 @@
         (pin "7")
         (pintype "BIDIRECTIONAL")))
     (net
-      (code 14)
+      (code 16)
       (name "EN")
       (class "Default")
       (node
@@ -2554,7 +2690,7 @@
         (pin "2")
         (pintype "INPUT")))
     (net
-      (code 15)
+      (code 17)
       (name "GND")
       (class "Default")
       (node
@@ -2643,6 +2779,14 @@
         (pintype "PASSIVE"))
       (node
         (ref "C9")
+        (pin "2")
+        (pintype "PASSIVE"))
+      (node
+        (ref "D2")
+        (pin "2")
+        (pintype "PASSIVE"))
+      (node
+        (ref "D3")
         (pin "2")
         (pintype "PASSIVE"))
       (node
@@ -2790,7 +2934,7 @@
         (pin "2")
         (pintype "PASSIVE")))
     (net
-      (code 16)
+      (code 18)
       (name "HM1")
       (class "Default")
       (node
@@ -2802,7 +2946,7 @@
         (pin "2")
         (pintype "OUTPUT")))
     (net
-      (code 17)
+      (code 19)
       (name "HM1_EXT")
       (class "Default")
       (node
@@ -2822,7 +2966,7 @@
         (pin "1")
         (pintype "PASSIVE")))
     (net
-      (code 18)
+      (code 20)
       (name "HM1_RC")
       (class "Default")
       (node
@@ -2838,7 +2982,7 @@
         (pin "1")
         (pintype "INPUT")))
     (net
-      (code 19)
+      (code 21)
       (name "HM2")
       (class "Default")
       (node
@@ -2850,7 +2994,7 @@
         (pin "4")
         (pintype "OUTPUT")))
     (net
-      (code 20)
+      (code 22)
       (name "HM2_EXT")
       (class "Default")
       (node
@@ -2870,7 +3014,7 @@
         (pin "3")
         (pintype "PASSIVE")))
     (net
-      (code 21)
+      (code 23)
       (name "HM2_RC")
       (class "Default")
       (node
@@ -2886,7 +3030,7 @@
         (pin "3")
         (pintype "INPUT")))
     (net
-      (code 22)
+      (code 24)
       (name "HM3")
       (class "Default")
       (node
@@ -2898,7 +3042,7 @@
         (pin "6")
         (pintype "OUTPUT")))
     (net
-      (code 23)
+      (code 25)
       (name "HM3_EXT")
       (class "Default")
       (node
@@ -2918,7 +3062,7 @@
         (pin "4")
         (pintype "PASSIVE")))
     (net
-      (code 24)
+      (code 26)
       (name "HM3_RC")
       (class "Default")
       (node
@@ -2934,7 +3078,7 @@
         (pin "5")
         (pintype "INPUT")))
     (net
-      (code 25)
+      (code 27)
       (name "HM4")
       (class "Default")
       (node
@@ -2946,7 +3090,7 @@
         (pin "8")
         (pintype "OUTPUT")))
     (net
-      (code 26)
+      (code 28)
       (name "HM4_EXT")
       (class "Default")
       (node
@@ -2966,7 +3110,7 @@
         (pin "5")
         (pintype "PASSIVE")))
     (net
-      (code 27)
+      (code 29)
       (name "HM4_RC")
       (class "Default")
       (node
@@ -2982,7 +3126,7 @@
         (pin "9")
         (pintype "INPUT")))
     (net
-      (code 28)
+      (code 30)
       (name "HM5")
       (class "Default")
       (node
@@ -2994,7 +3138,7 @@
         (pin "10")
         (pintype "OUTPUT")))
     (net
-      (code 29)
+      (code 31)
       (name "HM5_EXT")
       (class "Default")
       (node
@@ -3014,7 +3158,7 @@
         (pin "1")
         (pintype "PASSIVE")))
     (net
-      (code 30)
+      (code 32)
       (name "HM5_RC")
       (class "Default")
       (node
@@ -3030,7 +3174,7 @@
         (pin "11")
         (pintype "INPUT")))
     (net
-      (code 31)
+      (code 33)
       (name "HM6")
       (class "Default")
       (node
@@ -3042,7 +3186,7 @@
         (pin "12")
         (pintype "OUTPUT")))
     (net
-      (code 32)
+      (code 34)
       (name "HM6_EXT")
       (class "Default")
       (node
@@ -3062,7 +3206,7 @@
         (pin "3")
         (pintype "PASSIVE")))
     (net
-      (code 33)
+      (code 35)
       (name "HM6_RC")
       (class "Default")
       (node
@@ -3078,7 +3222,7 @@
         (pin "13")
         (pintype "INPUT")))
     (net
-      (code 34)
+      (code 36)
       (name "HM7")
       (class "Default")
       (node
@@ -3090,7 +3234,7 @@
         (pin "2")
         (pintype "OUTPUT")))
     (net
-      (code 35)
+      (code 37)
       (name "HM7_EXT")
       (class "Default")
       (node
@@ -3110,7 +3254,7 @@
         (pin "4")
         (pintype "PASSIVE")))
     (net
-      (code 36)
+      (code 38)
       (name "HM7_RC")
       (class "Default")
       (node
@@ -3126,7 +3270,7 @@
         (pin "1")
         (pintype "INPUT")))
     (net
-      (code 37)
+      (code 39)
       (name "HM8")
       (class "Default")
       (node
@@ -3138,7 +3282,7 @@
         (pin "4")
         (pintype "OUTPUT")))
     (net
-      (code 38)
+      (code 40)
       (name "HM8_EXT")
       (class "Default")
       (node
@@ -3158,7 +3302,7 @@
         (pin "5")
         (pintype "PASSIVE")))
     (net
-      (code 39)
+      (code 41)
       (name "HM8_RC")
       (class "Default")
       (node
@@ -3174,7 +3318,7 @@
         (pin "3")
         (pintype "INPUT")))
     (net
-      (code 40)
+      (code 42)
       (name "LED_ST")
       (class "Default")
       (node
@@ -3186,7 +3330,7 @@
         (pin "12")
         (pintype "BIDIRECTIONAL")))
     (net
-      (code 41)
+      (code 43)
       (name "N$1")
       (class "Default")
       (node
@@ -3198,7 +3342,7 @@
         (pin "2")
         (pintype "PASSIVE")))
     (net
-      (code 42)
+      (code 44)
       (name "N$2")
       (class "Default")
       (node
@@ -3210,7 +3354,7 @@
         (pin "2")
         (pintype "PASSIVE")))
     (net
-      (code 43)
+      (code 45)
       (name "USB_DN")
       (class "Default")
       (node
@@ -3226,7 +3370,7 @@
         (pin "13")
         (pintype "BIDIRECTIONAL")))
     (net
-      (code 44)
+      (code 46)
       (name "USB_DP")
       (class "Default")
       (node
@@ -3242,7 +3386,7 @@
         (pin "14")
         (pintype "BIDIRECTIONAL")))
     (net
-      (code 45)
+      (code 47)
       (name "VBAT")
       (class "Default")
       (node
@@ -3270,7 +3414,7 @@
         (pin "3")
         (pintype "POWER-OUT")))
     (net
-      (code 46)
+      (code 48)
       (name "VBAT_SW")
       (class "Default")
       (node
@@ -3282,7 +3426,7 @@
         (pin "1")
         (pintype "PASSIVE")))
     (net
-      (code 47)
+      (code 49)
       (name "VSYS")
       (class "Default")
       (node
