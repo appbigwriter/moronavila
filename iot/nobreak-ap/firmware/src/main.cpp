@@ -42,12 +42,6 @@ struct Leitura {
   bool sobrecorrente = false;
 };
 
-struct PontoHistorico {
-  float vbat;
-  float pct;
-  bool rede;
-};
-
 // Eventos pendentes para a tarefa de rede (bits).
 enum : uint32_t {
   EV_QUEDA = 1u << 0,
@@ -73,9 +67,7 @@ static PoliticaPublicacao politica;
 static bool carregador_habilitado = false;
 static float potencia_ref_w = 0;   // média da última descarga (autonomia com rede presente)
 static uint32_t eventos = 0;
-static const size_t kHistorico = 120;
-static PontoHistorico historico[kHistorico];
-static size_t hist_n = 0, hist_prox = 0;
+static HistoricoCircular historico;  // 24 h, 1 ponto por minuto, só em RAM
 
 // Pedidos vindos do MQTT (aplicados pela tarefa de controle).
 static volatile uint32_t pedido_teste_s = 0;
@@ -262,11 +254,9 @@ static void tarefaControle(void*) {
       eventos_salvos = importantes;
       salvarNvs();
     }
-    if (agora - ultimo_hist >= PERIODO_HISTORICO_MS || hist_n == 0) {
+    if (agora - ultimo_hist >= PERIODO_HISTORICO_MS || historico.tamanho() == 0) {
       ultimo_hist = agora;
-      historico[hist_prox] = {l.vbat, contador.percentual(), rede.presente()};
-      hist_prox = (hist_prox + 1) % kHistorico;
-      if (hist_n < kHistorico) hist_n++;
+      historico.adicionar(l.ina_ok ? l.vbat : NAN, contador.percentual(), rede.presente());
     }
   }
 }
@@ -376,21 +366,34 @@ static void rotaEstado() {
   servidor.send(200, "application/json", s);
 }
 
+// Formato compacto (24 h, 1 440 pontos): listas paralelas em vez de um objeto por
+// ponto, para caber no heap. v em V (0 = sem leitura), pct em %, rede 1 ou 0.
+// O último ponto é o mais novo; `passo_s` é o intervalo entre eles.
 static void rotaHistorico() {
-  JsonDocument doc;
-  JsonArray arr = doc.to<JsonArray>();
+  String s;
+  s.reserve(HistoricoCircular::kCapacidade * 12);
+  String v, pct, rede;
+  v.reserve(HistoricoCircular::kCapacidade * 6);
+  pct.reserve(HistoricoCircular::kCapacidade * 4);
+  rede.reserve(HistoricoCircular::kCapacidade * 2);
   {
     Trava t;
-    for (size_t k = 0; k < hist_n; k++) {
-      const PontoHistorico& p = historico[(hist_prox + kHistorico - hist_n + k) % kHistorico];
-      JsonObject o = arr.add<JsonObject>();
-      o["v"] = roundf(p.vbat * 100) / 100;
-      o["pct"] = (int)roundf(p.pct);
-      o["rede"] = p.rede;
+    const size_t n = historico.tamanho();
+    for (size_t k = 0; k < n; k++) {
+      const PontoHistorico p = historico.ponto(k);
+      if (k) {
+        v += ',';
+        pct += ',';
+        rede += ',';
+      }
+      if (p.v_cv == HistoricoCircular::kVInvalida) v += '0';
+      else v += String(p.v_cv / 100.0f, 2);
+      pct += String((unsigned)p.pct);
+      rede += p.rede ? '1' : '0';
     }
   }
-  String s;
-  serializeJson(doc, s);
+  s += "{\"passo_s\":" + String(PERIODO_HISTORICO_MS / 1000UL) + ",\"v\":[" + v + "],\"pct\":[" + pct +
+       "],\"rede\":[" + rede + "]}";
   servidor.send(200, "application/json", s);
 }
 

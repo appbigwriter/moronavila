@@ -271,6 +271,32 @@ class AvaliadorAlertas {
   Alertas _a;
 };
 
+// ------------------------------------------------------------ histórico em memória
+// Anel de 24 h com 1 ponto por minuto, 4 bytes por ponto (5,6 KB). A página local
+// lê do mais antigo ao mais novo. Não sobrevive a reinício.
+struct PontoHistorico {
+  uint16_t v_cv;   // tensão da bateria em 10 mV; kVInvalida se o INA226 não respondeu
+  uint8_t pct;     // 0 a 100
+  uint8_t rede;    // 1 = rede presente
+};
+
+class HistoricoCircular {
+ public:
+  static const size_t kCapacidade = 1440;
+  static const uint16_t kVInvalida = 0xFFFF;
+
+  // vbat NAN ou fora de 0 a 20 V vira inválida; pct é limitado a 0 a 100.
+  void adicionar(float vbat, float pct, bool rede);
+  size_t tamanho() const { return _n; }
+  // k = 0 é o ponto mais antigo guardado; k >= tamanho() devolve zeros.
+  PontoHistorico ponto(size_t k) const;
+
+ private:
+  PontoHistorico _p[kCapacidade] = {};
+  size_t _n = 0;
+  size_t _prox = 0;
+};
+
 // Temperatura de um NTC 10k (B 3435) para GND, com resistor fixo de 20k para
 // 3,3 V: mv_ntc = tensão no NTC. Retorna NAN acima de mv_max (NTC aberto: o ADC
 // do ESP32-C3 satura perto de 2,5 V) ou abaixo de 20 mV (em curto).

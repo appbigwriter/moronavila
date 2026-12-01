@@ -701,6 +701,48 @@ void test_cenario_medidor_falha_durante_o_teste_devolve_a_carga_ao_buck() {
   TEST_ASSERT_EQUAL_STRING("", t.iniciar(600, true, 13.3f, 100));
 }
 
+// ------------------------------------------------------------ histórico em memória
+void test_historico_vazio_e_primeiro_ponto() {
+  HistoricoCircular h;
+  TEST_ASSERT_EQUAL(0, (int)h.tamanho());
+  TEST_ASSERT_EQUAL(0, h.ponto(0).pct);  // fora do tamanho: zeros
+  h.adicionar(13.256f, 72.4f, true);
+  TEST_ASSERT_EQUAL(1, (int)h.tamanho());
+  TEST_ASSERT_EQUAL(1326, h.ponto(0).v_cv);
+  TEST_ASSERT_EQUAL(72, h.ponto(0).pct);
+  TEST_ASSERT_EQUAL(1, h.ponto(0).rede);
+  TEST_ASSERT_EQUAL(0, h.ponto(1).v_cv);
+}
+
+void test_historico_entradas_invalidas_e_limites() {
+  HistoricoCircular h;
+  h.adicionar(NAN, 120.0f, false);
+  h.adicionar(25.0f, -5.0f, false);
+  h.adicionar(0.0f, NAN, true);
+  TEST_ASSERT_EQUAL_UINT16(HistoricoCircular::kVInvalida, h.ponto(0).v_cv);
+  TEST_ASSERT_EQUAL(100, h.ponto(0).pct);
+  TEST_ASSERT_EQUAL_UINT16(HistoricoCircular::kVInvalida, h.ponto(1).v_cv);
+  TEST_ASSERT_EQUAL(0, h.ponto(1).pct);
+  TEST_ASSERT_EQUAL_UINT16(0, h.ponto(2).v_cv);
+  TEST_ASSERT_EQUAL(0, h.ponto(2).pct);
+}
+
+void test_historico_anel_descarta_o_mais_antigo_e_cobre_24h() {
+  HistoricoCircular h;
+  TEST_ASSERT_EQUAL(1440, (int)HistoricoCircular::kCapacidade);  // 1 ponto por minuto = 24 h
+  for (int i = 0; i < 1440; i++) h.adicionar(12.0f, (float)(i % 101), true);
+  TEST_ASSERT_EQUAL(1440, (int)h.tamanho());
+  TEST_ASSERT_EQUAL(0, h.ponto(0).pct);
+  h.adicionar(12.0f, 55.0f, true);  // o ponto 0 sai
+  TEST_ASSERT_EQUAL(1440, (int)h.tamanho());
+  TEST_ASSERT_EQUAL(1, h.ponto(0).pct);
+  TEST_ASSERT_EQUAL(55, h.ponto(1439).pct);
+  for (int i = 0; i < 3000; i++) h.adicionar(13.0f, 80.0f, false);
+  TEST_ASSERT_EQUAL(1440, (int)h.tamanho());
+  TEST_ASSERT_EQUAL(0, h.ponto(0).rede);
+  TEST_ASSERT_EQUAL(0, h.ponto(1440).pct);
+}
+
 int main(int, char**) {
   UNITY_BEGIN();
   RUN_TEST(test_contador_descarga_integra_wh);
@@ -761,5 +803,8 @@ int main(int, char**) {
   RUN_TEST(test_cenario_rede_volta_mas_bateria_ainda_baixa_mantem_cortado);
   RUN_TEST(test_cenario_bateria_sob_corte_com_rede_ausente_nunca_religa);
   RUN_TEST(test_cenario_medidor_falha_durante_o_teste_devolve_a_carga_ao_buck);
+  RUN_TEST(test_historico_vazio_e_primeiro_ponto);
+  RUN_TEST(test_historico_entradas_invalidas_e_limites);
+  RUN_TEST(test_historico_anel_descarta_o_mais_antigo_e_cobre_24h);
   return UNITY_END();
 }

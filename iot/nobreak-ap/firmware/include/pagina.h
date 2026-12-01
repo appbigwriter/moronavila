@@ -12,7 +12,8 @@ h1{font-size:1.2rem;margin:0 0 12px}
 .c{background:#fff;border-radius:8px;padding:10px}
 .c b{display:block;font-size:1.4rem}
 .al{color:#b00020;font-weight:600}
-svg{width:100%;height:140px;background:#fff;border-radius:8px;margin-top:12px}
+svg{width:100%;height:160px;background:#fff;border-radius:8px;margin-top:12px}
+small{opacity:.7}
 @media(prefers-color-scheme:dark){body{background:#151515;color:#eee}.c,svg{background:#222}}
 </style></head><body>
 <h1>Mini nobreak <span id="id"></span></h1>
@@ -26,8 +27,10 @@ svg{width:100%;height:140px;background:#fff;border-radius:8px;margin-top:12px}
 </div>
 <p id="al" class="al"></p>
 <p id="teste"></p>
-<svg id="h" viewBox="0 0 120 100" preserveAspectRatio="none"></svg>
-<p><small>Carga da bateria (%) nas últimas 2 h, um ponto por minuto.</small></p>
+<svg id="h" viewBox="0 0 144 100" preserveAspectRatio="none"></svg>
+<p><small id="hl">Carga da bateria (%) nas últimas 24 h.</small></p>
+<svg id="hv" viewBox="0 0 144 100" preserveAspectRatio="none"></svg>
+<p><small>Tensão da bateria (11 a 15 V). Faixas cinza: sem rede. O histórico fica só na memória da placa e zera quando ela reinicia.</small></p>
 <script>
 function $(k){return document.getElementById(k)}
 function f(x,d){return x==null?'-':Number(x).toFixed(d)}
@@ -46,8 +49,14 @@ async function at(){
   $('al').textContent=a.length?'Alertas: '+a.join(', '):'';
   $('teste').textContent=e.teste&&e.teste.ativo?'Teste de autonomia em andamento: '+Math.round(e.teste.decorrido_s/60)+' de '+Math.round(e.teste.duracao_s/60)+' min':'';
   const hs=await (await fetch('/api/historico')).json();
-  const p=hs.map((x,k)=>(k*120/Math.max(hs.length-1,1)).toFixed(1)+','+(100-x.pct).toFixed(1)).join(' ');
-  $('h').innerHTML='<polyline fill="none" stroke="#2a7" stroke-width="1" points="'+p+'"/>';
+  const n=hs.pct.length,W=144;
+  const X=k=>(k*W/Math.max(n-1,1)).toFixed(1);
+  let q='',lin=function(a,y){return a.map((x,k)=>X(k)+','+y(x).toFixed(1)).join(' ')};
+  for(let k=0;k<n;){if(hs.rede[k]==0){let j=k;while(j<n&&hs.rede[j]==0)j++;q+='<rect x="'+X(k)+'" y="0" width="'+Math.max((j-k)*W/Math.max(n-1,1),0.5).toFixed(1)+'" height="100" fill="#8885"/>';k=j}else k++}
+  $('h').innerHTML=q+'<polyline fill="none" stroke="#2a7" stroke-width="1" points="'+lin(hs.pct,x=>100-x)+'"/>';
+  const ok=hs.v.map((x,k)=>x>0?[k,x]:null).filter(Boolean);
+  $('hv').innerHTML=q+'<polyline fill="none" stroke="#27a" stroke-width="1" points="'+ok.map(o=>X(o[0])+','+(100-Math.min(Math.max((o[1]-11)*25,0),100)).toFixed(1)).join(' ')+'"/>';
+  $('hl').textContent='Carga da bateria (%) nas últimas '+Math.max(Math.round(n*hs.passo_s/3600),0)+' h, um ponto por minuto.';
  }catch(err){}
 }
 at();setInterval(at,5000);

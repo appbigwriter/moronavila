@@ -294,6 +294,21 @@ bool AvaliadorAlertas::atualizar(float pct, const ControleTemperatura& temp, boo
          antes.sensor_temp != _a.sensor_temp;
 }
 
+// ============================================================ histórico
+void HistoricoCircular::adicionar(float vbat, float pct, bool rede) {
+  PontoHistorico& p = _p[_prox];
+  p.v_cv = (isnan(vbat) || vbat < 0.0f || vbat > 20.0f) ? kVInvalida : (uint16_t)lroundf(vbat * 100.0f);
+  p.pct = (uint8_t)lroundf(isnan(pct) ? 0.0f : (pct < 0.0f ? 0.0f : (pct > 100.0f ? 100.0f : pct)));
+  p.rede = rede ? 1 : 0;
+  _prox = (_prox + 1) % kCapacidade;
+  if (_n < kCapacidade) _n++;
+}
+
+PontoHistorico HistoricoCircular::ponto(size_t k) const {
+  if (k >= _n) return PontoHistorico{0, 0, 0};
+  return _p[(_prox + kCapacidade - _n + k) % kCapacidade];
+}
+
 // ============================================================ NTC
 float temperaturaNtc(float mv_ntc, float mv_ref, float r_fixo, float r25, float beta, float mv_max) {
   if (mv_ntc < 20.0f || mv_ntc > mv_max || mv_ntc >= mv_ref - 1.0f) return NAN;
