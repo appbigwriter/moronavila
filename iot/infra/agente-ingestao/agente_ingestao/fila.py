@@ -19,9 +19,11 @@ class FilaDisco:
         if self.arquivo.exists():
             for linha in self.arquivo.read_text(encoding="utf8").splitlines():
                 try:
-                    self.itens.append(json.loads(linha))
+                    item = json.loads(linha)
                 except ValueError:
                     continue  # linha truncada por queda de energia: ignora
+                if isinstance(item, dict) and isinstance(item.get("rota"), str) and isinstance(item.get("corpo"), dict):
+                    self.itens.append(item)  # truncamento que ainda é JSON válido (ex.: "12") não entra
 
     def __len__(self) -> int:
         return len(self.itens)

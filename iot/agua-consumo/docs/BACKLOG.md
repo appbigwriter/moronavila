@@ -142,6 +142,12 @@ Base: [PRD.md](PRD.md) e [pendencias.md](pendencias.md) (a numeração entre par
 - Dependências: nenhuma.
 - Status: done. `567922f`
 
+### US-28 Rota de teste, banco em memória e retry com backoff
+- Descrição: no agente compartilhado, `rota_local.py` (HTTP em 127.0.0.1), `banco_memoria.py` (formato do Supabase, idempotência, `numeric(14,3)`) e `backoff.py` ligado ao laço de envio; fila ignora linha que é JSON válido mas não é item.
+- Aceite: 26 testes `pytest` passam, incluindo envio de ponta a ponta contra a rota local, reenvio sem duplicar, queda no meio da gravação e contador acima do limite.
+- Dependências: US-26.
+- Status: done. `SHA_US28`
+
 ### US-27 Guia de instalação e solução de problemas
 - Descrição: `guia-instalacao.md`, roteiro por aparelho e tabela de sintomas, só com o que já estava documentado.
 - Aceite: guia escrito; itens de bancada marcados "a confirmar".

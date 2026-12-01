@@ -11,6 +11,7 @@ import time
 from datetime import datetime, timezone
 from pathlib import Path
 
+from .backoff import Backoff
 from .contato import Contatos
 from .envio import enviar
 from .fila import FilaDisco
@@ -42,13 +43,25 @@ def processar(topico: str, payload: bytes, chegada: datetime, fila: FilaDisco, c
     fila.empilhar(ROTA, corpo)
 
 
+def ciclo_envio(fila: FilaDisco, enviar_fn, backoff: Backoff, agora: float) -> int:
+    """Uma rodada de envio respeitando o backoff. Devolve quantos itens saíram da fila."""
+    if not len(fila) or not backoff.pode_tentar(agora):
+        return 0
+    n = fila.drenar(enviar_fn)
+    if n:
+        backoff.deu_certo()  # houve progresso: a espera recomeça do início se ainda sobrou item
+    if len(fila):  # sobrou item: a VPS falhou neste ponto
+        backoff.falhou(agora)
+    return n
+
+
 def main() -> None:
     import paho.mqtt.client as mqtt  # fora do topo: os testes não precisam da biblioteca
 
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
     url, token = os.environ["IOT_API_URL"], os.environ["IOT_AGENT_TOKEN"]
     pasta = Path(os.environ.get("PASTA_DADOS", "dados"))
-    fila, contatos = FilaDisco(pasta / "fila.jsonl"), Contatos()
+    fila, contatos, backoff = FilaDisco(pasta / "fila.jsonl"), Contatos(), Backoff()
 
     c = mqtt.Client(mqtt.CallbackAPIVersion.VERSION2, client_id="agente-ingestao", clean_session=False)
     if os.environ.get("MQTT_USUARIO"):
@@ -68,7 +81,7 @@ def main() -> None:
     c.loop_start()
     while True:
         time.sleep(5)
-        fila.drenar(lambda rota, corpo: enviar(url, token, rota, corpo))
+        ciclo_envio(fila, lambda rota, corpo: enviar(url, token, rota, corpo), backoff, time.time())
         for servico, codigo in contatos.sem_contato(time.time()):
             log.error("SEM CONTATO há mais de 1 h: %s/%s", servico, codigo)
             fila.empilhar(ROTA_CONTATO, {"servico": servico, "codigo": codigo})
