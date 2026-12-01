@@ -167,17 +167,6 @@ export function ProfileModal({ currentUser, onClose, onUpdate }: ProfileModalPro
                             <label className="block text-sm font-bold text-slate-700 mb-1">Endereço de Trabalho</label>
                             <input type="text" value={editingResident.work_address} onChange={e => setEditingResident({ ...editingResident, work_address: e.target.value })} className="w-full border border-slate-200 rounded-xl p-3 focus:ring-2 focus:ring-indigo-500/20" required />
                         </div>
-                        <div>
-                            <label className="block text-sm font-bold text-slate-700 mb-1">Ramal Preferencial</label>
-                            <input
-                                type="text"
-                                value={editingResident.softphone_extension || ''}
-                                onChange={e => setEditingResident({ ...editingResident, softphone_extension: e.target.value })}
-                                className="w-full border border-slate-200 rounded-xl p-3 focus:ring-2 focus:ring-indigo-500/20"
-                                placeholder="Ex: 201"
-                            />
-                            <p className="mt-1 text-xs text-slate-500">Informacao de contato interno da casa.</p>
-                        </div>
                     </div>
 
                     {/* Guia de Acesso à Internet */}

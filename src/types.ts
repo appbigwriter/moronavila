@@ -45,6 +45,8 @@ export interface Resident {
   unit_role?: 'principal' | 'segundo' | null;
   /** So no cadastro: versao do regulamento aceita (nao e coluna de residents) */
   rules_version?: string | null;
+  /** So no cadastro: codigo do convite do segundo morador (link do e-mail) */
+  convite_codigo?: string | null;
   name: string;
   email: string;
   phone: string;
@@ -74,9 +76,11 @@ export interface Resident {
   extras_value?: number;
   bed_identifier?: string;
   asaas_customer_id?: string | null;
-  softphone_extension?: string;
-  softphone_enabled?: boolean;
-  softphone_display_name?: string;
+  autocadastro_rede?: boolean;
+  data_aviso_saida?: string | null;
+  data_saida?: string | null;
+  biometria_status?: 'ausente' | 'pendente' | 'aprovada' | 'reprovada';
+  biometria_foto_path?: string | null;
   
   // Novos campos para Prospecção/Pré-cadastro
   cpf?: string;
@@ -120,12 +124,18 @@ export interface ResidentMessage {
 
 export interface Device {
   id: string;
-  resident_id: string;
-  device_type: 'Celular' | 'Computador' | 'Outro';
+  resident_id: string | null;
+  visitor_id?: string | null;
+  device_type: 'Celular' | 'Computador' | 'Tablet' | 'TV' | 'Console' | 'Outro';
   mac_address: string;
   ip_address?: string;
   connected_time?: string;
   bandwidth_usage?: number;
+  /** Trafego do mes em bytes, informado pelo roteador (telemetria) */
+  bytes_mes?: number;
+  ultimo_contato?: string | null;
+  origem?: 'manual' | 'autocadastro' | 'admin' | 'visitante';
+  motivo_bloqueio?: string | null;
   status: 'Pendente' | 'Ativo' | 'Bloqueado';
   created_at: string;
 }
@@ -149,6 +159,11 @@ export interface Room {
   media: RoomMedia[];
   description?: string;
   rent_value: number;
+  /** Preco da unidade para 1 e para 2 moradores (cobranca mensal) */
+  price_one?: number | null;
+  price_two?: number | null;
+  /** Ramal da unidade (dado da unidade, nao do morador) */
+  ramal?: string | null;
   cleaning_fee?: number;
   extras_value?: number;
   

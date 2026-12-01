@@ -706,7 +706,7 @@ export function ResidentProfileView({
 
                             <div>
                                 <dt className="text-slate-500 uppercase tracking-wider font-bold text-[10px]">Ramal</dt>
-                                <dd className="font-bold text-slate-200 mt-0.5">{resident.softphone_extension || 'Sem ramal'}</dd>
+                                <dd className="font-bold text-slate-200 mt-0.5">{currentRoom?.ramal || 'Sem ramal'}</dd>
                             </div>
 
                             <div>

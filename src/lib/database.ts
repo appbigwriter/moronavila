@@ -130,7 +130,6 @@ export async function createResident(resident: Partial<Resident>): Promise<Resid
         'origin_address', 'work_address', 'room_id', 'mac_address',
         'mac_address_pc', 'internet_active', 'internet_renewal_date', 'auth_id', 'email', 'habilitado',
         'motivo_bloqueio', 'rent_value', 'cleaning_fee', 'extras_value', 'bed_identifier',
-        'softphone_extension', 'softphone_enabled', 'softphone_display_name',
         'family_address', 'emergency_contact_name', 'emergency_contact_phone',
         'occupation', 'company', 'university', 'course'
     ];
@@ -236,7 +235,6 @@ export async function updateResident(id: string, updates: Partial<Resident>): Pr
         'mac_address_pc', 'internet_active', 'internet_renewal_date', 'auth_id', 'email', 'habilitado',
         'motivo_bloqueio',
         'rent_value', 'cleaning_fee', 'extras_value', 'bed_identifier',
-        'softphone_extension', 'softphone_enabled', 'softphone_display_name',
         'family_address', 'emergency_contact_name', 'emergency_contact_phone',
         'occupation', 'company', 'university', 'course'
     ];

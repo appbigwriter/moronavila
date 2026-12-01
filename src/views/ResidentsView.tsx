@@ -5,7 +5,7 @@ import {
     GraduationCap, Instagram, Info, ChevronRight, Wrench, ImageIcon, 
     Lock, ExternalLink, ArrowRight, FileText
 } from 'lucide-react';
-import { Resident, UserRole } from '../types';
+import { Resident, Room, UserRole } from '../types';
 import { deleteResident, fetchCurrentResident, signUpAdmin, signUpResident, updateResident } from '../lib/database';
 import { apiFetch } from '../lib/localApi';
 
@@ -16,6 +16,7 @@ interface ResidentsViewProps {
     onRefresh: () => void;
     initialModal?: 'add-resident' | null;
     onOpenResidentProfile?: (resident: Resident) => void;
+    rooms?: Room[];
 }
 
 type ResidentFilter = 'all' | 'resident-disabled' | 'missing-mac';
@@ -28,7 +29,7 @@ function getResidentBadge(resident: Resident) {
     return { label: 'Pronto', className: 'bg-emerald-100 text-emerald-700' };
 }
 
-export function ResidentsView({ residents, isAdmin, currentUser, onRefresh, initialModal, onOpenResidentProfile }: ResidentsViewProps) {
+export function ResidentsView({ residents, isAdmin, currentUser, onRefresh, initialModal, onOpenResidentProfile, rooms = [] }: ResidentsViewProps) {
     const [activeTab, setActiveTab] = useState<'residents' | 'candidates'>('residents');
     const [searchTerm, setSearchTerm] = useState('');
     const [residentFilter, setResidentFilter] = useState<ResidentFilter>('all');
@@ -359,7 +360,7 @@ export function ResidentsView({ residents, isAdmin, currentUser, onRefresh, init
                                         </td>
                                         <td className="px-6 py-4">
                                             {activeTab === 'residents' ? (
-                                                <div className="text-xs"><div className={`inline-flex rounded-full px-2 py-1 text-[10px] font-bold uppercase ${badge.className}`}>{badge.label}</div><div className="mt-2 flex items-center gap-2 text-slate-500"><Wifi size={14} className={resident.internet_active ? 'text-emerald-500' : 'text-slate-300'} /><span>{resident.softphone_extension || 'Sem ramal definido'}</span></div>{resident.softphone_display_name && <div className="mt-1 font-medium text-indigo-600">{resident.softphone_display_name}</div>}{!resident.mac_address && resident.role === UserRole.RESIDENT && <div className="mt-1 font-medium text-violet-600">Sem MAC principal</div>}</div>
+                                                <div className="text-xs"><div className={`inline-flex rounded-full px-2 py-1 text-[10px] font-bold uppercase ${badge.className}`}>{badge.label}</div><div className="mt-2 flex items-center gap-2 text-slate-500"><Wifi size={14} className={resident.internet_active ? 'text-emerald-500' : 'text-slate-300'} /><span>{rooms.find(r => r.id === resident.room_id)?.ramal || 'Sem ramal definido'}</span></div>{!resident.mac_address && resident.role === UserRole.RESIDENT && <div className="mt-1 font-medium text-violet-600">Sem MAC principal</div>}</div>
                                             ) : (
                                                 <div className="space-y-1 text-xs"><div className="font-bold text-slate-700">Previsao: {resident.entry_date}</div><div className="text-slate-500">{resident.cpf || 'CPF nao informado'}</div></div>
                                             )}

@@ -131,7 +131,7 @@ export function ResidentDashboardView({
         const text = encodeURIComponent(
             `*AUTORIZAÇÃO DE VISITA - MORONAVILA*%0A` +
             `*Protocolo:* ${visitorProtocol}%0A` +
-            `*Morador:* ${currentUser.name} (${myRoom?.name || 'Quarto'} - Ramal ${currentUser.softphone_extension || 'S/N'})%0A` +
+            `*Morador:* ${currentUser.name} (${myRoom?.name || 'Quarto'} - Ramal ${myRoom?.ramal || 'S/N'})%0A` +
             `*Visitante:* ${visitorName}%0A` +
             `*Documento:* ${visitorDoc}%0A` +
             `*WhatsApp:* ${visitorPhone}%0A` +
@@ -196,7 +196,7 @@ export function ResidentDashboardView({
                                 {currentUser.bed_identifier && (
                                     <span>• Cama: <strong className="text-slate-200">{currentUser.bed_identifier}</strong></span>
                                 )}
-                                <span>• Ramal: <strong className="text-amber-400">{currentUser.softphone_extension || 'Em configuração'}</strong></span>
+                                <span>• Ramal: <strong className="text-amber-400">{myRoom?.ramal || 'Em configuração'}</strong></span>
                             </p>
                         </div>
                     </div>
@@ -423,7 +423,7 @@ export function ResidentDashboardView({
                             <h4 className="font-bold text-white text-sm">Interfone & Entregas</h4>
                         </div>
                         <span className="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase bg-purple-500/10 text-purple-400">
-                            Ramal {currentUser.softphone_extension || '—'}
+                            Ramal {myRoom?.ramal || '—'}
                         </span>
                     </div>
 
