@@ -57,3 +57,7 @@ Só `supabase/migrations/20261201_iot_nobreak-ap.sql`. O arquivo `iot/_comum/BRI
 - Continua parado, por depender do usuário, da bancada ou do Freerouting: roteamento, revisão visual, Gerber, LCSC, medições de potência e de autonomia, decisões de religamento e de deep sleep, migration, agente local, credenciais e gcc.
 
 - Testes da lógica: 58 casos, com 4 cenários encadeados de regressão (US-33). Passam no MSVC, sem avisos.
+
+- Testes da lógica: 61 casos, com o anel de histórico de 24 h (US-34). Passam no MSVC, sem avisos. `pio run` compila sem avisos.
+- Telemetria com `bateria_w`, `capacidade_nominal_wh`, `reserva_wh`, `uptime_s`, `rssi_dbm` e `heap_livre_b` (US-35). Para caber, o buffer MQTT da `MoronaIoT` (pasta `_comum`, compartilhada) subiu de 1 KB para 2 KB; a mensagem de `teste_fim` já passava de 900 bytes e podia ser descartada em silêncio. As outras placas que usam a biblioteca ganham 1 KB de RAM.
+- `procedimento-troca-bateria.md` e mais seis perguntas no FAQ (US-36, US-37). Ao escrever a troca descobri que não há como zerar o contador sem apagar a flash; ficou como US-38.

@@ -211,3 +211,33 @@ Base: [PRD.md](PRD.md) e [pendencias.md](pendencias.md) (a numeração entre par
 - Aceite: 58 de 58 testes (MSVC), sem avisos.
 - Dependências: US-28.
 - Status: done. `683113a`
+
+### US-34 Histórico de 24 h na página local
+- Descrição: anel `HistoricoCircular` em `lib/NobreakLogica` (1 440 pontos de 4 bytes, 1 por minuto, só em RAM), rota `/api/historico` em listas paralelas e página com gráficos de carga e tensão, com faixas cinza nos minutos sem rede.
+- Aceite: 61 de 61 testes (MSVC), sem avisos; `pio run` sem avisos (RAM 13,8 %). Gráfico não conferido num navegador com a placa.
+- Dependências: US-05.
+- Status: done. `a3e36e7`
+
+### US-35 Telemetria completa no MQTT
+- Descrição: telemetria ganha `bateria_w`, `capacidade_nominal_wh`, `reserva_wh`, `uptime_s`, `rssi_dbm` e `heap_livre_b`; contrato e validador atualizados (campos opcionais, 3 testes novos); buffer do MQTT da `MoronaIoT` de 1 KB para 2 KB, porque a mensagem de `teste_fim` já chegava perto de 1 KB.
+- Aceite: 28 testes dos scripts passam; `pio run` sem avisos.
+- Dependências: US-06.
+- Status: done. `b2452f9`
+
+### US-36 Procedimento de troca da bateria
+- Descrição: `procedimento-troca-bateria.md`, com segurança, troca, zerar a memória do contador (hoje por `pio run -t erase`) e conferências. Rascunho, a validar na bancada.
+- Aceite: passos coerentes com `projeto-placa.md` e o firmware.
+- Dependências: US-32.
+- Status: done. `b969942`
+
+### US-37 FAQ da página, da telemetria e da troca de bateria
+- Descrição: seis perguntas novas em `troubleshooting-faq.md`.
+- Aceite: coerentes com o contrato MQTT.
+- Dependências: US-34, US-35, US-36.
+- Status: done. `8ae8e1e`
+
+### US-38 Comando MQTT para zerar o contador de carga
+- Descrição: `zerar_contador` apaga energia, `calibrado` e `capacidade_medida` da NVS e do RTC sem regravar o firmware, para usar na troca da bateria. Hoje só `pio run -t erase`.
+- Aceite: teste da lógica; comando no contrato; procedimento de troca atualizado.
+- Dependências: US-36.
+- Status: todo.
