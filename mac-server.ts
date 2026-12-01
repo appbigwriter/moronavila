@@ -1501,9 +1501,24 @@ function estadoDeRede(dispositivo: { status?: string | null }, morador: { habili
 }
 
 async function montaListaDeRede(lista: ListaDeRede): Promise<string[]> {
-    // Visitantes dependem das tabelas de visita (S-4). Sem elas, ninguem entra
-    // como visitante: lista vazia e valida aqui, e continua terminando em "# fim".
-    if (lista === 'visitantes') return [];
+    // Visitante entra so no dia da visita agendada. Sem as tabelas (migracao 06
+    // nao aplicada), ninguem entra como visitante: lista vazia e valida e termina em "# fim".
+    if (lista === 'visitantes') {
+        const { data: visitas, error: visitasError } = await supabase
+            .from('visits').select('visitor_id').eq('visit_date', hoje()).eq('status', 'agendada');
+        if (visitasError) {
+            if (visitasError.code === '42P01') return [];
+            throw new Error(`visits: ${visitasError.message}`);
+        }
+        const ids = (visitas || []).map((v: any) => v.visitor_id);
+        if (ids.length === 0) return [];
+        const { data: aparelhos, error: aparelhosError } = await supabase
+            .from('devices').select('mac_address').in('visitor_id', ids);
+        if (aparelhosError) throw new Error(`devices: ${aparelhosError.message}`);
+        const macs = new Set<string>();
+        for (const a of aparelhos || []) { const mac = normalizaMac(a.mac_address); if (mac) macs.add(mac); }
+        return Array.from(macs).sort();
+    }
 
     const [devicesResult, residentsResult] = await Promise.all([
         supabase.from('devices').select('resident_id, mac_address, status').limit(5000),
@@ -1814,6 +1829,86 @@ app.post('/api/units/processar-saidas', limitePorIp('processar-saidas', 10, 15 *
         const faltaMigracao = /data_saida/.test(err?.message || '');
         return res.status(faltaMigracao ? 503 : 500).json({ success: false, error: err?.message });
     }
+});
+
+// --- VISITANTES E VISITAS (US-044, US-045, US-046, US-049) ---
+
+function ehPrincipalDaUnidade(morador: any, roomId: string): boolean {
+    return morador?.role === 'Administrador'
+        || (morador?.room_id === roomId && morador?.unit_role === 'principal' && morador?.status === 'Ativo');
+}
+
+function respondeErroDeBanco(res: express.Response, error: { code?: string; message: string }, tabela: string) {
+    if (error.code === '23514') return res.status(409).json({ success: false, error: error.message });
+    if (error.code === '23505') return res.status(409).json({ success: false, error: 'Ja existe um registro para este dia.' });
+    const faltaMigracao = error.code === '42P01' || new RegExp(tabela).test(error.message);
+    return res.status(faltaMigracao ? 503 : 500).json({
+        success: false,
+        error: faltaMigracao ? 'Migracao 20261202_06_visitantes_visitas ainda nao aplicada.' : error.message
+    });
+}
+
+// Principal cadastra o visitante da unidade (maximo 2 ativos, imposto pelo banco)
+app.post('/api/units/:id/visitantes', limitePorIp('visitante', 30, 15 * 60 * 1000), exigeLogin, async (req, res) => {
+    const solicitante = (req as AuthenticatedRequest).authResident;
+    const roomId = String(req.params.id || '');
+    if (!ehPrincipalDaUnidade(solicitante, roomId)) {
+        return res.status(403).json({ success: false, error: 'Somente o morador principal cadastra visitantes.' });
+    }
+    const name = String(req.body?.name || '').trim().slice(0, 120);
+    const document = String(req.body?.document || '').trim().slice(0, 40);
+    const phone = String(req.body?.phone || '').replace(/\D/g, '').slice(0, 15) || null;
+    if (!name || !document) {
+        return res.status(400).json({ success: false, error: 'Nome e documento do visitante sao obrigatorios.' });
+    }
+    const { data, error } = await supabase
+        .from('visitors')
+        .insert({ room_id: roomId, registered_by: solicitante.id, name, document, phone })
+        .select('id, name, status')
+        .single();
+    if (error) return respondeErroDeBanco(res, error, 'visitors');
+    await gravaAuditoria(solicitante.auth_id, 'visitante_cadastrado', 'visitors', data.id, { room_id: roomId });
+    return res.status(201).json({ success: true, visitor: data });
+});
+
+// Agenda a visita de um dia (1 visitante por dia, 2 dias por semana, impostos pelo banco)
+app.post('/api/units/:id/visitas', limitePorIp('visita', 30, 15 * 60 * 1000), exigeLogin, async (req, res) => {
+    const solicitante = (req as AuthenticatedRequest).authResident;
+    const roomId = String(req.params.id || '');
+    if (!ehPrincipalDaUnidade(solicitante, roomId)) {
+        return res.status(403).json({ success: false, error: 'Somente o morador principal agenda visitas.' });
+    }
+    const visitorId = String(req.body?.visitorId || '');
+    const dia = String(req.body?.date || '');
+    if (!visitorId || !/^\d{4}-\d{2}-\d{2}$/.test(dia) || Number.isNaN(Date.parse(dia))) {
+        return res.status(400).json({ success: false, error: 'visitorId e date (AAAA-MM-DD) sao obrigatorios.' });
+    }
+    if (dia < hoje()) {
+        return res.status(400).json({ success: false, error: 'A visita nao pode ser no passado.' });
+    }
+    const { data, error } = await supabase
+        .from('visits')
+        .insert({ visitor_id: visitorId, room_id: roomId, visit_date: dia, created_by: solicitante.id })
+        .select('id, visit_date, status')
+        .single();
+    if (error) return respondeErroDeBanco(res, error, 'visits');
+    await gravaAuditoria(solicitante.auth_id, 'visita_agendada', 'visits', data.id, { room_id: roomId, dia });
+    return res.status(201).json({ success: true, visit: data });
+});
+
+app.delete('/api/units/:id/visitas/:visitId', limitePorIp('visita', 30, 15 * 60 * 1000), exigeLogin, async (req, res) => {
+    const solicitante = (req as AuthenticatedRequest).authResident;
+    const roomId = String(req.params.id || '');
+    if (!ehPrincipalDaUnidade(solicitante, roomId)) {
+        return res.status(403).json({ success: false, error: 'Somente o morador principal cancela visitas.' });
+    }
+    const { data, error } = await supabase
+        .from('visits').update({ status: 'cancelada' })
+        .eq('id', String(req.params.visitId || '')).eq('room_id', roomId).eq('status', 'agendada')
+        .select('id').maybeSingle();
+    if (error) return respondeErroDeBanco(res, error, 'visits');
+    if (!data) return res.status(404).json({ success: false, error: 'Visita agendada nao encontrada.' });
+    return res.json({ success: true });
 });
 
 // --- UTILITÁRIOS ---
