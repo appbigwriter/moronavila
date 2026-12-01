@@ -117,3 +117,23 @@ Base: [PRD.md](PRD.md) e [pendencias.md](pendencias.md) (a numeração entre par
 - Aceite: relatório de revisão sem itens críticos; pastas removidas ou mantidas por decisão registrada.
 - Dependências: US-17.
 - Status: todo.
+
+## S-5 Testes e documentação sem equipamento
+
+### US-19 Testes do adaptador do Frigate e validação de nomes
+- Descrição: servidor HTTP falso local para o adaptador de rostos (listar, adicionar, remover, erros), validação do nome do rosto (sem `/`, `..`, aspas ou quebra de linha) e ajustes por variável (`FRIGATE_ROSTOS_REMOVER_METODO`, `FRIGATE_ROSTOS_CAMPO_ARQUIVO`).
+- Aceite: `pytest` passa; nome perigoso nunca chega ao Frigate nem vira pasta.
+- Dependências: US-02.
+- Status: done. `4cd759b`
+
+### US-20 Teste de ponta a ponta do agente
+- Descrição: mensagem do Frigate, passagem, evento, fila e POST contra servidores falsos do sistema e do gravador, incluindo sistema fora do ar, reinício e duplicado (409).
+- Aceite: `tests/test_ponta_a_ponta.py` passa.
+- Dependências: US-19.
+- Status: done. `9cf6c66`
+
+### US-21 Guia de instalação e solução de problemas
+- Descrição: passo a passo do servidor e tabela de sintomas.
+- Aceite: `docs/guia-instalacao.md` coerente com `docker-compose.yml` e `agente.exemplo.env`.
+- Dependências: US-05.
+- Status: done. `b4434ae`

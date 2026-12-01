@@ -17,7 +17,7 @@ Branch: `iot/acesso-facial-rev-a`. Este projeto não tem placa nem firmware; a r
 
 | Verificação | Resultado |
 |---|---|
-| `pytest` (venv dentro de `agente/`, Python 3.14.3) | 28 passaram, 0 falharam |
+| `pytest` (venv dentro de `agente/`, Python 3.14.3) | 110 passaram, 0 falharam (inclui adaptador do Frigate e ponta a ponta contra servidores HTTP falsos) |
 | Importar `agente.main` e `paho-mqtt` 2.x | sem erro |
 | `docker-compose.yml` e `frigate.config.exemplo.yml` lidos por parser YAML | válidos |
 | `docker build` / `docker compose up` | **não executado** |
@@ -38,3 +38,7 @@ Para rodar os testes: dentro de `agente/`, `py -m venv .venv`, `.venv\Scripts\pi
 ## O que precisa de você ou de bancada
 
 Está em [pendencias.md](pendencias.md). Em resumo: confirmar a API de rostos e o MQTT do Frigate, definir o contrato das rotas no sistema, decidir como ex-residente é tratado (RF-54 contra alerta), prazos de guarda, escolher câmeras e switch, revisar e aplicar a migração, e testar no corredor com luz real.
+
+## Continuação (retomada)
+
+Adaptador do Frigate com testes e validação de nomes (US-19), teste de ponta a ponta do agente (US-20) e [guia de instalação](guia-instalacao.md) (US-21). Continua valendo: nada foi testado contra Frigate, MQTT ou sistema reais.
