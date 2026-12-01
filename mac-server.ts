@@ -353,8 +353,10 @@ async function sendApprovalEmail(toEmail: string, name: string): Promise<{ sent:
     return result;
 }
 
-const ASAAS_API_URL = 'https://sandbox.asaas.com/api/v3';
-const ASAAS_API_KEY = process.env.VITE_ASAAS_API_KEY || '';
+// Ambiente configuravel (padrao: sandbox). A chave so do servidor; o nome com
+// VITE_ fica como reserva ate a limpeza da US-081.
+const ASAAS_API_URL = process.env.ASAAS_API_URL || 'https://sandbox.asaas.com/api/v3';
+const ASAAS_API_KEY = process.env.ASAAS_API_KEY || process.env.VITE_ASAAS_API_KEY || '';
 const ASAAS_WEBHOOK_SECRET = process.env.ASAAS_WEBHOOK_SECRET || '';
 
 app.set('trust proxy', Number(process.env.TRUST_PROXY_HOPS ?? 1));
@@ -1113,6 +1115,110 @@ app.post('/api/rules/accept', exigeLogin, async (req, res) => {
     const result = await registrarAceite(resident.id, req.body?.version, req);
     if (!result.ok) return res.status(400).json({ success: false, error: result.error });
     return res.json({ success: true });
+});
+
+// --- CLIENTE NO ASAAS (US-015) ---
+// Cria o cliente de cobranca do principal da unidade. So roda quando o
+// administrador chama; nada dispara sozinho. Repetir a chamada nao cria
+// segundo cliente: reaproveita o gravado ou o que o Asaas ja tem com a
+// mesma externalReference.
+
+app.post('/api/asaas/customers/sync', limitePorIp('asaas-sync', 30, 15 * 60 * 1000), exigeLogin, exigeAdmin, async (req, res) => {
+    if (!ASAAS_API_KEY) {
+        return res.status(503).json({ success: false, error: 'ASAAS_API_KEY nao configurada no servidor.' });
+    }
+    const residentId = String(req.body?.residentId || '').trim();
+    const dryRun = req.body?.dryRun === true;
+    if (!residentId) {
+        return res.status(400).json({ success: false, error: 'residentId obrigatorio.' });
+    }
+
+    const { data: resident, error: readError } = await supabase
+        .from('residents')
+        .select('id, name, email, cpf, phone, role, status, unit_role, asaas_customer_id')
+        .eq('id', residentId)
+        .maybeSingle();
+    if (readError) {
+        const faltaColuna = /asaas_customer_id/.test(readError.message);
+        return res.status(faltaColuna ? 503 : 500).json({
+            success: false,
+            error: faltaColuna ? 'Migracao 20261202_02_cobranca_base ainda nao aplicada.' : readError.message
+        });
+    }
+    if (!resident) return res.status(404).json({ success: false, error: 'Morador nao encontrado.' });
+    if (resident.role !== 'Morador') {
+        return res.status(400).json({ success: false, error: 'Somente moradores viram clientes de cobranca.' });
+    }
+    if (resident.unit_role !== 'principal') {
+        return res.status(409).json({ success: false, error: 'O cliente de cobranca e o morador principal da unidade.' });
+    }
+    if (resident.asaas_customer_id) {
+        return res.json({ success: true, created: false, customerId: resident.asaas_customer_id });
+    }
+
+    const cpfCnpj = String(resident.cpf || '').replace(/\D/g, '');
+    if (cpfCnpj.length !== 11 && cpfCnpj.length !== 14) {
+        return res.status(400).json({ success: false, error: 'CPF do morador ausente ou invalido.' });
+    }
+    if (!resident.name || !resident.email) {
+        return res.status(400).json({ success: false, error: 'Nome e e-mail do morador sao obrigatorios.' });
+    }
+    const telefone = String(resident.phone || '').replace(/\D/g, '');
+
+    const payload: Record<string, unknown> = {
+        name: resident.name,
+        email: resident.email,
+        cpfCnpj,
+        externalReference: resident.id,
+        // O sistema envia os proprios avisos; o Asaas nao escreve ao morador
+        notificationDisabled: true
+    };
+    if (telefone.length >= 10) payload.mobilePhone = telefone;
+
+    if (dryRun) {
+        return res.json({
+            success: true,
+            dryRun: true,
+            wouldSend: { ...payload, cpfCnpj: `***${cpfCnpj.slice(-4)}` }
+        });
+    }
+
+    try {
+        const headers = { 'Content-Type': 'application/json', 'access_token': ASAAS_API_KEY };
+
+        let customerId: string | null = null;
+        let created = false;
+
+        const busca = await fetch(`${ASAAS_API_URL}/customers?externalReference=${encodeURIComponent(resident.id)}`, { headers });
+        const buscaJson: any = await busca.json().catch(() => ({}));
+        if (!busca.ok) {
+            throw new Error(buscaJson?.errors?.[0]?.description || `Asaas respondeu ${busca.status} na busca do cliente.`);
+        }
+        if (Array.isArray(buscaJson.data) && buscaJson.data[0]?.id) {
+            customerId = String(buscaJson.data[0].id);
+        } else {
+            const resposta = await fetch(`${ASAAS_API_URL}/customers`, { method: 'POST', headers, body: JSON.stringify(payload) });
+            const json: any = await resposta.json().catch(() => ({}));
+            if (!resposta.ok || !json?.id) {
+                throw new Error(json?.errors?.[0]?.description || `Asaas respondeu ${resposta.status} ao criar o cliente.`);
+            }
+            customerId = String(json.id);
+            created = true;
+        }
+
+        // Grava so se ainda estiver vazio: duas chamadas juntas nao sobrescrevem
+        const { error: gravaError } = await supabase
+            .from('residents')
+            .update({ asaas_customer_id: customerId })
+            .eq('id', resident.id)
+            .is('asaas_customer_id', null);
+        if (gravaError) throw new Error(gravaError.message);
+
+        return res.json({ success: true, created, customerId });
+    } catch (err: any) {
+        console.error('Erro ao sincronizar cliente Asaas:', err?.message);
+        return res.status(502).json({ success: false, error: err?.message || 'Falha ao falar com o Asaas.' });
+    }
 });
 
 // --- ENDPOINTS DE PAGAMENTO PIX ---
