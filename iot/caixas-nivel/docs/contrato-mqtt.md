@@ -64,7 +64,7 @@ As bombas não dependem do MQTT. Se o broker ou a rede caírem, a lógica contin
 | `cisterna_a_baixa`, `cisterna_b_baixa` | abaixo de 25% |
 | `sensor_4_20_falha` | transdutor de cisterna fora de 3,6–21 mA |
 | `sem_noticia_cima` | placa de baixo sem mensagem válida da de cima há mais de 10 min (B1 não liga sozinha) |
-| `falha_bomba` | alguma bomba travada em falha (`nao_partiu`, `seco`, `sobrecorrente`) |
+| `falha_bomba` | alguma bomba travada em falha (`nao_partiu`, `seco`, `sobrecorrente`, `tempo_maximo_repetido`: duas paradas seguidas por tempo máximo, sensor de cheia provavelmente travado) |
 | `tempo_maximo` | alguma bomba parou pelo tempo máximo |
 | `troca_reserva` | B3 assumiu a função de B1 ou B2 |
 | `reserva_indisponivel` | bomba em falha e a B3 não pode assumir (configuração `reserva`) |
@@ -96,7 +96,7 @@ O agente consulta `GET /api/iot/comandos` a cada ~30 s e publica no `cmd` da pla
 | `{"cmd":"bomba","bomba":"B1","acao":"liga","minutos":10}` | liga manualmente por até `minutos` (limitado ao tempo máximo da bomba), com as mesmas proteções. Recusado (`recusado_protecao` ou `recusado_intervalo`) se a origem estiver baixa ou se a bomba desligou há menos de 5 min. Na B1 o comando manual funciona mesmo sem notícia da placa de cima, mas só pelo tempo pedido |
 | `{"cmd":"bomba","bomba":"B1","acao":"desliga"}` | desliga e mantém desligada (relé de bloqueio acionado) até `auto` |
 | `{"cmd":"bomba","bomba":"B1","acao":"auto"}` | volta ao automático |
-| `{"cmd":"reset_falha","bomba":"B1"}` | libera bomba travada por `nao_partiu`, `seco` ou `sobrecorrente`, depois de conferida no local |
+| `{"cmd":"reset_falha","bomba":"B1"}` | libera bomba travada por `nao_partiu`, `seco`, `sobrecorrente` ou `tempo_maximo_repetido`, depois de conferida no local |
 | `{"cmd":"publicar"}` | telemetria imediata |
 | `{"cmd":"reiniciar"}` | reinicia a placa (relés soltam durante o reinício) |
 | `{"cmd":"config","valores":{"chave":"valor"}}` | grava configuração na NVS e reinicia. Chaves como na página local (`papel`, `mapa`, `canal`, `b1_tempo_max_min`, `b4_i_parada`, `reserva`...). Recomendado só para o administrador |

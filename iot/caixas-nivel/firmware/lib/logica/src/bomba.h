@@ -6,7 +6,7 @@ namespace cn {
 
 enum class Modo : uint8_t { Auto, ManualLiga, ManualDesliga };
 
-enum class Falha : uint8_t { Nenhuma, NaoPartiu, Seco, Sobrecorrente };
+enum class Falha : uint8_t { Nenhuma, NaoPartiu, Seco, Sobrecorrente, TempoMaximoRepetido };
 
 // Motivo da ultima mudanca (vai para iot_bomba_eventos.motivo)
 enum class Motivo : uint8_t {
@@ -35,6 +35,7 @@ struct ConfigBomba {
   float i_max_a = 0.0f;       // acima disto por t_anomalia: travada/sobrecarga (0 = desativado)
   uint32_t t_partida_ms = 5000;   // tempo para a corrente aparecer depois do comando
   uint32_t t_anomalia_ms = 10000; // persistencia de corrente fora da faixa
+  uint8_t max_paradas_tempo = 2;  // paradas seguidas por tempo maximo ate travar em falha (0 = desativado)
 };
 
 // O que o controle da placa informa a cada passo
@@ -95,6 +96,7 @@ class Bomba {
   uint32_t _anomalia_desde = 0;
   bool _em_anomalia = false;
   uint32_t _eventos = 0, _ultima_duracao = 0;
+  uint8_t _tmax_seguidas = 0;  // paradas por tempo maximo sem outra parada no meio
   float _soma_corr = 0;
   uint32_t _n_corr = 0;
 };

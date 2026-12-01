@@ -8,6 +8,7 @@ void Bomba::iniciar(uint32_t agora) {
   _ligada = false;
   _desligou_em = agora;
   _modo = Modo::Auto;
+  _tmax_seguidas = 0;
 }
 
 void Bomba::liga(uint32_t agora, Motivo m) {
@@ -25,6 +26,7 @@ void Bomba::desliga(uint32_t agora, Motivo m) {
   _desligou_em = agora;
   _ultima_duracao = agora - _ligou_em;
   _motivo = m;
+  _tmax_seguidas = m == Motivo::TempoMaximo ? _tmax_seguidas + 1 : 0;
   if (_modo == Modo::ManualLiga) _modo = Modo::Auto;
   _eventos++;
 }
@@ -41,7 +43,10 @@ void Bomba::comandoDesliga() { _modo = Modo::ManualDesliga; }
 
 void Bomba::comandoAuto() { _modo = Modo::Auto; }
 
-void Bomba::resetarFalha() { _falha = Falha::Nenhuma; }
+void Bomba::resetarFalha() {
+  _falha = Falha::Nenhuma;
+  _tmax_seguidas = 0;
+}
 
 Saida Bomba::passo(const Condicoes& c, uint32_t agora) {
   Saida s;
@@ -65,6 +70,12 @@ Saida Bomba::passo(const Condicoes& c, uint32_t agora) {
       desliga(agora, Motivo::SemPermissao);
     } else if (t >= _cfg.tempo_max_ms) {
       desliga(agora, Motivo::TempoMaximo);
+      // Sensor de cheia travado: religar sem parar transborda. Trava ate reset do administrador.
+      if (_cfg.max_paradas_tempo > 0 && _tmax_seguidas >= _cfg.max_paradas_tempo) {
+        _falha = Falha::TempoMaximoRepetido;
+        s.bloqueia = true;
+        return s;
+      }
     } else if (c.deve_parar) {
       desliga(agora, Motivo::Concluido);
     } else if (manual && (int32_t)(agora - _manual_fim) >= 0) {
@@ -152,6 +163,7 @@ const char* nomeFalha(Falha f) {
     case Falha::NaoPartiu: return "nao_partiu";
     case Falha::Seco: return "seco";
     case Falha::Sobrecorrente: return "sobrecorrente";
+    case Falha::TempoMaximoRepetido: return "tempo_maximo_repetido";
   }
   return "?";
 }

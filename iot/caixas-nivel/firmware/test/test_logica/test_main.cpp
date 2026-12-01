@@ -162,6 +162,44 @@ void test_b4_tempo_maximo_30min() {
   TEST_ASSERT_TRUE(c.alertas() & A_TEMPO_MAXIMO);
 }
 
+void test_b4_duas_paradas_por_tempo_maximo_travam() {
+  ControleCima c = novoCima();
+  EntradasCima e = cimaNormal();
+  e.agua30[0] = false;  // sensor de cheia travado: nunca fica cheia
+  e.corrente_b4 = 4.0f;
+  c.passo(e, 10 * MIN);
+  TEST_ASSERT_TRUE(c.passo(e, 25 * MIN).liga);
+  TEST_ASSERT_FALSE(c.passo(e, 55 * MIN).liga);  // 1a parada por tempo maximo
+  TEST_ASSERT_ENUM(Falha::Nenhuma, c.b4.falha());
+  TEST_ASSERT_TRUE(c.passo(e, 60 * MIN).liga);   // religa apos o intervalo
+  TEST_ASSERT_FALSE(c.passo(e, 90 * MIN).liga);  // 2a parada seguida
+  TEST_ASSERT_ENUM(Falha::TempoMaximoRepetido, c.b4.falha());
+  TEST_ASSERT_TRUE(c.alertas() & A_FALHA_BOMBA);
+  TEST_ASSERT_TRUE(c.alertas() & A_TEMPO_MAXIMO);
+  TEST_ASSERT_FALSE(c.passo(e, 200 * MIN).liga);  // nao religa sozinha
+  c.b4.resetarFalha();
+  TEST_ASSERT_TRUE(c.passo(e, 201 * MIN).liga);
+}
+
+void test_b4_parada_normal_zera_contagem_de_tempo_maximo() {
+  ControleCima c = novoCima();
+  EntradasCima e = cimaNormal();
+  e.agua30[0] = false;
+  e.corrente_b4 = 4.0f;
+  c.passo(e, 10 * MIN);
+  TEST_ASSERT_TRUE(c.passo(e, 25 * MIN).liga);
+  TEST_ASSERT_FALSE(c.passo(e, 55 * MIN).liga);  // tempo maximo
+  TEST_ASSERT_TRUE(c.passo(e, 60 * MIN).liga);
+  for (int i = 0; i < N_CAIXAS; i++) e.agua30[i] = e.agua90[i] = true;  // enche de verdade
+  TEST_ASSERT_FALSE(c.passo(e, 65 * MIN).liga);
+  TEST_ASSERT_ENUM(Motivo::Concluido, c.b4.ultimoMotivo());
+  for (int i = 0; i < N_CAIXAS; i++) e.agua30[i] = e.agua90[i] = false;
+  c.passo(e, 70 * MIN);
+  TEST_ASSERT_TRUE(c.passo(e, 90 * MIN).liga);
+  TEST_ASSERT_FALSE(c.passo(e, 120 * MIN).liga);  // tempo maximo de novo, mas e a 1a seguida
+  TEST_ASSERT_ENUM(Falha::Nenhuma, c.b4.falha());
+}
+
 void test_b4_intervalo_minimo_5min() {
   ControleCima c = novoCima();
   EntradasCima e = cimaNormal();
@@ -725,6 +763,8 @@ int main(int, char**) {
   RUN_TEST(test_b4_desliga_quando_todas_cheias);
   RUN_TEST(test_b4_desliga_quando_r_cai_abaixo_15);
   RUN_TEST(test_b4_tempo_maximo_30min);
+  RUN_TEST(test_b4_duas_paradas_por_tempo_maximo_travam);
+  RUN_TEST(test_b4_parada_normal_zera_contagem_de_tempo_maximo);
   RUN_TEST(test_b4_intervalo_minimo_5min);
   RUN_TEST(test_b4_nao_liga_logo_apos_boot);
   RUN_TEST(test_b4_pressostato_desliga);
