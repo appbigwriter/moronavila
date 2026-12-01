@@ -52,13 +52,13 @@ Base: [PRD.md](PRD.md) e [pendencias.md](pendencias.md) (a numeração entre par
 - Descrição: conferir largura das trilhas de 5 V e 3,3 V, par USB e RS485; preencher LCSC (só 5 confirmados) (itens 11 e 12).
 - Aceite: BOM com código em todas as linhas; revisão registrada.
 - Dependências: US-07.
-- Status: todo (só se a placa voltar a valer).
+- Status: blocked (placa alternativa só vale se o Alpha-705 falhar; precisa de consulta ao LCSC e Freerouting).
 
 ### US-09 Isolação do HLK-PM01 e caixa DIN
 - Descrição: conferir folgas com a norma para 220 V e as dimensões da caixa de 4 módulos (itens 3 e 4).
 - Aceite: folgas e contorno conferidos.
 - Dependências: US-07.
-- Status: todo (só se a placa voltar a valer).
+- Status: blocked (placa alternativa e conferência de norma com profissional).
 
 ## S-3 Firmware e serviço
 
@@ -78,13 +78,13 @@ Base: [PRD.md](PRD.md) e [pendencias.md](pendencias.md) (a numeração entre par
 - Descrição: instalar g++ (MinGW ou Linux) e rodar `pio test -e native` (item 14).
 - Aceite: testes nativos rodam e passam.
 - Dependências: US-10.
-- Status: todo (só se a placa voltar a valer).
+- Status: blocked (sem g++ no PC; instalar exige baixar o MinGW-w64, que não foi autorizado).
 
 ### US-13 Ajustes do firmware antes de instalar a placa
 - Descrição: senha do AP de configuração (16), servidor de hora na VLAN 40 (17), OTA (19), uso da biblioteca comum (15).
 - Aceite: decisões registradas e aplicadas.
 - Dependências: US-10.
-- Status: todo (só se a placa voltar a valer).
+- Status: blocked (senha do AP, servidor de hora e OTA são decisões; placa alternativa).
 
 ## S-4 Integração e migração
 
@@ -110,25 +110,25 @@ Base: [PRD.md](PRD.md) e [pendencias.md](pendencias.md) (a numeração entre par
 - Descrição: escolher entre parear com internet temporária (A) e SSID separado (B); IP fixo por disjuntor; Wi-Fi no quadro.
 - Aceite: decisão registrada em `rede-tuya.md`; DHCP e lista de MAC configurados.
 - Dependências: US-21.
-- Status: todo.
+- Status: blocked (decisão de rede do usuário).
 
 ### US-18 Aplicar a migration e criar dados de apoio
 - Descrição: aplicar em banco de teste e depois no Supabase; criar data de saída do residente (21), definir troca de principal (22), taxa de limpeza (23), agendar `mv_fechar_mes()` (26).
 - Aceite: migration aplicada sem conflito; fechamento rodando no agendamento.
 - Dependências: fase 1 do banco (`mv_is_admin()`).
-- Status: todo.
+- Status: blocked (aplicar migration é proibido nesta rodada; depende da fase 1 do banco).
 
 ### US-19 Agente local e rota de ingestão
 - Descrição: agente que assina `moronavila/energia/+/telemetria` e rota `POST /api/iot/leituras` (esboço em `integracao.md`); alerta de placa sem contato por mais de 1 hora.
 - Aceite: leitura publicada pelo serviço aparece em `iot_readings`; reenvio não duplica.
 - Dependências: US-11, US-18.
-- Status: todo (a parte local está na US-26; falta a rota na VPS e o banco).
+- Status: todo (a parte local ampliada está na US-28; falta a rota na VPS e o banco, que dependem da US-18).
 
 ### US-20 Telas do residente e do administrador
 - Descrição: telas React de energia e água e revisão da prévia de fatura (item 27); `iot_consumo_diario` ou gráfico direto de `iot_readings` (25).
 - Aceite: residente vê o consumo da unidade; administrador revisa a prévia.
 - Dependências: US-18, US-19.
-- Status: todo.
+- Status: todo (views SQL de apoio na US-29; as telas React dependem da US-18 e da US-19).
 
 ### US-26 Núcleo do agente de ingestão (lógica e fila)
 - Descrição: `iot/infra/agente-ingestao/`, compartilhado com o projeto de água: converte telemetria, estado e alerta para o formato da rota, fila em disco, alerta de placa sem contato por mais de 1 hora, envio HTTP. Parte local da US-19.
@@ -160,28 +160,40 @@ Base: [PRD.md](PRD.md) e [pendencias.md](pendencias.md) (a numeração entre par
 - Descrição: comprar 1 aparelho; conferir precisão do kWh, leitura local e DPs com a escala de cada um, tipo do DP de energia (total ou incremento), comportamento sem internet por alguns dias, acumulado após queda de energia, proteções em 127 V e sinal no quadro.
 - Aceite: os 5 critérios de bancada de `requisitos.md` marcados; DPs preenchidos em `config.exemplo.toml`.
 - Dependências: nenhuma.
-- Status: todo.
+- Status: blocked (bancada com aparelho real; roteiro em `procedimentos.md`).
 
 ### US-22 Levantamento de circuitos (A6, A8)
 - Descrição: contar circuitos por quarto (1 ou 2) e nas áreas compartilhadas (1 a 3); definir o agrupamento no MQTT; conferir a coordenação com os disjuntores existentes com um eletricista.
 - Aceite: lista de circuitos por unidade registrada.
 - Dependências: nenhuma.
-- Status: todo.
+- Status: blocked (levantamento no local com eletricista).
 
 ### US-23 Chuveiro em 220 V bifásico (A5)
 - Descrição: se algum circuito for 220 V bifásico, escolher outro medidor ou voltar à placa própria.
 - Aceite: decisão por circuito registrada.
 - Dependências: US-22.
-- Status: todo.
+- Status: blocked (depende da US-22).
 
 ### US-24 Instalar e comissionar os disjuntores
 - Descrição: comprar os demais, instalar no quadro, ajustar proteções para 127 V, parear, gravar chaves no `config.toml` (fora do git).
 - Aceite: todos os circuitos publicam telemetria no MQTT.
 - Dependências: US-17, US-21, US-22.
-- Status: todo.
+- Status: blocked (compra e instalação).
 
 ### US-25 Revisão independente (28)
 - Descrição: revisão separada de cada etapa, que o roteiro previa e não houve.
 - Aceite: relatório de revisão sem itens críticos abertos.
 - Dependências: US-19.
-- Status: todo.
+- Status: blocked (revisão independente tem de ser feita por outro agente, e depende da US-19).
+
+### US-30 Procedimentos: conferência do kWh, troca de aparelho e perguntas do instalador
+- Descrição: `procedimentos.md`, só com o que já estava documentado.
+- Aceite: documento escrito; itens de bancada marcados "a confirmar".
+- Dependências: US-27.
+- Status: done. `SHA_US30`
+
+### US-31 Revisão do firmware da placa alternativa com `-Wall -Wextra`
+- Descrição: `pio run` com `PLATFORMIO_BUILD_FLAGS="-Wall -Wextra"` (alcança as bibliotecas locais) e `build_src_flags` no `platformio.ini` para o `src/`.
+- Aceite: zero avisos; uso de memória registrado.
+- Dependências: US-10.
+- Status: done. 0 avisos; RAM 12,0 %, flash 83,1 % da partição de aplicação (1,25 MB), margem curta para o OTA. `SHA_US31`
