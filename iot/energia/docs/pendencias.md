@@ -65,3 +65,5 @@ A8. **Agrupamento no MQTT.** O serviço publica por "medidor" (um id por quadro 
 26. **Agendamento.** `mv_fechar_mes()` não foi agendada; o comando do pg_cron está comentado na migração (dia 1, 03:15 UTC).
 27. **Telas React** do residente e do administrador (roteiro, energia e água): não foram feitas nesta rodada.
 28. **Revisão independente.** O roteiro pede um revisor separado ao fim de cada etapa; não houve nesta execução.
+29. **Agente de ingestão: formato dos corpos e da rota.** `iot/infra/agente-ingestao/` envia três corpos em `/api/iot/leituras` (com `leituras`, `estado` ou `alerta`) e um em `/api/iot/sem-contato`. A rota na VPS precisa ser escrita de acordo, e o nome das rotas e o uso de `Authorization: Bearer` no lugar do cabeçalho citado em `integracao.md` precisam ser confirmados. O tópico `cmd` (comandos) ainda não é tratado pelo agente.
+30. **Códigos LCSC** da BOM da placa própria (itens 11 e 12): continuam por preencher; exigem consulta na rede, que esta rodada não fez.

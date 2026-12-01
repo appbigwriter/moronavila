@@ -122,13 +122,25 @@ Base: [PRD.md](PRD.md) e [pendencias.md](pendencias.md) (a numeração entre par
 - Descrição: agente que assina `moronavila/energia/+/telemetria` e rota `POST /api/iot/leituras` (esboço em `integracao.md`); alerta de placa sem contato por mais de 1 hora.
 - Aceite: leitura publicada pelo serviço aparece em `iot_readings`; reenvio não duplica.
 - Dependências: US-11, US-18.
-- Status: todo.
+- Status: todo (a parte local está na US-26; falta a rota na VPS e o banco).
 
 ### US-20 Telas do residente e do administrador
 - Descrição: telas React de energia e água e revisão da prévia de fatura (item 27); `iot_consumo_diario` ou gráfico direto de `iot_readings` (25).
 - Aceite: residente vê o consumo da unidade; administrador revisa a prévia.
 - Dependências: US-18, US-19.
 - Status: todo.
+
+### US-26 Núcleo do agente de ingestão (lógica e fila)
+- Descrição: `iot/infra/agente-ingestao/`, compartilhado com o projeto de água: converte telemetria, estado e alerta para o formato da rota, fila em disco, alerta de placa sem contato por mais de 1 hora, envio HTTP. Parte local da US-19.
+- Aceite: 15 testes `pytest` passam. Rota na VPS e gravação em banco continuam na US-19.
+- Dependências: nenhuma.
+- Status: done. `014e9eb`
+
+### US-27 Guia de instalação e solução de problemas
+- Descrição: `guia-instalacao.md`, roteiro por aparelho e tabela de sintomas, só com o que já estava documentado.
+- Aceite: guia escrito; itens de bancada marcados "a confirmar".
+- Dependências: nenhuma.
+- Status: done. `d86c31c`
 
 ## S-5 Pendências e bancada
 

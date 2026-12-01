@@ -65,3 +65,9 @@ Teste no Postgres descartável (novembro/2026): quarto com 150,030 kWh (leitura 
 ## O que precisa de decisão do usuário
 
 Disjuntor Aitek: pendências A1 (teste de bancada), A2 (DPs), A3 (rede e chaves locais) e A6 (levantamento dos circuitos). Banco: 21, 22 e 23. Placa própria, se voltar a ser usada: 3, 4, 11, 12, 14, 16 e 17.
+
+## Rodada de 01/12/2026 (autônoma, sem bancada)
+
+- `../../infra/agente-ingestao/` (US-26, `014e9eb`): núcleo do agente local de ingestão, compartilhado com a água. Converte telemetria, estado e alerta no formato da rota `POST /api/iot/leituras`, guarda em disco quando a VPS está fora, avisa placa sem contato por mais de 1 hora. 15 testes `pytest` passam. Não foi rodado contra broker nem VPS, e a rota e o banco ainda não existem: a US-19 continua `todo`.
+- `guia-instalacao.md` (US-27, `d86c31c`): roteiro por aparelho e tabela de sintomas, só com o que já estava documentado. Itens de bancada marcados "a confirmar".
+- Não feito, por depender de decisão, bancada ou aplicação em banco: US-17, US-18, US-20 a US-25. As stories da placa própria (US-08, US-09, US-12, US-13) só valem se o Alpha-705 não servir.
