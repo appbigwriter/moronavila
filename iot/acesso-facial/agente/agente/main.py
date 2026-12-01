@@ -64,11 +64,16 @@ def main() -> None:
     prefixo = _env("FRIGATE_MQTT_PREFIXO", "frigate")
 
     def ao_receber(_c, _u, msg) -> None:
-        d = deteccao_de_mensagem(msg.payload, mapa)
-        if d is not None:
-            with trava:
-                passagens = rastreador.registrar(d)
-            emitir(passagens)
+        # Exceção aqui derrubaria a thread de rede do MQTT e o agente ficaria
+        # mudo sem sair do processo: registra e segue com a próxima mensagem.
+        try:
+            d = deteccao_de_mensagem(msg.payload, mapa)
+            if d is not None:
+                with trava:
+                    passagens = rastreador.registrar(d)
+                emitir(passagens)
+        except Exception:
+            log.exception("mensagem do Frigate ignorada (%s)", getattr(msg, "topic", "?"))
 
     cli = mqtt.Client(mqtt.CallbackAPIVersion.VERSION2, client_id="agente-acesso-facial",
                       clean_session=False)
@@ -89,10 +94,13 @@ def main() -> None:
             except Exception:
                 log.exception("sincronização falhou; tenta de novo em 30 s")
                 ultimo_sync = agora - intervalo + 30
-        with trava:
-            prontos = rastreador.descarregar(datetime.now(timezone.utc))
-        emitir(prontos)
-        fila.esvaziar(sistema.enviar_evento)
+        try:
+            with trava:
+                prontos = rastreador.descarregar(datetime.now(timezone.utc))
+            emitir(prontos)
+            fila.esvaziar(sistema.enviar_evento)
+        except Exception:
+            log.exception("ciclo de envio falhou; tenta de novo em 5 s")
         time.sleep(5)
 
 

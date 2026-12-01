@@ -96,4 +96,8 @@ class Rastreador:
                     self._fechado_ate[chave] = d.ts + self.janela
             if slots["primeira"] is None and slots["confirma"] is None:
                 del self._slots[chave]
+        # Esquece quem já saiu do período de esfriamento há mais de uma janela
+        # (sem isso o dicionário cresce para sempre num serviço que roda meses).
+        for chave in [c for c, fim in self._fechado_ate.items() if agora - fim > self.janela]:
+            del self._fechado_ate[chave]
         return saida
