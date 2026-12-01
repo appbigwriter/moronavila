@@ -386,6 +386,240 @@ void test_alerta_bateria_baixa_com_histerese() {
   TEST_ASSERT_TRUE(a.atual().trocar_celulas);
 }
 
+// ------------------------------------------------------------ casos de borda
+void test_percentual_por_tensao_extremos_e_monotonia() {
+  TEST_ASSERT_EQUAL_FLOAT(0.0f, ContadorCarga::percentualPorTensao(9.0f));
+  TEST_ASSERT_EQUAL_FLOAT(0.0f, ContadorCarga::percentualPorTensao(10.0f));
+  TEST_ASSERT_FLOAT_WITHIN(0.01f, 10.0f, ContadorCarga::percentualPorTensao(11.6f));
+  TEST_ASSERT_FLOAT_WITHIN(0.01f, 100.0f, ContadorCarga::percentualPorTensao(13.6f));
+  TEST_ASSERT_EQUAL_FLOAT(100.0f, ContadorCarga::percentualPorTensao(16.0f));
+  float anterior = -1.0f;
+  for (float v = 9.0f; v <= 14.5f; v += 0.05f) {  // nunca decresce com a tensao
+    float p = ContadorCarga::percentualPorTensao(v);
+    TEST_ASSERT_TRUE(p >= anterior);
+    TEST_ASSERT_TRUE(p >= 0.0f && p <= 100.0f);
+    anterior = p;
+  }
+}
+
+void test_contador_ignora_dt_invalido() {
+  ContadorCarga c;
+  c.iniciar(20.0f, true);
+  TEST_ASSERT_FALSE(c.atualizar(12.8f, -1.0f, 0.0f, false));
+  TEST_ASSERT_FALSE(c.atualizar(12.8f, -1.0f, -5.0f, false));
+  TEST_ASSERT_EQUAL_FLOAT(20.0f, c.energiaWh());
+  TEST_ASSERT_EQUAL_FLOAT(0.0f, c.whDescarregados());
+}
+
+void test_contador_iniciar_limita_energia_ao_pacote() {
+  ContadorCarga c;
+  c.iniciar(500.0f, true);
+  TEST_ASSERT_EQUAL_FLOAT(38.4f, c.energiaWh());
+  c.iniciar(-3.0f, true);
+  TEST_ASSERT_EQUAL_FLOAT(0.0f, c.energiaWh());
+}
+
+void test_fim_de_carga_nos_limites_de_tensao_e_corrente() {
+  // Exatamente v_cheia (14,0 V) e abaixo de C/10 vale; 13,99 V ou 0,10 A nao.
+  ContadorCarga a;
+  a.iniciar(30.0f, false);
+  bool recal = false;
+  for (int s = 0; s < 61 && !recal; s++) recal = a.atualizar(14.0f, 0.099f, 1.0f, true);
+  TEST_ASSERT_TRUE(recal);
+  ContadorCarga b;
+  b.iniciar(30.0f, false);
+  for (int s = 0; s < 300; s++) TEST_ASSERT_FALSE(b.atualizar(13.99f, 0.05f, 1.0f, true));
+  ContadorCarga c;
+  c.iniciar(30.0f, false);
+  for (int s = 0; s < 300; s++) TEST_ASSERT_FALSE(c.atualizar(14.0f, 0.10f, 1.0f, true));
+}
+
+void test_corte_com_capacidade_medida_nao_passa_da_nominal_por_muito() {
+  // Medicao de 100 % ate o corte com 80 % da capacidade util entregue
+  ContadorCarga c;
+  c.iniciar(38.4f, true);
+  c.recalibrarCheio();
+  const float util = 38.4f * 0.9f;  // o pacote entregaria isto ate o corte
+  for (int s = 0; s < 3600; s++) c.atualizar(12.8f, -(util * 0.8f) / 12.8f, 1.0f, false);
+  c.registrarCorte();
+  TEST_ASSERT_FLOAT_WITHIN(0.2f, util * 0.8f / 0.9f, c.capacidadeMedidaWh());
+  TEST_ASSERT_FLOAT_WITHIN(0.01f, 3.84f, c.energiaWh());  // volta para a reserva de 10 %
+}
+
+void test_media_potencia_limpar_e_virada_da_janela() {
+  MediaPotencia m;
+  TEST_ASSERT_EQUAL_FLOAT(0.0f, m.media());
+  for (int i = 0; i < 10 * 30; i++) m.adicionar(5.0f);
+  TEST_ASSERT_EQUAL_UINT32(300, (uint32_t)m.amostras());
+  for (int i = 0; i < 10 * 30; i++) m.adicionar(15.0f);  // troca a janela inteira
+  TEST_ASSERT_FLOAT_WITHIN(0.01f, 15.0f, m.media());
+  TEST_ASSERT_EQUAL_UINT32(300, (uint32_t)m.amostras());  // nunca passa de 5 min
+  m.limpar();
+  TEST_ASSERT_EQUAL_FLOAT(0.0f, m.media());
+  TEST_ASSERT_EQUAL_UINT32(0, (uint32_t)m.amostras());
+}
+
+void test_autonomia_limites() {
+  TEST_ASSERT_EQUAL_INT(-1, autonomiaMinutos(30.0f, 3.84f, 0.19f));  // carga pequena demais
+  TEST_ASSERT_TRUE(autonomiaMinutos(30.0f, 3.84f, 0.2f) > 0);         // 0,2 W ja estima
+  TEST_ASSERT_EQUAL_INT(0, autonomiaMinutos(3.0f, 3.84f, 10.0f));     // abaixo da reserva
+  TEST_ASSERT_EQUAL_INT(0, autonomiaMinutos(3.84f, 3.84f, 10.0f));
+  TEST_ASSERT_EQUAL_INT(60, autonomiaMinutos(13.84f, 3.84f, 10.0f));  // 10 Wh a 10 W = 1 h
+}
+
+void test_detector_de_rede_fronteiras() {
+  DetectorRede d;
+  d.iniciar(true);
+  TEST_ASSERT_EQUAL_INT((int)Evento::Nenhum, (int)d.atualizar(12.0f, 1.0f));   // 12,0 V ainda e rede
+  TEST_ASSERT_TRUE(d.presente());
+  TEST_ASSERT_EQUAL_INT((int)Evento::Queda, (int)d.atualizar(11.99f, 1.0f));  // abaixo: queda imediata
+  TEST_ASSERT_FALSE(d.presente());
+  // Entre 12 e 13 V nao volta e zera o tempo de confirmacao
+  d.atualizar(13.0f, 1.5f);
+  d.atualizar(12.9f, 1.0f);
+  TEST_ASSERT_EQUAL_INT((int)Evento::Nenhum, (int)d.atualizar(13.0f, 1.5f));  // so 1,5 s depois do zeramento
+  TEST_ASSERT_FALSE(d.presente());
+  TEST_ASSERT_EQUAL_INT((int)Evento::Volta, (int)d.atualizar(13.0f, 0.5f));   // 2,0 s: volta
+  TEST_ASSERT_TRUE(d.presente());
+}
+
+void test_chave_corta_exatamente_em_11v6_e_nao_acima() {
+  ChaveSaida c;
+  for (int s = 0; s < 100; s++) TEST_ASSERT_EQUAL_INT((int)Evento::Nenhum, (int)c.atualizar(11.61f, false, 1.0f));
+  TEST_ASSERT_TRUE(c.ligada());
+  Evento e = Evento::Nenhum;
+  for (int s = 0; s < 5; s++) e = c.atualizar(11.6f, false, 1.0f);  // 11,6 V por 5 s
+  TEST_ASSERT_EQUAL_INT((int)Evento::Corte, (int)e);
+  TEST_ASSERT_FALSE(c.ligada());
+}
+
+void test_chave_corte_so_conta_o_tempo_continuo() {
+  ChaveSaida c;
+  for (int rodada = 0; rodada < 10; rodada++) {
+    c.atualizar(11.5f, false, 4.0f);   // 4 s abaixo
+    c.atualizar(11.7f, false, 1.0f);   // volta: zera
+  }
+  TEST_ASSERT_TRUE(c.ligada());
+}
+
+void test_chave_religa_exatamente_em_12v8_e_so_com_rede() {
+  ChaveSaida c;
+  c.restaurar(true);
+  TEST_ASSERT_EQUAL_INT((int)Evento::Nenhum, (int)c.atualizar(12.79f, true, 1.0f));
+  TEST_ASSERT_EQUAL_INT((int)Evento::Nenhum, (int)c.atualizar(13.5f, false, 1.0f));  // sem rede nao religa
+  TEST_ASSERT_FALSE(c.ligada());
+  TEST_ASSERT_EQUAL_INT((int)Evento::Religamento, (int)c.atualizar(12.8f, true, 1.0f));
+  TEST_ASSERT_TRUE(c.ligada());
+}
+
+void test_temperatura_fronteiras_e_histerese() {
+  ControleTemperatura t;
+  TEST_ASSERT_FALSE(t.atualizar(1.9f));   // dentro de 0 a 45, mas sem a histerese de 2 graus
+  TEST_ASSERT_TRUE(t.atualizar(2.0f));    // 0 + 2
+  TEST_ASSERT_TRUE(t.atualizar(0.0f));    // ja liberada: so bloqueia abaixo de 0
+  TEST_ASSERT_FALSE(t.atualizar(-0.1f));
+  TEST_ASSERT_FALSE(t.atualizar(1.9f));   // precisa subir ate 2 para liberar de novo
+  TEST_ASSERT_TRUE(t.atualizar(43.0f));   // 45 - 2
+  TEST_ASSERT_TRUE(t.atualizar(45.0f));
+  TEST_ASSERT_FALSE(t.atualizar(45.1f));
+  TEST_ASSERT_FALSE(t.atualizar(43.1f));  // acima de 43 nao libera de novo
+  TEST_ASSERT_TRUE(t.atualizar(43.0f));
+}
+
+void test_temperatura_limites_do_sensor() {
+  ControleTemperatura t;
+  TEST_ASSERT_FALSE(t.atualizar(-30.0f));   // exatamente o minimo e invalido (estrito)
+  TEST_ASSERT_FALSE(t.sensorValido());
+  t.atualizar(25.0f);
+  TEST_ASSERT_TRUE(t.sensorValido());
+  t.atualizar(100.0f);
+  TEST_ASSERT_FALSE(t.sensorValido());
+  t.atualizar(NAN);
+  TEST_ASSERT_FALSE(t.sensorValido());
+  TEST_ASSERT_FALSE(t.cargaPermitida());
+  TEST_ASSERT_FALSE(t.alertaQuente());
+}
+
+void test_ntc_aberto_curto_e_monotonia() {
+  TEST_ASSERT_TRUE(isnan(temperaturaNtc(10.0f)));     // em curto
+  TEST_ASSERT_TRUE(isnan(temperaturaNtc(2500.0f)));   // aberto (acima de 2450 mV)
+  TEST_ASSERT_TRUE(isnan(temperaturaNtc(3300.0f)));   // sem divisao
+  float anterior = 1000.0f;
+  for (float mv = 100.0f; mv <= 2400.0f; mv += 100.0f) {  // mais tensao no NTC = mais frio
+    float t = temperaturaNtc(mv);
+    TEST_ASSERT_FALSE(isnan(t));
+    TEST_ASSERT_TRUE(t < anterior);
+    anterior = t;
+  }
+}
+
+void test_teste_autonomia_fronteiras_do_inicio() {
+  TesteAutonomia t;
+  TEST_ASSERT_EQUAL_STRING("bateria_insuficiente", t.iniciar(600, true, 13.0f, 79.9f));
+  TEST_ASSERT_EQUAL_STRING("", t.iniciar(600, true, 13.0f, 80.0f));  // 80 % exato inicia
+  t.cancelar();
+  TEST_ASSERT_EQUAL_STRING("duracao_invalida", t.iniciar(0, true, 13.0f, 100.0f));
+  TEST_ASSERT_EQUAL_STRING("duracao_invalida", t.iniciar(4UL * 3600UL + 1, true, 13.0f, 100.0f));
+  TEST_ASSERT_EQUAL_STRING("", t.iniciar(4UL * 3600UL, true, 13.0f, 100.0f));  // 4 h exatas
+  TEST_ASSERT_EQUAL_STRING("teste_em_andamento", t.iniciar(600, true, 13.0f, 100.0f));
+  t.cancelar();
+  TEST_ASSERT_EQUAL_STRING("sem_rede", t.iniciar(600, false, 13.0f, 100.0f));
+}
+
+void test_teste_autonomia_curto_nao_e_valido() {
+  TesteAutonomia t;
+  t.iniciar(30, true, 13.2f, 100.0f);
+  bool fim = false;
+  for (int s = 0; s < 40 && !fim; s++) fim = t.atualizar(1.0f, 13.1f, -1.0f, 99.0f, true, 10.0f);
+  TEST_ASSERT_TRUE(fim);
+  TEST_ASSERT_EQUAL_STRING("concluido", t.resultado().motivo_fim);
+  TEST_ASSERT_FALSE(t.resultado().valido);  // 30 s e menos que o minimo de 1 min
+}
+
+void test_teste_autonomia_para_no_limite_de_tensao_e_carga() {
+  TesteAutonomia a;
+  a.iniciar(3600, true, 13.2f, 100.0f);
+  TEST_ASSERT_FALSE(a.atualizar(1.0f, 12.41f, -1.0f, 90.0f, true, 10.0f));
+  TEST_ASSERT_TRUE(a.atualizar(1.0f, 12.4f, -1.0f, 90.0f, true, 10.0f));  // 12,4 V exato para
+  TEST_ASSERT_EQUAL_STRING("tensao_minima", a.resultado().motivo_fim);
+  TesteAutonomia b;
+  b.iniciar(3600, true, 13.2f, 100.0f);
+  TEST_ASSERT_FALSE(b.atualizar(1.0f, 13.0f, -1.0f, 50.1f, true, 10.0f));
+  TEST_ASSERT_TRUE(b.atualizar(1.0f, 13.0f, -1.0f, 50.0f, true, 10.0f));  // 50 % exato para
+  TEST_ASSERT_EQUAL_STRING("carga_minima", b.resultado().motivo_fim);
+}
+
+void test_publicacao_na_virada_do_millis() {
+  PoliticaPublicacao p;
+  const uint32_t t0 = 0xFFFFFFFFu - 20000u;  // 20 s antes da virada
+  p.publicado(t0);
+  TEST_ASSERT_FALSE(p.devePublicar(t0 + 59999u, true, false));  // passou pela virada, ainda < 60 s
+  TEST_ASSERT_TRUE(p.devePublicar(t0 + 60000u, true, false));
+  TEST_ASSERT_FALSE(p.devePublicar(t0 + 9999u, false, false));  // na queda o intervalo e de 10 s
+  TEST_ASSERT_TRUE(p.devePublicar(t0 + 10000u, false, false));
+  TEST_ASSERT_TRUE(p.devePublicar(t0 + 1u, true, true));        // evento publica na hora
+}
+
+void test_alertas_trocar_celulas_e_bateria_baixa_nos_limites() {
+  AvaliadorAlertas av;
+  ControleTemperatura t;
+  t.atualizar(25.0f);
+  av.atualizar(50.0f, t, true, 26.9f, 38.4f);  // um pouco acima de 70 %: ainda nao
+  TEST_ASSERT_FALSE(av.atual().trocar_celulas);
+  av.atualizar(50.0f, t, true, 26.8f, 38.4f);
+  TEST_ASSERT_TRUE(av.atual().trocar_celulas);
+  av.atualizar(50.0f, t, true, 0.0f, 38.4f);    // sem medicao: nao alerta
+  TEST_ASSERT_FALSE(av.atual().trocar_celulas);
+  av.atualizar(30.0f, t, true, 0.0f, 38.4f);    // 30 % exato ainda nao
+  TEST_ASSERT_FALSE(av.atual().bateria_baixa);
+  TEST_ASSERT_TRUE(av.atualizar(29.9f, t, true, 0.0f, 38.4f));
+  TEST_ASSERT_TRUE(av.atual().bateria_baixa);
+  av.atualizar(34.9f, t, true, 0.0f, 38.4f);    // histerese ate 35 %
+  TEST_ASSERT_TRUE(av.atual().bateria_baixa);
+  av.atualizar(35.0f, t, true, 0.0f, 38.4f);
+  TEST_ASSERT_FALSE(av.atual().bateria_baixa);
+}
+
 int main(int, char**) {
   UNITY_BEGIN();
   RUN_TEST(test_contador_descarga_integra_wh);
@@ -423,5 +657,24 @@ int main(int, char**) {
   RUN_TEST(test_teste_autonomia_termina_se_medidor_falha);
   RUN_TEST(test_politica_de_publicacao);
   RUN_TEST(test_alerta_bateria_baixa_com_histerese);
+  RUN_TEST(test_percentual_por_tensao_extremos_e_monotonia);
+  RUN_TEST(test_contador_ignora_dt_invalido);
+  RUN_TEST(test_contador_iniciar_limita_energia_ao_pacote);
+  RUN_TEST(test_fim_de_carga_nos_limites_de_tensao_e_corrente);
+  RUN_TEST(test_corte_com_capacidade_medida_nao_passa_da_nominal_por_muito);
+  RUN_TEST(test_media_potencia_limpar_e_virada_da_janela);
+  RUN_TEST(test_autonomia_limites);
+  RUN_TEST(test_detector_de_rede_fronteiras);
+  RUN_TEST(test_chave_corta_exatamente_em_11v6_e_nao_acima);
+  RUN_TEST(test_chave_corte_so_conta_o_tempo_continuo);
+  RUN_TEST(test_chave_religa_exatamente_em_12v8_e_so_com_rede);
+  RUN_TEST(test_temperatura_fronteiras_e_histerese);
+  RUN_TEST(test_temperatura_limites_do_sensor);
+  RUN_TEST(test_ntc_aberto_curto_e_monotonia);
+  RUN_TEST(test_teste_autonomia_fronteiras_do_inicio);
+  RUN_TEST(test_teste_autonomia_curto_nao_e_valido);
+  RUN_TEST(test_teste_autonomia_para_no_limite_de_tensao_e_carga);
+  RUN_TEST(test_publicacao_na_virada_do_millis);
+  RUN_TEST(test_alertas_trocar_celulas_e_bateria_baixa_nos_limites);
   return UNITY_END();
 }
