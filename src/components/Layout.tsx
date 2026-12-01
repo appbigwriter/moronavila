@@ -4,7 +4,7 @@ import {
     Wrench, MessageSquare, Wifi, Megaphone,
     Calendar as CalendarIcon, LogOut, Home, Music,
     Search, AlertCircle, Menu, X, Trello, Droplets,
-    Globe, ExternalLink, FileText
+    Globe, ExternalLink, FileText, Receipt, Building2, ShieldAlert, Gauge, DoorClosed
 } from 'lucide-react';
 import { UserRole, Resident } from '../types';
 import { signOut } from '../lib/database';
@@ -100,10 +100,21 @@ export function Layout({ currentUser, activeTab, setActiveTab, onLogout, onRefre
                             <SidebarItem icon={Home} label="Descrição da Casa" active={activeTab === 'property-description'} onClick={() => handleSetActiveTab('property-description')} />
                         </>
                     )}
+                    {!isAdmin && currentUser.room_id && (
+                        <SidebarItem icon={DoorClosed} label="Minha unidade" active={activeTab === 'minha-unidade'} onClick={() => handleSetActiveTab('minha-unidade')} />
+                    )}
+                    {isAdmin && (
+                        <SidebarItem icon={Building2} label="Unidades e valores" active={activeTab === 'unidades'} onClick={() => handleSetActiveTab('unidades')} />
+                    )}
+                    <SidebarItem icon={Receipt} label="Faturas" active={activeTab === 'faturas'} onClick={() => handleSetActiveTab('faturas')} />
                     <SidebarItem icon={CreditCard} label="Financeiro" active={activeTab === 'payments'} onClick={() => handleSetActiveTab('payments')} />
+                    <SidebarItem icon={Gauge} label="Consumo" active={activeTab === 'consumo'} onClick={() => handleSetActiveTab('consumo')} />
                     <SidebarItem icon={Droplets} label="Lavanderia" active={activeTab === 'laundry'} onClick={() => handleSetActiveTab('laundry')} />
                     <SidebarItem icon={Trello} label={isAdmin ? "Painel Reparos" : "Reparos"} active={activeTab === 'maintenance'} onClick={() => handleSetActiveTab('maintenance')} />
                     <SidebarItem icon={Wifi} label={isAdmin ? "Internet" : "Dispositivos"} active={activeTab === 'internet'} onClick={() => handleSetActiveTab('internet')} />
+                    {isAdmin && (
+                        <SidebarItem icon={ShieldAlert} label="Segurança" active={activeTab === 'seguranca'} onClick={() => handleSetActiveTab('seguranca')} />
+                    )}
                     {isAdmin && (
                         <SidebarItem icon={MessageSquare} label="Reclamações" active={activeTab === 'complaints'} onClick={() => handleSetActiveTab('complaints')} />
                     )}

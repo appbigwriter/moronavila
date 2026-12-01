@@ -3173,12 +3173,61 @@ app.get('*', (req, res) => {
     }
 });
 
+// --- ROTINAS AUTOMATICAS (US-032, US-074, US-018) ---
+// Ligadas so com ROTINAS_AUTOMATICAS=true. Todas sao idempotentes: rodar duas vezes
+// no mesmo dia, ou em duas copias do servidor, nao duplica nada.
+//  - todo dia: processa as saidas que venceram (US-032);
+//  - no dia 1, logo depois da meia-noite de Brasilia: fecha o consumo do mes que
+//    terminou (US-074) e cria as faturas mensais como rascunho (US-018). A emissao no
+//    Asaas so e automatica com FATURA_EMISSAO_AUTOMATICA=true; sem ela o administrador revisa e emite.
+const ROTINAS_AUTOMATICAS = process.env.ROTINAS_AUTOMATICAS === 'true';
+let ultimoDiaDeRotina = '';
+
+async function rodaRotinasDoDia(dia: string) {
+    try {
+        const saidas = await processaSaidasVencidas();
+        console.log(`[rotina ${dia}] saidas processadas: ${saidas.processados}, principais trocados: ${saidas.promovidos}`);
+    } catch (err: any) {
+        console.warn(`[rotina ${dia}] saidas:`, err?.message);
+    }
+    if (!dia.endsWith('-01')) return;
+    const mesQueTerminou = mesAnterior(dia).slice(0, 7);
+    try {
+        const fechamento = await fechaConsumoDoMes(mesQueTerminou);
+        console.log(`[rotina ${dia}] consumo de ${mesQueTerminou}: ${fechamento.fechados} fechados, ${fechamento.pulados.length} pulados`);
+    } catch (err: any) {
+        console.warn(`[rotina ${dia}] consumo:`, err?.message);
+    }
+    try {
+        const faturas = await criaFaturasMensais(dia, FATURA_EMISSAO_AUTOMATICA);
+        console.log(`[rotina ${dia}] faturas de ${faturas.competencia}: ${faturas.criadas} criadas, ${faturas.jaExistiam} ja existiam, ${faturas.puladas.length} puladas`);
+    } catch (err: any) {
+        console.warn(`[rotina ${dia}] faturas:`, err?.message);
+    }
+}
+
+function agendaRotinas() {
+    if (!ROTINAS_AUTOMATICAS) {
+        console.log('Rotinas automaticas desligadas (ROTINAS_AUTOMATICAS != true).');
+        return;
+    }
+    const verifica = () => {
+        const dia = hoje();
+        if (ultimoDiaDeRotina === dia) return;
+        ultimoDiaDeRotina = dia;
+        rodaRotinasDoDia(dia).catch((err) => console.error('Rotina do dia falhou:', err?.message));
+    };
+    setInterval(verifica, 10 * 60 * 1000);
+    verifica();
+}
+
 app.listen(Number(port), host, () => {
     console.log(`--------------------------------------------------`);
     console.log(`MoronaVila (v1.5) rodando em http://${host}:${port}`);
     console.log(`Ambiente: ${process.env.NODE_ENV || 'production'}`);
     console.log(`Schema: ${process.env.CONTROL_TOWER_SCHEMA_NAME || 'custom_moronavila'}`);
     console.log(`--------------------------------------------------`);
+    agendaRotinas();
 });
 
 

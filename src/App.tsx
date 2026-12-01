@@ -32,6 +32,12 @@ import { LandingPage } from './views/LandingPage';
 import { RulesAcceptanceView } from './views/RulesAcceptanceView';
 import { ResidentProfileView } from './views/ResidentProfileView';
 import { ResidentDashboardView } from './views/ResidentDashboardView';
+import { FaturasView } from './views/FaturasView';
+import { MinhaUnidadeView } from './views/MinhaUnidadeView';
+import { UnidadesView } from './views/UnidadesView';
+import { SegurancaView } from './views/SegurancaView';
+import { ConsumoView } from './views/ConsumoView';
+import { PortalRedeView } from './views/PortalRedeView';
 
 function App() {
   const [session, setSession] = useState<any>(null);
@@ -107,6 +113,7 @@ function App() {
       } else if (
         window.location.hash === '#regras' ||
         window.location.hash === '#rules' ||
+        window.location.hash.startsWith('#convite=') ||
         params.get('view') === 'regras' ||
         params.get('view') === 'rules' ||
         window.location.pathname.startsWith('/regras')
@@ -199,6 +206,11 @@ function App() {
       setErrorMsg('Aviso: Alguns dados podem nao ter sido carregados.');
     }
   };
+
+  // Portal de autocadastro de aparelho: aberto pelo roteador, tem login proprio
+  if (window.location.pathname.startsWith('/rede/cadastrar')) {
+    return <PortalRedeView />;
+  }
 
   if (loadingInitial) {
     return (
@@ -397,6 +409,7 @@ function App() {
                 onRefresh={refreshData}
                 initialModal={initialModal as any}
                 onOpenResidentProfile={(res) => setSelectedProfileResident(res)}
+                rooms={rooms}
               />
             )
           )}
@@ -421,7 +434,24 @@ function App() {
               isAdmin={isAdmin} currentUser={currentUser} onRefresh={refreshData}
             />
           )}
-          {activeTab === 'internet' && <InternetView residents={residents} devices={devices} currentUser={currentUser} onUpdate={refreshData} />}
+          {activeTab === 'internet' && <InternetView residents={residents} devices={devices} currentUser={currentUser} onUpdate={refreshData} onAbrirFaturas={() => setActiveTab('faturas')} />}
+
+          {activeTab === 'faturas' && (
+            <FaturasView currentUser={currentUser} residents={residents} rooms={rooms} isAdmin={isAdmin} />
+          )}
+
+          {activeTab === 'minha-unidade' && !isAdmin && (
+            <MinhaUnidadeView
+              currentUser={currentUser} residents={residents} rooms={rooms}
+              onRefresh={() => loadAllData(session.user.id)} onAbrirFaturas={() => setActiveTab('faturas')}
+            />
+          )}
+
+          {activeTab === 'unidades' && isAdmin && <UnidadesView rooms={rooms} onRefresh={refreshData} />}
+
+          {activeTab === 'seguranca' && isAdmin && <SegurancaView residents={residents} rooms={rooms} onRefresh={refreshData} />}
+
+          {activeTab === 'consumo' && <ConsumoView currentUser={currentUser} rooms={rooms} isAdmin={isAdmin} />}
 
           {activeTab === 'notices' && (
             <NoticesView notices={notices} residents={residents} isAdmin={isAdmin} currentUser={currentUser} onRefresh={refreshData} initialModal={initialModal as any} />
