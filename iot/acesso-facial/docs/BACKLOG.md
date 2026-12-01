@@ -167,3 +167,22 @@ Base: [PRD.md](PRD.md) e [pendencias.md](pendencias.md) (a numeração entre par
 - Aceite: eventos do agente cumprem o contrato; enums e colunas batem com o SQL.
 - Dependências: US-08.
 - Status: done. `b0ab6b3`
+
+### US-27 Limite de taxa e de tamanho das mensagens do Frigate
+- Descrição: `agente/entrada.py` com balde de fichas (`FRIGATE_MSG_POR_S`, `FRIGATE_MSG_RAJADA`), tamanho máximo (`FRIGATE_MSG_MAX_BYTES`) e teto da fila em disco (`FILA_MAX`). O excesso é descartado, contado em `/metricas` e avisado no log no máximo uma vez por minuto. Não há webhook do Frigate neste projeto (a entrada é MQTT), então não há autenticação de webhook a fazer.
+- Aceite: 19 testes novos; rajada, taxa, relógio que volta, concorrência, fila cheia e valores inválidos cobertos.
+- Dependências: US-23.
+- Status: done. `91c40f2`
+
+### US-28 Endurecimento: configuração recusada na partida, token nas métricas, segredos mascarados
+- Descrição: `agente/configuracao.py` (também como `python -m agente.configuracao .env`) recusa segredo de exemplo, token curto, `SISTEMA_URL` em http fora da máquina e métricas expostas sem token; `METRICAS_TOKEN` (Bearer, comparação em tempo constante) e só GET em `/metricas`; `Mascarador` troca tokens, senhas e `Bearer xxx` por `***` em mensagem, campos extras e traceback.
+- Aceite: 32 testes novos; o `agente.exemplo.env` não passa na conferência (tem de ser preenchido).
+- Dependências: US-22, US-23.
+- Status: done. `31dbd3a`
+
+### US-29 Observabilidade: saúde real e métricas de MQTT, fila e envio
+- Descrição: `/saude` devolve 503 com o motivo (MQTT fora por mais de 2 min ou sincronização atrasada); métricas `mqtt_conectado`, `mqtt_desconexoes_total`, `fila_mais_antiga_s`, `envio_duracao_segundos_soma` e `_contagem`; queda do MQTT vai para o log.
+- Aceite: 10 testes novos; 226 de 226 testes do agente passam.
+- Dependências: US-23.
+- Status: done. `17ccc22`
+

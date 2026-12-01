@@ -49,3 +49,9 @@ Adaptador do Frigate com testes e validação de nomes (US-19), teste de ponta a
 - `servidor/setup.sh` (US-25): confere Docker, cria pastas, copia exemplos sem sobrescrever e valida o compose. Testado com um `docker` falso e uma vez com o Docker real desta máquina (o compose é válido; a rede `moronavila_iot` não existe aqui, e o script avisa).
 - Contrato das rotas `/api/seguranca/*` conferido contra a migration (US-26): `agente/agente/contrato.py` e testes que comparam os `CHECK` do SQL com o agente. Achado: `residents.id` é uuid, e os testes de ponta a ponta usavam ids `1` e `2`; o contrato exige uuid em `pessoa_id`. As rotas continuam sem existir no sistema (US-10).
 - Continua parado por depender do Frigate instalado, de decisão sua ou de equipamento: US-03, US-04, US-06, US-07 a US-18.
+
+### Terceira retomada
+
+- Agente endurecido (US-27 a US-29): limite de taxa e de tamanho das mensagens do Frigate e teto da fila; configuração conferida na partida (token e senha de exemplo, http fora da máquina, métricas expostas sem token); `METRICAS_TOKEN`; tokens e senhas mascarados nos logs; `/saude` com 503 e motivo; métricas de MQTT, idade da fila e duração dos envios. 226 testes do agente passam (eram 168).
+- Pedido de autenticar o webhook do Frigate: o agente não tem webhook, ele assina o MQTT do Frigate. A proteção dessa entrada é o usuário e a senha do Mosquitto (US-07, ainda `todo`) mais o limite de taxa novo.
+- A migração das rotas `/api/seguranca/*` no sistema principal continua inexistente e a US-10 segue `todo`, como combinado.
