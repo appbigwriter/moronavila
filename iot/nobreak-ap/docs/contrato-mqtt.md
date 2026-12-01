@@ -32,6 +32,12 @@ Sem conexão com o broker, os eventos ficam guardados na placa e vão juntos, na
   "temp_c": 31.4,
   "autonomia_min": 118,
   "potencia_ref_w": 10.1,
+  "bateria_w": -10.2,
+  "capacidade_nominal_wh": 38.4,
+  "reserva_wh": 3.8,
+  "uptime_s": 86400,
+  "rssi_dbm": -61,
+  "heap_livre_b": 182340,
   "saida": true,
   "carregador": false,
   "vin_v": 0.0,
@@ -58,6 +64,11 @@ Sem conexão com o broker, os eventos ficam guardados na placa e vão juntos, na
 | `carga_w` | potência tirada da bateria agora (0 com a rede presente) |
 | `temp_c` | NTC do pacote; `null` se aberto ou em curto |
 | `autonomia_min` | energia acima da reserva de 10 % ÷ potência média de descarga dos últimos 5 min. Com a rede presente usa `potencia_ref_w`, a média da última descarga ou teste. `null` se ainda não houve descarga |
+| `bateria_w` | potência no pacote, com sinal (V × I): > 0 carregando, < 0 descarregando. `null` se o INA226 não responder |
+| `capacidade_nominal_wh`, `reserva_wh` | parâmetros do contador de carga (nominal e energia que sobra no corte a 11,6 V). Com `energia_wh` e `calibrado` dão a autonomia sem precisar do firmware |
+| `uptime_s` | segundos desde o último reinício da placa (zera no `reiniciar` e no watchdog) |
+| `rssi_dbm` | sinal do Wi-Fi em dBm (por volta de -30 é forte, abaixo de -80 é fraco). `null` sem conexão |
+| `heap_livre_b` | memória livre do ESP32 em bytes; se cair com o tempo, há vazamento |
 | `saida` | J3 ligada. `false` só depois do corte a 11,6 V |
 | `carregador` | carga habilitada pelo ESP32 (0–45 °C e fora do teste). O BQ24650 ainda pode estar parado por conta própria (bateria cheia, NTC próprio) |
 | `vin_v` | tensão da fonte |

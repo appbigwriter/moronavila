@@ -68,6 +68,19 @@ def validar(msg, capacidade_nominal_wh=38.4):
             erros.append("'autonomia_min' negativa (deve ser null quando não há estimativa)")
     if "capacidade_medida_wh" in msg:
         faixa("capacidade_medida_wh", 1.0, 500.0)
+    # Campos de diagnóstico (firmware depois da US-34): opcionais para aceitar mensagens antigas
+    if "bateria_w" in msg:
+        faixa("bateria_w", -300.0, 300.0, anulavel=True)
+    if "capacidade_nominal_wh" in msg:
+        faixa("capacidade_nominal_wh", 1.0, 500.0)
+    if "reserva_wh" in msg:
+        faixa("reserva_wh", 0.0, 500.0)
+    if "uptime_s" in msg:
+        faixa("uptime_s", 0, 2**32 - 1)
+    if "rssi_dbm" in msg:
+        faixa("rssi_dbm", -127, 0, anulavel=True)
+    if "heap_livre_b" in msg:
+        faixa("heap_livre_b", 0, 2**32 - 1)
 
     al = msg.get("alertas")
     if not isinstance(al, dict):
@@ -129,6 +142,8 @@ def validar(msg, capacidade_nominal_wh=38.4):
         avisos.append("alertas.saida_cortada contradiz 'saida'")
     if msg["bateria_v"] is None and not al["medidor"]:
         avisos.append("bateria_v null sem o alerta 'medidor'")
+    if msg.get("bateria_w") is not None and msg["bateria_w"] > 0.5 and msg["carga_w"] > 0.5:
+        avisos.append("bateria_w positivo (carregando) mas carga_w > 0")
     if msg["temp_c"] is None and not al["sensor_temperatura"]:
         avisos.append("temp_c null sem o alerta 'sensor_temperatura'")
     if capacidade_nominal_wh > 0:

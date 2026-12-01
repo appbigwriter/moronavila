@@ -17,6 +17,7 @@
 #include <MoronaIoT.h>
 #include <Preferences.h>
 #include <WebServer.h>
+#include <WiFi.h>
 #include <Wire.h>
 #include <esp_task_wdt.h>
 #include <math.h>
@@ -291,6 +292,15 @@ static void montarEstado(JsonDocument& doc) {
   if (aut < 0) doc["autonomia_min"] = nullptr;
   else doc["autonomia_min"] = aut;
   doc["potencia_ref_w"] = roundf(p_usada * 10) / 10;
+  if (leitura.ina_ok) doc["bateria_w"] = roundf(leitura.vbat * leitura.ibat * 10) / 10;  // < 0 descarregando
+  else doc["bateria_w"] = nullptr;
+  const ParamsBateria& pb = contador.params();
+  doc["capacidade_nominal_wh"] = roundf(pb.capacidade_wh * 10) / 10;
+  doc["reserva_wh"] = roundf(pb.capacidade_wh * pb.reserva_frac * 10) / 10;
+  doc["uptime_s"] = (uint32_t)(millis() / 1000UL);
+  if (WiFi.status() == WL_CONNECTED) doc["rssi_dbm"] = WiFi.RSSI();
+  else doc["rssi_dbm"] = nullptr;
+  doc["heap_livre_b"] = ESP.getFreeHeap();
   doc["saida"] = chave.ligada();
   doc["carregador"] = carregador_habilitado;
   doc["vin_v"] = roundf(leitura.vin * 10) / 10;

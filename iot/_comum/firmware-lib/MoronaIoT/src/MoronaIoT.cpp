@@ -15,7 +15,7 @@ void MoronaIoT::begin() {
 
   conectarWifi();
   _mqtt.setServer(MORONA_MQTT_HOST, MORONA_MQTT_PORTA);
-  _mqtt.setBufferSize(1024);
+  _mqtt.setBufferSize(2048);
   _mqtt.setCallback(MoronaIoT::onMensagem);
   conectarMqtt();
 }
