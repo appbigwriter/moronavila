@@ -2505,6 +2505,9 @@ async function removeBiometria(residentId: string) {
     const { data } = await supabase.from('residents').select('biometria_foto_path').eq('id', residentId).maybeSingle();
     if (data?.biometria_foto_path) await supabase.storage.from(BUCKET_BIOMETRIA).remove([data.biometria_foto_path]);
     await supabase.from('residents').update({ biometria_foto_path: null, biometria_status: 'ausente' }).eq('id', residentId);
+    // O agente confirma (ack) quando tirar a pessoa do reconhecimento. Sem a tabela (migracao 14), so avisa.
+    const { error } = await supabase.from('security_commands').insert({ kind: 'remover_pessoa', person_type: 'morador', person_id: residentId });
+    if (error) console.warn('Comando de remocao nao registrado:', error.message);
 }
 
 // --- ACESSOS, PRESENCA E OCORRENCIAS (US-054, US-056, US-058, US-059, US-062) ---
@@ -2516,6 +2519,77 @@ function erroDeMigracao(res: express.Response, error: { code?: string; message: 
     return res.status(falta ? 503 : 500).json({ success: false, error: falta ? `Migracao ${migracao} ainda nao aplicada.` : error.message });
 }
 
+// --- AGENTE LOCAL: COMANDOS, ALERTAS E OCORRENCIA A PARTIR DE EVENTO (US-053, US-055, US-057, US-059) ---
+
+// Guarda a imagem do evento no bucket privado de evidencias. O agente manda data URL.
+async function guardaImagemDoEvento(valor: unknown, prefixo: string): Promise<{ path: string; foto: NonNullable<ReturnType<typeof decodificaFoto>> } | null> {
+    const foto = decodificaFoto(valor);
+    if (!foto) return null;
+    const path = `${prefixo}/${Date.now()}-${randomBytes(4).toString('hex')}.${foto.extensao}`;
+    const { error } = await supabase.storage.from(BUCKET_EVIDENCIAS).upload(path, foto.buffer, { contentType: foto.tipo });
+    if (error) { console.warn('Imagem do evento nao guardada:', error.message); return null; }
+    return { path, foto };
+}
+
+// US-057: pessoa nao identificada gera e-mail ao administrador, com a imagem anexa.
+// No maximo um alerta a cada 2 minutos por local, para uma pessoa parada na porta nao lotar a caixa.
+const ultimoAlertaPorLocal = new Map<string, number>();
+async function alertaDePessoaNaoIdentificada(local: string, quando: Date, imagem: { buffer: Buffer; tipo: string; extensao: string } | null): Promise<{ enviado: boolean; motivo?: string }> {
+    const agora = Date.now();
+    if (agora - (ultimoAlertaPorLocal.get(local) || 0) < 2 * 60 * 1000) return { enviado: false, motivo: 'alerta recente para o mesmo local' };
+    ultimoAlertaPorLocal.set(local, agora);
+    const destino = process.env.SECURITY_ALERT_EMAIL || process.env.NETWORK_ALERT_EMAIL || SENDER_EMAIL;
+    const horario = quando.toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo' });
+    const resultado = await sendMailWithFallback({
+        from: FROM_HEADER,
+        to: destino,
+        subject: `Pessoa nao identificada: ${local}`,
+        html: `<p>Uma pessoa nao identificada foi vista em <strong>${escapeHtml(local)}</strong> em ${horario}.</p>${imagem ? '<p>A imagem segue em anexo.</p>' : '<p>O agente nao enviou imagem.</p>'}`,
+        attachments: imagem ? [{ filename: `evento.${imagem.extensao}`, content: imagem.buffer, contentType: imagem.tipo }] : []
+    });
+    return { enviado: resultado.sent, motivo: resultado.error };
+}
+
+// O agente busca o que precisa fazer (remover uma pessoa do reconhecimento) e confirma depois
+app.get('/api/seguranca/comandos', limitePorIp('seguranca-comandos', 120, 60 * 1000), exigeAgenteDeSeguranca, async (_req, res) => {
+    res.setHeader('Cache-Control', 'no-store');
+    const { data, error } = await supabase.from('security_commands')
+        .select('id, kind, person_type, person_id, created_at').eq('status', 'pendente').order('created_at', { ascending: true }).limit(200);
+    if (error) return erroDeMigracao(res, error, /security_commands/, '20261202_14_seguranca_agente');
+    return res.json({ success: true, comandos: data || [] });
+});
+
+app.post('/api/seguranca/comandos/:id/ack', limitePorIp('seguranca-ack', 300, 60 * 1000), exigeAgenteDeSeguranca, async (req, res) => {
+    const { data, error } = await supabase.from('security_commands')
+        .update({ status: 'concluido', done_at: new Date().toISOString() })
+        .eq('id', String(req.params.id || '')).eq('status', 'pendente').select('id').maybeSingle();
+    if (error) return erroDeMigracao(res, error, /security_commands/, '20261202_14_seguranca_agente');
+    // Confirmar de novo um comando ja concluido e inofensivo
+    return res.json({ success: true, atualizado: !!data });
+});
+
+// Imagem de um evento do agente (entrada ou presenca), so para o administrador, com registro de quem viu
+app.get('/api/seguranca/eventos/:tipo/:id/url', limitePorIp('evento-url', 120, 15 * 60 * 1000), exigeLogin, exigeAdmin, async (req, res) => {
+    const tabela = req.params.tipo === 'presenca' ? 'presence_events' : req.params.tipo === 'acesso' ? 'access_events' : null;
+    if (!tabela) return res.status(400).json({ success: false, error: 'tipo deve ser acesso ou presenca.' });
+    const { data: evento } = await supabase.from(tabela).select('id, snapshot_path').eq('id', String(req.params.id || '')).maybeSingle();
+    if (!evento?.snapshot_path) return res.status(404).json({ success: false, error: 'Evento sem imagem.' });
+    const { data, error } = await supabase.storage.from(BUCKET_EVIDENCIAS).createSignedUrl(evento.snapshot_path, 60);
+    if (error || !data) return res.status(500).json({ success: false, error: error?.message || 'Falha ao assinar a URL.' });
+    await gravaAuditoria((req as AuthenticatedRequest).authResident?.auth_id, 'imagem_de_evento_visualizada', tabela, evento.id, {});
+    return res.json({ success: true, url: data.signedUrl, expiraEmSegundos: 60 });
+});
+
+// O administrador revisa a foto de biometria: URL assinada de 60 s e registro de quem viu (US-050, US-062)
+app.get('/api/biometria/:residentId/url', limitePorIp('biometria-url', 120, 15 * 60 * 1000), exigeLogin, exigeAdmin, async (req, res) => {
+    const { data: morador } = await supabase.from('residents').select('id, biometria_foto_path').eq('id', String(req.params.residentId || '')).maybeSingle();
+    if (!morador?.biometria_foto_path) return res.status(404).json({ success: false, error: 'Morador sem foto enviada.' });
+    const { data, error } = await supabase.storage.from(BUCKET_BIOMETRIA).createSignedUrl(morador.biometria_foto_path, 60);
+    if (error || !data) return res.status(500).json({ success: false, error: error?.message || 'Falha ao assinar a URL.' });
+    await gravaAuditoria((req as AuthenticatedRequest).authResident?.auth_id, 'biometria_foto_visualizada', 'residents', morador.id, {});
+    return res.json({ success: true, url: data.signedUrl, expiraEmSegundos: 60 });
+});
+
 // O agente envia cada entrada ou saida; event_id repetido nao duplica
 app.post('/api/seguranca/acessos', limitePorIp('seguranca-acessos', 300, 60 * 1000), exigeAgenteDeSeguranca, async (req, res) => {
     const b = req.body || {};
@@ -2524,17 +2598,24 @@ app.post('/api/seguranca/acessos', limitePorIp('seguranca-acessos', 300, 60 * 10
     if (!direcao || !String(b.porta || '').trim() || Number.isNaN(quando.getTime())) {
         return res.status(400).json({ success: false, error: 'direcao, porta e ocorridoEm sao obrigatorios.' });
     }
-    const { error } = await supabase.from('access_events').upsert({
+    const identificado = b.identificado !== false;
+    const imagem = b.imagem ? await guardaImagemDoEvento(b.imagem, 'eventos/acessos') : null;
+    const { data: gravado, error } = await supabase.from('access_events').upsert({
         event_id: b.eventId ? String(b.eventId).slice(0, 120) : null,
         resident_id: b.tipo === 'morador' ? b.pessoaId : null,
         visitor_id: b.tipo === 'visitante' ? b.pessoaId : null,
         door: String(b.porta).slice(0, 60),
         direction: direcao,
         method: ['rosto', 'tag', 'manual'].includes(b.metodo) ? b.metodo : 'rosto',
-        identified: b.identificado !== false,
+        identified: identificado,
+        snapshot_path: imagem?.path || null,
         occurred_at: quando.toISOString()
-    }, { onConflict: 'event_id', ignoreDuplicates: true });
+    }, { onConflict: 'event_id', ignoreDuplicates: true }).select('id');
     if (error) return erroDeMigracao(res, error, /access_events/, '20261202_08_cameras_ocorrencias');
+    // Evento repetido (ignoreDuplicates) volta sem linha e nao dispara alerta de novo
+    if (!identificado && (gravado || []).length > 0) {
+        alertaDePessoaNaoIdentificada('porta ' + String(b.porta).slice(0, 60), quando, imagem?.foto || null).catch((e) => console.warn('Alerta nao enviado:', e?.message));
+    }
     return res.status(201).json({ success: true });
 });
 
@@ -2550,39 +2631,78 @@ app.post('/api/seguranca/presenca', limitePorIp('seguranca-presenca', 600, 60 * 
         .upsert({ name: nomeDaArea, camera_ref: b.camera ? String(b.camera).slice(0, 60) : null }, { onConflict: 'name' })
         .select('id').single();
     if (areaError) return erroDeMigracao(res, areaError, /security_areas/, '20261202_08_cameras_ocorrencias');
-    const { error } = await supabase.from('presence_events').upsert({
+    const identificado = b.identificado !== false && !!b.pessoaId;
+    const imagem = b.imagem ? await guardaImagemDoEvento(b.imagem, 'eventos/presenca') : null;
+    const { data: gravado, error } = await supabase.from('presence_events').upsert({
         event_id: b.eventId ? String(b.eventId).slice(0, 120) : null,
         area_id: area.id,
         resident_id: b.tipo === 'morador' ? b.pessoaId : null,
         visitor_id: b.tipo === 'visitante' ? b.pessoaId : null,
-        identified: b.identificado !== false && !!b.pessoaId,
+        identified: identificado,
+        snapshot_path: imagem?.path || null,
         occurred_at: quando.toISOString()
-    }, { onConflict: 'event_id', ignoreDuplicates: true });
+    }, { onConflict: 'event_id', ignoreDuplicates: true }).select('id');
     if (error) return erroDeMigracao(res, error, /presence_events/, '20261202_08_cameras_ocorrencias');
+    if (!identificado && (gravado || []).length > 0) {
+        alertaDePessoaNaoIdentificada('area ' + nomeDaArea, quando, imagem?.foto || null).catch((e) => console.warn('Alerta nao enviado:', e?.message));
+    }
     return res.status(201).json({ success: true });
 });
 
-// Administrador abre a ocorrencia (sem multa: o valor so entra depois de US-060 e US-070)
+// Administrador abre a ocorrencia (sem multa: o valor so entra depois de US-060 e US-070).
+// Pode partir de um evento do agente (eventoId + eventoTipo): a pessoa, a unidade, o horario e a
+// imagem do evento vem dele, e a imagem entra como evidencia (US-059).
 app.post('/api/ocorrencias', limitePorIp('ocorrencia', 60, 15 * 60 * 1000), exigeLogin, exigeAdmin, async (req, res) => {
     const b = req.body || {};
+    let roomId: string | null = b.roomId || null;
+    let residentId: string | null = b.residentId || null;
+    let visitorId: string | null = b.visitorId || null;
+    let quando = new Date(b.ocorridoEm);
+    let snapshot: string | null = null;
+    const origem: Record<string, string> = {};
+
+    if (b.eventoId) {
+        const tabela = b.eventoTipo === 'presenca' ? 'presence_events' : 'access_events';
+        const { data: evento, error: eventoError } = await supabase.from(tabela)
+            .select('id, resident_id, visitor_id, occurred_at, snapshot_path').eq('id', String(b.eventoId)).maybeSingle();
+        if (eventoError) return erroDeMigracao(res, eventoError, /access_events|presence_events/, '20261202_08_cameras_ocorrencias');
+        if (!evento) return res.status(404).json({ success: false, error: 'Evento nao encontrado.' });
+        residentId = evento.resident_id || residentId;
+        visitorId = evento.visitor_id || visitorId;
+        quando = new Date(evento.occurred_at);
+        snapshot = evento.snapshot_path || null;
+        origem[tabela === 'presence_events' ? 'presence_event_id' : 'access_event_id'] = evento.id;
+        if (!roomId && residentId) {
+            const { data: morador } = await supabase.from('residents').select('room_id').eq('id', residentId).maybeSingle();
+            roomId = morador?.room_id || null;
+        }
+        if (!roomId && visitorId) {
+            const { data: visitante } = await supabase.from('visitors').select('room_id').eq('id', visitorId).maybeSingle();
+            roomId = visitante?.room_id || null;
+        }
+    }
+
     const descricao = String(b.descricao || '').trim().slice(0, 2000);
-    const quando = new Date(b.ocorridoEm);
-    if (!b.roomId || !descricao || Number.isNaN(quando.getTime())) {
-        return res.status(400).json({ success: false, error: 'roomId, descricao e ocorridoEm sao obrigatorios.' });
+    if (!roomId || !descricao || Number.isNaN(quando.getTime())) {
+        return res.status(400).json({ success: false, error: 'descricao e a unidade (roomId, ou um evento de pessoa conhecida) sao obrigatorios.' });
     }
     const admin = (req as AuthenticatedRequest).authResident;
     const { data, error } = await supabase.from('incidents').insert({
-        room_id: b.roomId,
-        resident_id: b.residentId || null,
-        visitor_id: b.visitorId || null,
+        room_id: roomId,
+        resident_id: residentId,
+        visitor_id: visitorId,
         rule_ref: b.regra ? String(b.regra).slice(0, 200) : null,
         description: descricao,
         occurred_at: quando.toISOString(),
-        opened_by: admin?.id || null
+        opened_by: admin?.id || null,
+        ...origem
     }).select('id, status').single();
-    if (error) return erroDeMigracao(res, error, /incidents/, '20261202_08_cameras_ocorrencias');
-    await gravaAuditoria(admin?.auth_id, 'ocorrencia_aberta', 'incidents', data.id, { room_id: b.roomId });
-    return res.status(201).json({ success: true, incident: data });
+    if (error) return erroDeMigracao(res, error, /incidents|access_event_id|presence_event_id/, '20261202_08_cameras_ocorrencias e 20261202_14_seguranca_agente');
+    if (snapshot) {
+        await supabase.from('incident_evidence').insert({ incident_id: data.id, kind: 'imagem', storage_path: snapshot });
+    }
+    await gravaAuditoria(admin?.auth_id, 'ocorrencia_aberta', 'incidents', data.id, { room_id: roomId, evento: b.eventoId || null });
+    return res.status(201).json({ success: true, incident: data, evidenciaDoEvento: !!snapshot });
 });
 
 // Evidencia (imagem ou video curto) enviada pelo administrador ao bucket privado
