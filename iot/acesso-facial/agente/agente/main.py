@@ -13,6 +13,7 @@ from .fila import Fila
 from .frigate_mqtt import deteccao_de_mensagem
 from .gravador import FrigateRostosAConfirmar, GravadorEmArquivos
 from . import logs
+from .metricas import Metricas, servir
 from .passagem import Rastreador
 from .sistema import Sistema
 
@@ -29,6 +30,8 @@ def _env(nome: str, padrao: str | None = None) -> str:
 def main() -> None:
     logs.configurar(_env("LOG_NIVEL", "INFO"), _env("LOG_FORMATO", "json"))
     dados = _env("DADOS_DIR", "/dados")
+    metricas = Metricas()
+    servir(metricas, int(_env("METRICAS_PORTA", "0")), _env("METRICAS_HOST", "127.0.0.1"))
     sistema = Sistema(_env("SISTEMA_URL"), _env("SECURITY_AGENT_TOKEN"))
     fila = Fila(f"{dados}/fila")
     if os.environ.get("GRAVADOR", "frigate") == "arquivos":
@@ -50,6 +53,8 @@ def main() -> None:
     def sincronizar() -> None:
         lista = sistema.pessoas()
         biblioteca.sincronizar(lista, sistema.foto)
+        metricas.incrementar("sincronizacoes_ok_total")
+        metricas.agora("ultima_sincronizacao_unix")
         with trava:
             pessoas.clear()
             pessoas.update({p.nome_rosto: p for p in lista})
@@ -59,6 +64,7 @@ def main() -> None:
             for p in passagens:
                 ev = montar_evento(p, pessoas)
                 fila.adicionar(ev)
+                metricas.incrementar("eventos_criados_total")
                 log.info("evento %s %s %s confirmado=%s", ev["classificacao"],
                          ev["sentido"], ev["camera"], ev["confirmado"],
                          extra={"evento_id": ev["id"], "classificacao": ev["classificacao"],
@@ -72,6 +78,7 @@ def main() -> None:
     def ao_receber(_c, _u, msg) -> None:
         # Exceção aqui derrubaria a thread de rede do MQTT e o agente ficaria
         # mudo sem sair do processo: registra e segue com a próxima mensagem.
+        metricas.incrementar("mensagens_frigate_total")
         try:
             d = deteccao_de_mensagem(msg.payload, mapa)
             if d is not None:
@@ -79,6 +86,7 @@ def main() -> None:
                     passagens = rastreador.registrar(d)
                 emitir(passagens)
         except Exception:
+            metricas.incrementar("mensagens_frigate_ignoradas_total")
             log.exception("mensagem do Frigate ignorada (%s)", getattr(msg, "topic", "?"))
 
     cli = mqtt.Client(mqtt.CallbackAPIVersion.VERSION2, client_id="agente-acesso-facial",
@@ -89,6 +97,17 @@ def main() -> None:
     cli.connect_async(_env("MQTT_HOST", "mosquitto"), int(_env("MQTT_PORTA", "1883")))
     cli.loop_start()
 
+    def enviar(ev: dict) -> str:
+        r = sistema.enviar_evento(ev)
+        if r == "ok":
+            metricas.incrementar("envios_ok_total")
+            metricas.agora("ultimo_envio_ok_unix")
+        elif r == "rejeitado":
+            metricas.incrementar("envios_rejeitados_total")
+        else:
+            metricas.incrementar("envios_adiados_total")
+        return r
+
     ultimo_sync = 0.0
     intervalo = int(_env("SINCRONIZAR_A_CADA_S", "300"))
     while True:
@@ -98,13 +117,16 @@ def main() -> None:
                 sincronizar()
                 ultimo_sync = agora
             except Exception:
+                metricas.incrementar("sincronizacoes_falhas_total")
                 log.exception("sincronização falhou; tenta de novo em 30 s")
                 ultimo_sync = agora - intervalo + 30
         try:
             with trava:
                 prontos = rastreador.descarregar(datetime.now(timezone.utc))
             emitir(prontos)
-            fila.esvaziar(sistema.enviar_evento)
+            fila.esvaziar(enviar)
+            metricas.definir("fila_pendentes", len(fila.pendentes()))
+            metricas.definir("fila_rejeitados", len(list(fila.rejeitados.glob("*.json"))))
         except Exception:
             log.exception("ciclo de envio falhou; tenta de novo em 5 s")
         time.sleep(5)
