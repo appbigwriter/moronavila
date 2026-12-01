@@ -18,13 +18,13 @@ A MoronaVila é uma casa com 12 quartos individuais para profissionais, com um r
 
 ## Subprojetos de `iot/`
 
-Os requisitos de cada um estão em `docs/requisitos.md`. Ainda não existe `docs/PRD.md` em nenhum deles; quando for criado, ele entra aqui no lugar do link atual.
+Os requisitos de cada um estão em `docs/requisitos.md`. Cada um também tem `docs/PRD.md` e `docs/BACKLOG.md` próprios, criados em 01/12/2026 nas branches `iot/<projeto>-rev-a`. Para ler, faça checkout da branch ou abra o worktree correspondente (ver [GUIA-REVISAO.md](GUIA-REVISAO.md)).
 
 | Projeto | Requisitos |
 |---|---|
-| Energia por unidade | `iot/energia/docs/requisitos.md` |
-| Água por unidade | `iot/agua-consumo/docs/requisitos.md` |
-| Caixas e bombas | `iot/caixas-nivel/docs/requisitos.md` |
+| Energia por unidade | `iot/energia/docs/PRD.md` + `BACKLOG.md` (branch `iot/energia-rev-a`) |
+| Água por unidade | `iot/agua-consumo/docs/PRD.md` + `BACKLOG.md` (branch `iot/agua-consumo-rev-a`) |
+| Caixas e bombas | `iot/caixas-nivel/docs/PRD.md` + `BACKLOG.md` (branch `iot/caixas-nivel-rev-a`) |
 | No-break dos APs | `iot/nobreak-ap/docs/requisitos.md` |
 | Acesso facial (câmeras no corredor) | `iot/acesso-facial/docs/requisitos.md` |
 | Irrigação | `iot/irrigacao/docs/requisitos.md` |
