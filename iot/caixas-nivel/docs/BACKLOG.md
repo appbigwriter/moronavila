@@ -217,3 +217,21 @@ Base: [PRD.md](PRD.md) e [pendencias.md](pendencias.md) (a numeração entre par
 - Aceite: passos coerentes com o firmware (`protocolos.h`, `rede.cpp`) e o guia de instalação.
 - Dependências: US-30.
 - Status: done. `1d8f54b`
+
+### US-35 Validador do config.json do controlador
+- Descrição: `scripts/validar_config.py` confere o JSON da placa (ou o texto `chave=valor` da página) antes de gravar: canal, porta, `par_mac`, `chave_par`, senhas padrão, correntes em ordem, tempo máximo, endereços Modbus, reserva e mapa contra o papel. 32 testes em `scripts/test_validar_config.py`, com um que cruza as chaves com `config.cpp`.
+- Aceite: config completa de cima e de baixo passa; cada regra tem teste de recusa.
+- Dependências: US-10.
+- Status: done. `a448208`
+
+### US-36 Cenários extremos da lógica e duas correções
+- Descrição: 13 testes novos (reserva da B3, fronteiras da B1, entradas inválidas no boot, 4-20 mA com NaN e infinito, B4 com oito caixas baixas e no limite da sobrecorrente). Eles acharam dois defeitos, corrigidos: a B3 em reserva continuava ligada em automático depois que a B1 era consertada, até o tempo máximo, e prendia a B1 pelo intertravamento; e `nivelDeTensao` aceitava NaN como leitura válida.
+- Aceite: 85 de 85 testes (MSVC), sem avisos.
+- Dependências: US-27.
+- Status: done. `42d6f97`
+
+### US-37 Relatório HTML com cenários complexos e expectativas
+- Descrição: cinco cenários novos (B2 com a cisterna A no mínimo, B1 e B2 juntas, B1 e B2 em falha com a B3 cobrindo só uma, B1 sem vazão até travar, perda da placa de cima com comando manual). O roteiro aceita `# espera:` e `# nao-espera:`; o relatório confere, mostra tabela-resumo e duração simulada.
+- Aceite: 10 de 10 cenários sem erro e com expectativas cumpridas; 8 testes do gerador.
+- Dependências: US-32.
+- Status: done. `2a05102`

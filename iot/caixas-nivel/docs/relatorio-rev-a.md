@@ -98,3 +98,6 @@ Lista completa em `docs/pendencias.md`. Os principais:
 
 - Relatório HTML da simulação (`scripts/relatorio_simulacao.py`, US-32): roda os cinco cenários do simulador e gera a página; testado com o simulador compilado no MSVC.
 - `guia-bornes.md` (US-33) e `procedimento-troca-placa.md` (US-34), em rascunho. Ao escrever a troca de placa notei que a outra placa guarda o contador de boot em RAM: depois de trocar uma placa, a outra precisa reiniciar, senão descarta as mensagens da nova.
+
+- Testes da lógica: de 72 para 85 casos (US-36). Os cenários extremos acharam dois defeitos, já corrigidos: a B3 ficava ligada em automático depois que a B1 voltava de uma falha (até o tempo máximo, prendendo a B1), e o 4-20 mA aceitava NaN. Ficam registrados porque mexem na lógica das bombas, que a revisão independente (US-26) ainda precisa olhar.
+- `scripts/validar_config.py` (US-35) e cinco cenários novos do simulador com expectativas conferidas no relatório HTML (US-37): 10 de 10 cenários.
