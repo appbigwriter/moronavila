@@ -375,9 +375,10 @@ c_srp[2] += gnd
 c_chg_out = C("10uF 25V", FP_C1210)
 c_chg_out[1] += vbat
 c_chg_out[2] += gnd
-# VFB: 2,1 V x (1 + 820k/140k) = 14,40 V
+# VFB: 2,1 V x (1 + 866k/150k) = 14,22 V (4 x 3,56 V). Resistores de 0,1 %:
+# com VFB +-0,5 % o pior caso fica em ~14,31 V, abaixo de 3,65 V/célula (14,6 V).
 vfb = Net("CHG_VFB")
-r_vfb_top, r_vfb_bot = R("820k 1%"), R("140k 1%")
+r_vfb_top, r_vfb_bot = R("866k 0.1%"), R("150k 0.1%")
 vbat & r_vfb_top & vfb & r_vfb_bot & gnd
 u3["VFB"] += vfb
 c_vfb = C("22pF")

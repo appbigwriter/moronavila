@@ -52,6 +52,15 @@ void test_recalibra_em_100_quando_carregador_termina() {
   TEST_ASSERT_EQUAL_FLOAT(100.0f, c.percentual());
 }
 
+void test_recalibra_em_100_com_tensao_do_carregador_a_14v2() {
+  ContadorCarga c;
+  c.iniciar(20.0f, true, 5.0f, 0);
+  bool recal = false;
+  for (int s = 0; s < 60; s++) recal |= c.atualizar(14.1f, 0.05f, 1.0f, true);
+  TEST_ASSERT_TRUE(recal);
+  TEST_ASSERT_FLOAT_WITHIN(0.01f, 100.0f, c.percentual());
+}
+
 void test_nao_recalibra_com_corrente_alta_ou_carregador_desligado() {
   ContadorCarga c;
   c.iniciar(20.0f, false);
@@ -376,6 +385,7 @@ int main(int, char**) {
   RUN_TEST(test_contador_carga_aplica_eficiencia_e_limita);
   RUN_TEST(test_contador_nao_fica_negativo);
   RUN_TEST(test_recalibra_em_100_quando_carregador_termina);
+  RUN_TEST(test_recalibra_em_100_com_tensao_do_carregador_a_14v2);
   RUN_TEST(test_nao_recalibra_com_corrente_alta_ou_carregador_desligado);
   RUN_TEST(test_interrupcao_reinicia_contagem_de_cheia);
   RUN_TEST(test_corte_mede_capacidade_real);

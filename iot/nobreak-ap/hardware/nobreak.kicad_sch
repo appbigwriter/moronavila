@@ -16254,7 +16254,7 @@
         (font
           (size 1.27 1.27))
         (justify left)))
-    (property "Value" "820k 1%"
+    (property "Value" "866k 0.1%"
       (at 360.68 187.95999999999998 0)
       (effects
         (font
@@ -16335,7 +16335,7 @@
         (font
           (size 1.27 1.27))
         (justify left)))
-    (property "Value" "140k 1%"
+    (property "Value" "150k 0.1%"
       (at 368.3 190.5 0)
       (effects
         (font

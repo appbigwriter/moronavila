@@ -18,7 +18,7 @@ Uma revisão independente (agente code-reviewer) depois da etapa 6 achou um erro
 
 ## Como o circuito ficou
 
-Fonte de 15 V → polyfuse 3 A + TVS → buck TPS54202 a 13,7 V → diodo ideal (LTC4412 + DMP3013SFV) → chave de saída Q3 → J3. O pacote 4S2P entra por um shunt Kelvin de 10 mΩ (INA226) e por um segundo diodo ideal. Enquanto o buck está ligado, o diodo da bateria fica bloqueado pelo pino CTL. O carregador é o BQ24650 (há símbolo na biblioteca do KiCad 10, então o CN3722 não foi preciso), ajustado para 14,40 V e 1 A com os valores do datasheet da TI.
+Fonte de 15 V → polyfuse 3 A + TVS → buck TPS54202 a 13,7 V → diodo ideal (LTC4412 + DMP3013SFV) → chave de saída Q3 → J3. O pacote 4S2P entra por um shunt Kelvin de 10 mΩ (INA226) e por um segundo diodo ideal. Enquanto o buck está ligado, o diodo da bateria fica bloqueado pelo pino CTL. O carregador é o BQ24650 (há símbolo na biblioteca do KiCad 10, então o CN3722 não foi preciso), ajustado para 14,22 V (resistores de 0,1 %) e 1 A com os valores do datasheet da TI.
 
 A regra de a saída continuar ligada com o ESP32 travado está no hardware. Q3 é ligado por Q4, que tem a base polarizada por VSYS; o ESP32 só consegue cortar a saída enquanto gera PWM de 10 kHz em IO3 (bomba de carga D7/D8 → Q5). Pino parado em 0, em 1 ou solto deixa a saída ligada. O preço disso é que, depois do corte a 11,6 V, o ESP32 tem de ficar acordado mantendo o PWM.
 
@@ -37,7 +37,7 @@ A carga também tem proteção de temperatura em hardware: o pino TS do BQ24650 
 
 ## O que só a bancada resolve
 
-- Se a carga chega a 14,4 V com fonte de 15 V: há o diodo SS34, o sensor de 40 mΩ e o MOSFET no caminho, e sobra cerca de 0,5 V (item 11). Se não chegar, fonte de 16 a 19 V e TVS maior.
+- Se a carga chega a 14,2 V com fonte de 15 V: há o diodo SS34, o sensor de 40 mΩ e o MOSFET no caminho, e sobra cerca de 0,5 V (item 11). Se não chegar, fonte de 16 a 19 V e TVS maior.
 - Calibração do INA226 e do divisor de VIN; leitura do NTC de -10 a 60 °C no ADC do C3.
 - Comportamento na troca rede → bateria: até o CTL do LTC4412 baixar, a carga passa pelo diodo de corpo de Q2 (cerca de 0,7 V a menos por alguns milissegundos); conferir no osciloscópio que câmera e AP não reiniciam.
 - Aquecimento das faixas de potência e de Q1, Q2 e Q3 a 2 A contínuos e em picos de 5 A; decidir 1 oz ou 2 oz (item 24).

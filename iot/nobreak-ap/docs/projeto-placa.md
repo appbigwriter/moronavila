@@ -9,7 +9,7 @@ Duas camadas, cerca de 80 × 60 mm. Caixa IP65 com o pacote 4S2P de 18650 LiFePO
 
 ```
 Fonte 15 V / 2 A (substitui a fonte 12 V original) ─► J1 ─► F1 ─► D1 TVS
-   ├─► U3 carregador 4S LiFePO4 (14,4 V, 1 A) ─► BMS 4S (módulo) ─► pacote 4S2P ─┐
+   ├─► U3 carregador 4S LiFePO4 (14,2 V, 1 A) ─► BMS 4S (módulo) ─► pacote 4S2P ─┐
    └─► U2 TPS54202 (buck, 13,6 V / 2 A) ─► ideal diode U4 (LTC4412 + PMOS) ─┐     │
                                                                            ├──► Q3 chave de saída ─► J3 saída 12 V (12–14,4 V)
 pacote 4S2P ─► R shunt 10 mΩ (U5 INA226) ─► ideal diode U6 (LTC4412 + PMOS) ─┘
@@ -45,7 +45,7 @@ Nota sobre Q3: com o ESP32 travado ou desligado, a saída **fica ligada** (prior
 |---|---|---|
 | U1 | ESP32-C3-WROOM-02 | `RF_Module:ESP32-C3-WROOM-02` |
 | U2 | TPS54202DDC (buck 2 A, até 28 V) | `Regulator_Switching:TPS54202DDC` |
-| U3 | Carregador multicélula: BQ24650 ou CN3722, ajustado para 14,4 V / 1 A | confirmar ou criar símbolo em `_comum/kicad-lib` |
+| U3 | Carregador multicélula: BQ24650 ou CN3722, ajustado para 14,2 V (0,1 %) / 1 A | confirmar ou criar símbolo em `_comum/kicad-lib` |
 | U4, U6 | LTC4412 (controlador de diodo ideal) + PMOS AO3401A ou DMP3013SFV | `Power_Management:LTC4412xS6`, `Transistor_FET:AO3401A` |
 | U5 | INA226 + shunt 10 mΩ 1% | `Sensor_Energy:INA226` (confirmar pasta) |
 | U7 | AP63203WU | `Regulator_Switching:AP63203WU` |

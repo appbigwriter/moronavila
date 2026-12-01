@@ -15,7 +15,7 @@ struct ParamsBateria {
   float capacidade_wh = 38.4f;    // 4S2P LiFePO4: 12,8 V x 3 Ah
   float reserva_frac = 0.10f;     // energia que sobra no corte a 11,6 V
   float eficiencia_carga = 0.96f; // Wh que entram no pacote x eficiência
-  float v_cheia = 14.3f;          // BQ24650 regula em 14,4 V
+  float v_cheia = 14.0f;          // BQ24650 regula em 14,22 V (pior caso baixo ~14,1 V)
   float i_fim_carga_a = 0.10f;    // C/10: o BQ24650 termina abaixo disso
   float t_fim_carga_s = 60.0f;    // condição de cheia mantida por esse tempo
 };
