@@ -620,6 +620,87 @@ void test_alertas_trocar_celulas_e_bateria_baixa_nos_limites() {
   TEST_ASSERT_FALSE(av.atual().bateria_baixa);
 }
 
+// ------------------------------------------------------------ cenários de ponta a ponta (regressão)
+// Cada cenário encadeia detector de rede, chave de saída, contador e modo economia,
+// como o laço do firmware faz a cada segundo.
+struct Planta {
+  DetectorRede rede;
+  ChaveSaida chave;
+  ContadorCarga contador;
+  float vin = 15.0f, vbat = 13.2f, ibat = 0.5f, p_carga = 10.0f;
+  Evento ultimo = Evento::Nenhum;
+  bool viu_economia = false;
+  int cortes = 0, religamentos = 0;
+
+  Planta() { contador.iniciar(38.4f * 0.9f, true); }
+
+  void passo() {
+    rede.atualizar(vin, 1.0f);
+    Evento e = chave.atualizar(vbat, rede.presente(), 1.0f, ibat);
+    if (e == Evento::Corte) { cortes++; contador.registrarCorte(); }
+    if (e == Evento::Religamento) religamentos++;
+    if (modoEconomia(chave.ligada(), rede.presente())) viu_economia = true;
+    ultimo = e;
+  }
+};
+
+void test_cenario_queda_longa_corta_uma_vez_e_entra_em_economia() {
+  Planta p;
+  for (int s = 0; s < 5; s++) p.passo();
+  p.vin = 0.0f;                         // queda da rede
+  p.ibat = -p.p_carga / 13.0f;
+  for (int s = 0; s < 3600 && p.cortes == 0; s++) {
+    p.vbat = 13.2f - s * 0.0005f;       // descarga lenta ate cruzar 11,6 V
+    p.passo();
+  }
+  TEST_ASSERT_TRUE(p.vbat < 11.7f);
+  TEST_ASSERT_EQUAL_INT(1, p.cortes);
+  TEST_ASSERT_FALSE(p.chave.ligada());
+  TEST_ASSERT_TRUE(p.viu_economia);
+  for (int s = 0; s < 600; s++) p.passo();  // continua sem rede: nao corta de novo nem religa
+  TEST_ASSERT_EQUAL_INT(1, p.cortes);
+  TEST_ASSERT_EQUAL_INT(0, p.religamentos);
+}
+
+void test_cenario_rede_volta_mas_bateria_ainda_baixa_mantem_cortado() {
+  Planta p;
+  p.chave.restaurar(true);
+  p.vin = 15.0f;
+  p.vbat = 12.0f;
+  p.ibat = 1.0f;
+  for (int s = 0; s < 120; s++) p.passo();
+  TEST_ASSERT_FALSE(p.chave.ligada());
+  TEST_ASSERT_EQUAL_INT(0, p.religamentos);
+  p.vbat = 12.8f;                        // carregou o bastante
+  for (int s = 0; s < 5; s++) p.passo();
+  TEST_ASSERT_TRUE(p.chave.ligada());
+  TEST_ASSERT_EQUAL_INT(1, p.religamentos);
+}
+
+void test_cenario_bateria_sob_corte_com_rede_ausente_nunca_religa() {
+  Planta p;
+  p.chave.restaurar(true);
+  p.vin = 0.0f;
+  p.ibat = 0.0f;
+  p.vbat = 13.4f;                        // bateria cheia, mas sem rede
+  for (int s = 0; s < 3600; s++) p.passo();
+  TEST_ASSERT_FALSE(p.chave.ligada());
+  TEST_ASSERT_EQUAL_INT(0, p.religamentos);
+  TEST_ASSERT_TRUE(p.viu_economia);
+}
+
+void test_cenario_medidor_falha_durante_o_teste_devolve_a_carga_ao_buck() {
+  TesteAutonomia t;
+  TEST_ASSERT_EQUAL_STRING("", t.iniciar(3600, true, 13.3f, 100));
+  for (int s = 0; s < 30; s++) t.atualizar(1.0f, 13.0f, -0.8f, 99, true, 10);
+  TEST_ASSERT_TRUE(t.ativo());           // IO10 mantem o buck desligado enquanto ativo
+  TEST_ASSERT_TRUE(t.falhaMedidor());    // INA226 sem resposta
+  TEST_ASSERT_FALSE(t.ativo());          // firmware religa o buck quando ativo() cai
+  TEST_ASSERT_EQUAL_STRING("medidor_falhou", t.resultado().motivo_fim);
+  // nova tentativa depois da falha continua possivel
+  TEST_ASSERT_EQUAL_STRING("", t.iniciar(600, true, 13.3f, 100));
+}
+
 int main(int, char**) {
   UNITY_BEGIN();
   RUN_TEST(test_contador_descarga_integra_wh);
@@ -676,5 +757,9 @@ int main(int, char**) {
   RUN_TEST(test_teste_autonomia_para_no_limite_de_tensao_e_carga);
   RUN_TEST(test_publicacao_na_virada_do_millis);
   RUN_TEST(test_alertas_trocar_celulas_e_bateria_baixa_nos_limites);
+  RUN_TEST(test_cenario_queda_longa_corta_uma_vez_e_entra_em_economia);
+  RUN_TEST(test_cenario_rede_volta_mas_bateria_ainda_baixa_mantem_cortado);
+  RUN_TEST(test_cenario_bateria_sob_corte_com_rede_ausente_nunca_religa);
+  RUN_TEST(test_cenario_medidor_falha_durante_o_teste_devolve_a_carga_ao_buck);
   return UNITY_END();
 }
