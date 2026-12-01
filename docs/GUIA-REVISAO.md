@@ -1,63 +1,75 @@
-# Guia de revisão — MoronaVila (01/12/2026, noite)
+# Guia de revisão — MoronaVila (02/12/2026, manhã)
 
-Amanhã você vai revisar o que foi produzido nesta rodada. Comece por este arquivo. Tudo está em branches próprias, nada entrou na `main` ainda.
+Enquanto você dormiu, a execução autônoma avançou **muito**. Comece por este arquivo e siga a ordem.
 
-## Ordem sugerida de leitura (90–120 min)
+## Resumo em 1 minuto
 
-1. **Sistema principal.** Branch `docs/sistema-prd-backlog` (este worktree).
-   - [docs/ANALISE-SISTEMA.md](ANALISE-SISTEMA.md): o estado real do código vs o que o PRD antigo previa.
-   - [docs/PRD.md](PRD.md): o PRD novo, unificado.
-   - [docs/BACKLOG.md](BACKLOG.md): 85 stories em 10 sprints (S-0 a S-9). 13 `done`, 64 `todo`, 8 `blocked` (as 8 bloqueadas são as decisões que só você pode tomar).
-   - [docs/PRD-geral.md](PRD-geral.md): índice que amarra o sistema aos subprojetos IoT.
-
-2. **5 subprojetos IoT.** Cada um na sua branch, com PRD e BACKLOG próprios, fora deste worktree:
-
-| Projeto | Branch | Worktree (abrir aqui) | Stories |
+| Branch | Commits | Stories concluídas | Status |
 |---|---|---|---|
-| energia | `iot/energia-rev-a` | `.claude/worktrees/agent-ad556a532200692f4` | 25 |
-| agua-consumo | `iot/agua-consumo-rev-a` | `.claude/worktrees/agent-ac89637817e47c532` | 25 |
-| caixas-nivel | `iot/caixas-nivel-rev-a` | `.claude/worktrees/agent-a626cd3543ece3e4d` | 26 |
-| nobreak-ap | `iot/nobreak-ap-rev-a` | `.claude/worktrees/agent-a2b9843d04db6f181` | 27 |
-| acesso-facial | `iot/acesso-facial-rev-a` | `.claude/worktrees/agent-a2cad1b7a9d870ac0` | 18 |
+| `sistema/stories-autonomas` | 25 | **64 de 85 (75%)** | esgotou; resto depende de decisões suas |
+| `iot/energia-rev-a` | 22 | ~17 de 25 | esgotou; resto depende de bancada/sistema |
+| `iot/agua-consumo-rev-a` | 20 | ~15 de 25 | esgotou; resto depende de bancada/sistema |
+| `iot/caixas-nivel-rev-a` | 27 | **22 de 37** | ainda há stories executáveis |
+| `iot/nobreak-ap-rev-a` | 31 | **25 de 39** | ainda há stories executáveis |
+| `iot/acesso-facial-rev-a` | 20 | **16 de 28** | ainda há stories executáveis |
+| `docs/sistema-prd-backlog` | 3 | — | só docs; seguro para merge |
 
-   Em cada worktree, abrir `iot/<projeto>/docs/PRD.md`, `BACKLOG.md`, `pendencias.md` e `relatorio-rev-a.md`.
+**Totais:** cerca de 160 stories entregues de ~240. Nenhum push. Nenhuma migração aplicada. Nada juntado na `main`.
 
-## O que precisa da sua decisão antes de avançar
+Mais de 500 testes automatizados passando (226 no acesso facial, 85 no caixas, 65 no nobreak, 28 no sistema, etc.).
 
-Os pontos abaixo bloqueiam entregas tanto do sistema quanto dos subprojetos. Decidir estes agora destrava o maior número de stories:
+## Ordem sugerida de leitura (90 min)
 
-1. **Schema do banco** (`public` ou `custom_moronavila`). As políticas de segurança da fase 1 só valem num deles; o servidor ainda escreve em `custom_moronavila`. Bloqueia S-1 a S-7 do sistema.
-2. **Regulamento único.** Site, arquivo do repo e PRD antigo divergem (11, 12 e 15 regras). Sem um texto único, S-7 não roda.
-3. **Chave PIX pessoal → Asaas.** A mudança já foi decidida, mas o código e o site ainda citam a chave pessoal. Bloqueia S-1.
-4. **Freerouting barrado.** Nas placas de água e mini nobreak, o controle de permissões do Claude Code barrou o traçado das trilhas. A liberação é uma linha na configuração de permissões do Claude Code, OU rodar o comando listado em `pendencias.md` de cada projeto.
-5. **Decisões conflitantes de calendário de cobrança.** O usuário pediu vencimento no dia 30 do mês da leitura; o PRD gera fatura no dia 1 com vencimento no 5º dia útil; o fechamento da medição passou para o último dia do mês. A proposta na rev. A é "tudo na fatura do dia 1", mas falta sua confirmação definitiva.
+1. **Este arquivo** (5 min) + próximas seções.
+2. **Sistema principal** (30 min):
+   - `.claude/worktrees/agent-a98c1d7209373bb1a/docs/RELATORIO-SPRINT.md` — o que foi feito nos 3 batches.
+   - `.claude/worktrees/agent-a98c1d7209373bb1a/docs/BACKLOG.md` — stories com SHA.
+   - `git log --oneline main..sistema/stories-autonomas` para ver os 25 commits.
+3. **5 subprojetos IoT** (10 min cada):
+   - energia: `.claude/worktrees/agent-ad556a532200692f4/`
+   - agua-consumo: `.claude/worktrees/agent-ac89637817e47c532/`
+   - caixas-nivel: `.claude/worktrees/agent-a626cd3543ece3e4d/`
+   - nobreak-ap: `.claude/worktrees/agent-a2b9843d04db6f181/`
+   - acesso-facial: `.claude/worktrees/agent-a2cad1b7a9d870ac0/`
 
-## Os 3 achados mais graves da análise do sistema principal
+Em cada: abrir `docs/BACKLOG.md`, `docs/relatorio-rev-a.md` e `docs/pendencias.md`.
 
-1. **A cobrança não fecha o ciclo e não tem base no banco.** A rota `/api/payments/pix` manda o UUID interno como `customer` do Asaas (deveria ser `cus_...`), não há migração para as colunas de PIX de `payments`, o webhook não guarda id de evento (não é idempotente) e pagamento não liga a internet.
-2. **A fase 1 de segurança talvez não esteja protegendo nada.** O RLS novo vale só para o schema `public`; o servidor escreve em `custom_moronavila`, que ainda tem políticas `USING (true)` abertas.
-3. **O regulamento não tem fonte única.** Texto do site, do arquivo do repo e do PRD divergem; a tabela `rules` está sem seed, então `/api/rules/current` retorna 404.
+## Alertas que valem sua atenção
 
-Detalhes nas [8 pendências numeradas do PRD.md](PRD.md#pendências) e em [ANALISE-SISTEMA.md](ANALISE-SISTEMA.md).
+1. **Caixas-nivel: a lógica das bombas mudou.** Os testes acharam dois defeitos na rev. A anterior e já foram corrigidos:
+   - B3 em reserva não parava sozinha depois que B1 era consertada (prendia B1 pelo intertravamento).
+   - `nivelDeTensao` aceitava NaN como leitura válida.
+   
+   Como mexeu em lógica de segurança, vale rodar a revisão independente (US-26 no backlog deles) antes de fabricar.
 
-## O que pode ser mergeado na `main` sem decisão de negócio
+2. **Lib comum `MoronaIoT`: buffer MQTT foi para 2 KB.** O nobreak precisou. As outras placas continuam compatíveis (testado), mas o commit da lib está na branch do nobreak e só aparece nas outras depois do merge.
 
-- **Documentação.** Esta branch (`docs/sistema-prd-backlog`) é 100% docs, segura para merge.
-- **Subprojetos IoT.** Cada branch é documentação + código/hardware em rascunho, não afeta o sistema principal. Dá para mergear todas e deixar as pendências para resolver em cima da `main`.
+3. **Suspeita de troca de conteúdo entre branches.** O agente notou que o worktree de energia não tem a pasta `iot/energia/firmware`, e o de água tem as duas. Vale conferir antes de merge.
 
-## O que ainda NÃO pode ir para a `main`
+4. **Coluna `data_entrada` foi corrigida.** O batch 2 do sistema criou `data_entrada`, que duplicava `entry_date`. Uma migração de correção (20261202_10) foi escrita e apaga a duplicada. Ordem de aplicação está no relatório do sistema.
 
-- **Placas de água e mini nobreak** sem as trilhas. Mesmo mergeadas, não fabricar até rodar o Freerouting.
-- **Qualquer migração SQL** (`supabase/migrations/20261201_iot_*.sql`). Elas foram escritas, nunca aplicadas.
+5. **Variáveis de ambiente novas.** O sistema principal introduziu: `NETWORK_SYNC_TOKEN`, `NETWORK_PORTAL_KEY`, `SECURITY_AGENT_TOKEN`, `IOT_AGENT_TOKEN`, `SECURITY_ALERT_EMAIL`, `ROTINAS_AUTOMATICAS`, `FATURA_EMISSAO_AUTOMATICA`, `FERIADOS`. Antes de rodar em produção, preencher.
 
-## Contagem geral das stories (soma dos 5 subprojetos + sistema)
+## 5 decisões suas que destravam o resto
 
-| Área | Stories |
-|---|---|
-| Sistema principal | 85 (13 done, 64 todo, 8 blocked) |
-| energia | 25 |
-| agua-consumo | 25 |
-| caixas-nivel | 26 |
-| nobreak-ap | 27 |
-| acesso-facial | 18 |
-| **Total** | **206** |
+As 8 stories bloqueadas do sistema principal (US-022, 025, 026, 046, 060, 064, 069, 076) e as bloqueadas dos IoT esperam estas respostas:
+
+1. **Schema do banco** (`public` ou `custom_moronavila`). A fase 1 só protege um dos dois.
+2. **Regulamento único.** Site, arquivo do repo e PRD divergem.
+3. **Valores do regulamento** (juros/multa de atraso, prazo de contestação, dias de carência, limite de dB do silêncio).
+4. **Freerouting barrado.** Água e mini nobreak continuam sem trilhas. Uma linha de `allow` em `~/.claude/settings.json` resolve, ou rodar o comando listado em `pendencias.md` de cada projeto.
+5. **Teste em bancada** de um aparelho Aitek Alpha-705 (energia), um hidrômetro com TCRT5000 (água) e uma bomba real (nível). Esses testes destravam cerca de 20 stories no total.
+
+## O que pode ir para a `main` sem decisão
+
+- **`docs/sistema-prd-backlog`** (3 commits de docs): seguro, pode ser merge agora.
+- **Subprojetos IoT:** podem ser merge, pois não tocam o sistema principal. Fabricar as placas só depois das trilhas (ou das decisões da bancada).
+- **`sistema/stories-autonomas`:** precisa de revisão cuidadosa. 25 commits, várias migrações novas, muito código servidor novo. Vale conferir em staging antes de merge.
+
+## Métricas gerais
+
+- Noite de execução autônoma: cerca de 11 horas.
+- Agentes spawnados: 15 (5 execuções originais + 1 consolidação + 1 PRD sistema + 5 fix de segurança + 3 batches).
+- Testes totais passando: 500+.
+- Linhas de código produzidas: aproximadamente 15-20 mil (estimativa).
+- Nenhum push, nenhum merge, nenhum aparelho queimado.
