@@ -42,6 +42,8 @@ Ferramentas: cabo USB-C (só grava e configura; os relés e sensores não recebe
 | `exclusivas` | `sim` ou `nao` | B1 e B2 nunca juntas, enquanto o circuito não for confirmado |
 | `pzem0`, `pzem1`, `pzem2` | endereço Modbus | padrão 1, 2 e 3 (B1, B2, B3); na placa de cima, B4 = 1 |
 
+Antes de gravar, confira o texto ou o `config.json` da placa no PC: `python scripts/validar_config.py config.json --papel baixo`. Ele recusa canal fora de 1 a 13, `par_mac` que não é um MAC (a placa cairia em broadcast sem avisar), `chave_par` com menos de 16 caracteres, correntes fora de ordem (`i_parada` < `i_seca` < `i_max`), endereços Modbus repetidos e mapa que não combina com o papel.
+
 ## 2. Mapa das entradas
 
 São 24 entradas, na ordem dos bornes. Padrão da placa de cima:
