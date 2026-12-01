@@ -167,3 +167,29 @@ Base: [PRD.md](PRD.md) e [pendencias.md](pendencias.md) (a numeração entre par
 - Aceite: relatório de revisão sem itens críticos abertos.
 - Dependências: US-07.
 - Status: todo.
+
+## S-6 Apoio sem bancada (feito sem o usuário)
+
+### US-27 Testes de borda da lógica
+- Descrição: 11 testes novos: virada do `millis`, limiares de B2, notícia no limite de 10 min, 4-20 mA nos extremos, 8 combinações da R, reset de falha, escalonamento sem exclusivas, comando manual de 0 e de 600 min.
+- Aceite: 64 de 64 testes (MSVC), sem avisos.
+- Dependências: US-10.
+- Status: done. `b026105`
+
+### US-28 Simulador da lógica das bombas
+- Descrição: `firmware/simulador/` (linha de comando, usa a mesma `lib/logica`), cinco cenários e `simulador_msvc.bat`, para teste manual no PC.
+- Aceite: os cinco cenários rodam e mostram as partidas, paradas e alertas esperados.
+- Dependências: US-10.
+- Status: done. `d1502eb`
+
+### US-29 Validador do BACKLOG
+- Descrição: `scripts/validar_backlog.py` confere campos, status, SHA no git, dependências e ciclos; 10 testes em `scripts/test_validar_backlog.py`.
+- Aceite: este BACKLOG passa sem erro.
+- Dependências: nenhuma.
+- Status: done. `16690dc`
+
+### US-30 Guia de instalação e troubleshooting
+- Descrição: `guia-instalacao.md` e `troubleshooting-faq.md`, com alertas, falhas e perguntas comuns. Rascunho, a validar na bancada.
+- Aceite: documentos coerentes com o firmware e o contrato MQTT.
+- Dependências: US-10.
+- Status: done. `7f16c7b`

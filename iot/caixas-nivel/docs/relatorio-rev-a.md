@@ -85,3 +85,11 @@ Lista completa em `docs/pendencias.md`. Os principais:
 5. Medir a corrente normal de cada bomba e configurar as faixas de "rodando a seco" e "sobrecorrente".
 6. Preencher os códigos LCSC da BOM e revisar o posicionamento antes do pedido.
 7. Aplicar a migração depois de revisada e levantar quais caixas abastecem quais unidades.
+
+## Atualização: trabalho sem bancada (01/12/2026)
+
+- Testes da lógica: de 53 para 64 casos (virada do `millis`, limiares de B2, notícia no limite, 4-20 mA nos extremos, reset de falha, escalonamento). Passam no MSVC, sem avisos. Um deles documenta o item 35 das pendências.
+- Simulador em `firmware/simulador/` (cinco cenários, `simulador_msvc.bat`) para exercitar a lógica sem a placa.
+- `scripts/validar_backlog.py` valida o BACKLOG.
+- `guia-instalacao.md` e `troubleshooting-faq.md`, em rascunho.
+- Continua parado, por depender do usuário, da bancada ou do local: tamanho da placa, revisão visual, relé G5LE-1, LCSC, gcc para `pio test`, ajustes de firmware, migração, agente local, painel, levantamento no local, testes de campo, revisão independente.
