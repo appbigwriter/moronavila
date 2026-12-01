@@ -2,7 +2,8 @@ import { supabase } from './supabase';
 
 export function getLocalApiBase() {
   if (typeof window === 'undefined') return '';
-  return window.location.hostname === 'localhost' ? 'http://localhost:4000' : '';
+  // Mesma origem. No desenvolvimento o Vite repassa /api ao servidor (vite.config.ts).
+  return '';
 }
 
 // Chamada ao servidor da propria aplicacao, com o token do usuario logado.

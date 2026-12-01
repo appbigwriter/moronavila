@@ -357,7 +357,7 @@ async function sendApprovalEmail(toEmail: string, name: string): Promise<{ sent:
 // Ambiente configuravel (padrao: sandbox). A chave so do servidor; o nome com
 // VITE_ fica como reserva ate a limpeza da US-081.
 const ASAAS_API_URL = process.env.ASAAS_API_URL || 'https://sandbox.asaas.com/api/v3';
-const ASAAS_API_KEY = process.env.ASAAS_API_KEY || process.env.VITE_ASAAS_API_KEY || '';
+const ASAAS_API_KEY = process.env.ASAAS_API_KEY || '';
 const ASAAS_WEBHOOK_SECRET = process.env.ASAAS_WEBHOOK_SECRET || '';
 
 app.set('trust proxy', Number(process.env.TRUST_PROXY_HOPS ?? 1));
@@ -764,10 +764,23 @@ app.post('/api/send-approval-email', exigeLogin, exigeAdmin, async (req, res) =>
             return res.status(404).json({ success: false, error: 'E-mail do morador não localizado.' });
         }
 
+        // Principal aprovado vira cliente de cobranca. Falha aqui nao desfaz a aprovacao.
+        let asaasCustomerId: string | null = null;
+        let asaasError: string | undefined;
+        if (updatedResident?.id && updatedResident.role === 'Morador' && ASAAS_API_KEY) {
+            const sync = await sincronizaClienteAsaas(updatedResident.id);
+            asaasCustomerId = ((sync.body as any)?.customerId as string) || null;
+            // Segundo morador nao e cliente: nao conta como erro
+            if (!asaasCustomerId && sync.status !== 409) asaasError = (sync.body as any)?.error;
+            if (asaasError) console.warn('Aprovacao sem cliente Asaas:', asaasError);
+        }
+
         const mailResult = await sendApprovalEmail(targetEmail, targetName);
 
         return res.json({
             success: true,
+            asaasCustomerId,
+            asaasError,
             emailSent: mailResult.sent,
             emailError: mailResult.error,
             message: mailResult.sent
@@ -1124,14 +1137,16 @@ app.post('/api/rules/accept', exigeLogin, async (req, res) => {
 // segundo cliente: reaproveita o gravado ou o que o Asaas ja tem com a
 // mesma externalReference.
 
-app.post('/api/asaas/customers/sync', limitePorIp('asaas-sync', 30, 15 * 60 * 1000), exigeLogin, exigeAdmin, async (req, res) => {
+type ResultadoSyncAsaas = { status: number; body: Record<string, unknown> };
+
+// Cria (ou reaproveita) o cliente do Asaas do principal. Usada pela rota do
+// administrador e pela aprovacao do morador.
+async function sincronizaClienteAsaas(residentId: string, dryRun = false): Promise<ResultadoSyncAsaas> {
     if (!ASAAS_API_KEY) {
-        return res.status(503).json({ success: false, error: 'ASAAS_API_KEY nao configurada no servidor.' });
+        return { status: 503, body: { success: false, error: 'ASAAS_API_KEY nao configurada no servidor.' } };
     }
-    const residentId = String(req.body?.residentId || '').trim();
-    const dryRun = req.body?.dryRun === true;
     if (!residentId) {
-        return res.status(400).json({ success: false, error: 'residentId obrigatorio.' });
+        return { status: 400, body: { success: false, error: 'residentId obrigatorio.' } };
     }
 
     const { data: resident, error: readError } = await supabase
@@ -1141,28 +1156,28 @@ app.post('/api/asaas/customers/sync', limitePorIp('asaas-sync', 30, 15 * 60 * 10
         .maybeSingle();
     if (readError) {
         const faltaColuna = /asaas_customer_id/.test(readError.message);
-        return res.status(faltaColuna ? 503 : 500).json({
-            success: false,
-            error: faltaColuna ? 'Migracao 20261202_02_cobranca_base ainda nao aplicada.' : readError.message
-        });
+        return {
+            status: faltaColuna ? 503 : 500,
+            body: { success: false, error: faltaColuna ? 'Migracao 20261202_02_cobranca_base ainda nao aplicada.' : readError.message }
+        };
     }
-    if (!resident) return res.status(404).json({ success: false, error: 'Morador nao encontrado.' });
+    if (!resident) return { status: 404, body: { success: false, error: 'Morador nao encontrado.' } };
     if (resident.role !== 'Morador') {
-        return res.status(400).json({ success: false, error: 'Somente moradores viram clientes de cobranca.' });
+        return { status: 400, body: { success: false, error: 'Somente moradores viram clientes de cobranca.' } };
     }
     if (resident.unit_role !== 'principal') {
-        return res.status(409).json({ success: false, error: 'O cliente de cobranca e o morador principal da unidade.' });
+        return { status: 409, body: { success: false, error: 'O cliente de cobranca e o morador principal da unidade.' } };
     }
     if (resident.asaas_customer_id) {
-        return res.json({ success: true, created: false, customerId: resident.asaas_customer_id });
+        return { status: 200, body: { success: true, created: false, customerId: resident.asaas_customer_id } };
     }
 
     const cpfCnpj = String(resident.cpf || '').replace(/\D/g, '');
     if (cpfCnpj.length !== 11 && cpfCnpj.length !== 14) {
-        return res.status(400).json({ success: false, error: 'CPF do morador ausente ou invalido.' });
+        return { status: 400, body: { success: false, error: 'CPF do morador ausente ou invalido.' } };
     }
     if (!resident.name || !resident.email) {
-        return res.status(400).json({ success: false, error: 'Nome e e-mail do morador sao obrigatorios.' });
+        return { status: 400, body: { success: false, error: 'Nome e e-mail do morador sao obrigatorios.' } };
     }
     const telefone = String(resident.phone || '').replace(/\D/g, '');
 
@@ -1177,11 +1192,7 @@ app.post('/api/asaas/customers/sync', limitePorIp('asaas-sync', 30, 15 * 60 * 10
     if (telefone.length >= 10) payload.mobilePhone = telefone;
 
     if (dryRun) {
-        return res.json({
-            success: true,
-            dryRun: true,
-            wouldSend: { ...payload, cpfCnpj: `***${cpfCnpj.slice(-4)}` }
-        });
+        return { status: 200, body: { success: true, dryRun: true, wouldSend: { ...payload, cpfCnpj: `***${cpfCnpj.slice(-4)}` } } };
     }
 
     try {
@@ -1215,11 +1226,16 @@ app.post('/api/asaas/customers/sync', limitePorIp('asaas-sync', 30, 15 * 60 * 10
             .is('asaas_customer_id', null);
         if (gravaError) throw new Error(gravaError.message);
 
-        return res.json({ success: true, created, customerId });
+        return { status: 200, body: { success: true, created, customerId } };
     } catch (err: any) {
         console.error('Erro ao sincronizar cliente Asaas:', err?.message);
-        return res.status(502).json({ success: false, error: err?.message || 'Falha ao falar com o Asaas.' });
+        return { status: 502, body: { success: false, error: err?.message || 'Falha ao falar com o Asaas.' } };
     }
+}
+
+app.post('/api/asaas/customers/sync', limitePorIp('asaas-sync', 30, 15 * 60 * 1000), exigeLogin, exigeAdmin, async (req, res) => {
+    const resultado = await sincronizaClienteAsaas(String(req.body?.residentId || '').trim(), req.body?.dryRun === true);
+    return res.status(resultado.status).json(resultado.body);
 });
 
 // --- ENDPOINTS DE PAGAMENTO PIX ---
@@ -1259,9 +1275,13 @@ app.post('/api/payments/pix', async (req, res) => {
                 });
             }
 
+            if (!ASAAS_API_KEY) {
+                return res.status(503).json({ success: false, error: 'Cobranca indisponivel: ASAAS_API_KEY nao configurada no servidor.' });
+            }
+
             const residentResult = await supabase
                 .from('residents')
-                .select('id, name, email')
+                .select('id, room_id, unit_role, asaas_customer_id')
                 .eq('id', targetResidentId)
                 .maybeSingle();
 
@@ -1269,7 +1289,34 @@ app.post('/api/payments/pix', async (req, res) => {
                 return res.status(404).json({ success: false, error: 'Residente nao encontrado.' });
             }
 
-            const resident = residentResult.data;
+            // A cobranca vai para o cliente do principal da unidade (cus_...)
+            let customerId: string | null = residentResult.data.asaas_customer_id || null;
+            if (!customerId && residentResult.data.unit_role === 'segundo' && residentResult.data.room_id) {
+                const { data: principal } = await supabase
+                    .from('residents')
+                    .select('asaas_customer_id')
+                    .eq('room_id', residentResult.data.room_id)
+                    .eq('unit_role', 'principal')
+                    .maybeSingle();
+                customerId = principal?.asaas_customer_id || null;
+            }
+            if (!customerId && residentResult.data.unit_role === 'principal') {
+                const sync = await sincronizaClienteAsaas(residentResult.data.id);
+                customerId = (sync.body as any)?.customerId || null;
+                if (!customerId) {
+                    return res.status(sync.status >= 400 ? sync.status : 409).json({
+                        success: false,
+                        error: (sync.body as any)?.error || 'Cliente de cobranca nao criado.'
+                    });
+                }
+            }
+            if (!customerId) {
+                return res.status(409).json({
+                    success: false,
+                    error: 'A unidade ainda nao tem cliente de cobranca. Fale com a administracao.'
+                });
+            }
+
             const response = await fetch(`${ASAAS_API_URL}/payments`, {
                 method: 'POST',
                 headers: {
@@ -1278,9 +1325,7 @@ app.post('/api/payments/pix', async (req, res) => {
                 },
                 body: JSON.stringify({
                     billingType: 'PIX',
-                    customer: targetResidentId,
-                    name: resident.name,
-                    email: resident.email,
+                    customer: customerId,
                     value: payment.amount,
                     description: payment.description || `VPR Manager - ${payment.month}`,
                     externalReference: payment.id,
@@ -1290,13 +1335,22 @@ app.post('/api/payments/pix', async (req, res) => {
 
             const paymentData = await response.json();
             if (!response.ok) {
-                throw new Error(paymentData.errors?.[0]?.description || 'Erro no Asaas');
+                return res.status(502).json({
+                    success: false,
+                    error: paymentData.errors?.[0]?.description || `Asaas respondeu ${response.status} ao criar a cobranca.`
+                });
             }
 
             const qrResponse = await fetch(`${ASAAS_API_URL}/payments/${paymentData.id}/pixQrCode`, {
                 headers: { 'access_token': ASAAS_API_KEY }
             });
             const qrData = await qrResponse.json();
+            if (!qrResponse.ok || !qrData?.payload) {
+                return res.status(502).json({
+                    success: false,
+                    error: qrData?.errors?.[0]?.description || `Asaas respondeu ${qrResponse.status} ao gerar o QR Code.`
+                });
+            }
 
             await supabase
                 .from('payments')
@@ -1322,6 +1376,14 @@ app.post('/api/payments/pix', async (req, res) => {
     });
 });
 
+// Comparacao em tempo constante de segredos e tokens
+function segredoIgual(enviado: unknown, esperado: string): boolean {
+    if (!esperado || typeof enviado !== 'string') return false;
+    const x = Buffer.from(enviado);
+    const y = Buffer.from(esperado);
+    return x.length === y.length && timingSafeEqual(x, y);
+}
+
 app.post('/api/payments/webhook', async (req, res) => {
     if (!ASAAS_WEBHOOK_SECRET) {
         console.warn('ASAAS_WEBHOOK_SECRET nao configurada no .env.local');
@@ -1333,29 +1395,68 @@ app.post('/api/payments/webhook', async (req, res) => {
         req.headers['asaas-access-token'] ||
         req.headers['x-webhook-secret'];
 
-    if (providedSecret !== ASAAS_WEBHOOK_SECRET) {
+    if (!segredoIgual(Array.isArray(providedSecret) ? providedSecret[0] : providedSecret, ASAAS_WEBHOOK_SECRET)) {
         return res.status(401).json({ error: 'Webhook nao autorizado.' });
     }
 
-    const event = req.body;
-    console.log('Webhook Asaas recebido:', event.event);
+    const event = req.body || {};
+    const tipoEvento = String(event.event || '');
+    const pagamento = event.payment || {};
+    console.log('Webhook Asaas recebido:', tipoEvento);
 
-    if ((event.event === 'PAYMENT_RECEIVED' || event.event === 'PAYMENT_CONFIRMED') && event.payment?.externalReference) {
-        const externalRef = event.payment.externalReference;
+    // Idempotencia (US-020): o mesmo evento nao produz efeito duas vezes.
+    // Sem o id do evento, usa evento + cobranca. Sem a tabela (migracao nao
+    // aplicada), segue sem idempotencia e avisa no log.
+    const eventId = String(event.id || (tipoEvento && pagamento.id ? `${tipoEvento}:${pagamento.id}` : ''));
+    if (eventId) {
+        const { error: eventoError } = await supabase
+            .from('webhook_events')
+            .insert({ event_id: eventId, provider: 'asaas', event_type: tipoEvento, payload: event });
+        if (eventoError) {
+            if (eventoError.code === '23505') return res.status(200).send('OK');
+            if (eventoError.code === '42P01' || /webhook_events/.test(eventoError.message)) {
+                console.warn('webhook_events ausente; processando sem idempotencia.');
+            } else {
+                console.error('Erro ao registrar evento do webhook:', eventoError.message);
+                return res.status(500).json({ error: 'Falha ao registrar o evento.' });
+            }
+        }
+    }
 
-        try {
+    const pago = tipoEvento === 'PAYMENT_RECEIVED' || tipoEvento === 'PAYMENT_CONFIRMED';
+    const vencido = tipoEvento === 'PAYMENT_OVERDUE';
+
+    try {
+        // Cobranca avulsa antiga (payments)
+        if (pago && pagamento.externalReference) {
             await supabase
                 .from('payments')
-                .update({
-                    status: 'Pago',
-                    payment_date: new Date().toISOString().split('T')[0]
-                })
-                .eq('id', externalRef);
-
-            console.log(`Pagamento ${externalRef} confirmado via Webhook.`);
-        } catch (err) {
-            console.error('Erro ao atualizar status via Webhook:', err);
+                .update({ status: 'Pago', payment_date: new Date().toISOString().split('T')[0] })
+                .eq('id', pagamento.externalReference);
         }
+
+        // Fatura da unidade (invoices), ligada pela cobranca do Asaas
+        if ((pago || vencido) && pagamento.id) {
+            const { data: fatura } = await supabase
+                .from('invoices')
+                .select('id, room_id, status')
+                .eq('asaas_payment_id', pagamento.id)
+                .maybeSingle();
+            if (fatura) {
+                if (pago && fatura.status !== 'paga') {
+                    await supabase.from('invoices').update({ status: 'paga', paid_at: new Date().toISOString() }).eq('id', fatura.id);
+                    // US-021: fatura paga reativa a internet da unidade (as listas de rede refletem em ate 1 minuto)
+                    await supabase.from('residents').update({ internet_active: true }).eq('room_id', fatura.room_id).eq('role', 'Morador');
+                } else if (vencido && fatura.status === 'emitida') {
+                    await supabase.from('invoices').update({ status: 'vencida' }).eq('id', fatura.id);
+                }
+            }
+        }
+    } catch (err) {
+        console.error('Erro ao aplicar evento do webhook:', err);
+        // Libera o evento para o Asaas poder reenviar
+        if (eventId) await supabase.from('webhook_events').delete().eq('event_id', eventId);
+        return res.status(500).json({ error: 'Falha ao aplicar o evento.' });
     }
 
     res.status(200).send('OK');
