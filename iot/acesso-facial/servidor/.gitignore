@@ -1,3 +1,4 @@
 frigate.env
 config/
 gravacoes/
+.compose-erro.tmp
