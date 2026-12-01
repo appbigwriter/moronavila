@@ -25,9 +25,9 @@ Os requisitos de cada um estão em `docs/requisitos.md`. Cada um também tem `do
 | Energia por unidade | `iot/energia/docs/PRD.md` + `BACKLOG.md` (branch `iot/energia-rev-a`) |
 | Água por unidade | `iot/agua-consumo/docs/PRD.md` + `BACKLOG.md` (branch `iot/agua-consumo-rev-a`) |
 | Caixas e bombas | `iot/caixas-nivel/docs/PRD.md` + `BACKLOG.md` (branch `iot/caixas-nivel-rev-a`) |
-| No-break dos APs | `iot/nobreak-ap/docs/requisitos.md` |
-| Acesso facial (câmeras no corredor) | `iot/acesso-facial/docs/requisitos.md` |
-| Irrigação | `iot/irrigacao/docs/requisitos.md` |
+| No-break dos APs | `iot/nobreak-ap/docs/PRD.md` + `BACKLOG.md` (branch `iot/nobreak-ap-rev-a`) |
+| Acesso facial (câmeras no corredor) | `iot/acesso-facial/docs/PRD.md` + `BACKLOG.md` (branch `iot/acesso-facial-rev-a`) |
+| Irrigação | `iot/irrigacao/docs/requisitos.md` (adiado: jardim em reforma) |
 
 Os projetos de `iot/` têm branches de revisão próprias (`iot/*-rev-a`); esses links valem para o conteúdo que está na `main`.
 
