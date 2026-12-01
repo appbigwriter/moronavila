@@ -14,6 +14,7 @@ import pg from 'pg';
 import { somaDias, mesAnterior, mesSeguinte, primeiroDiaDoMes } from './src/lib/regras/datas';
 import { calculaFaturaDeEntrada, calculaFaturaMensal, calculaQuitacaoDeSaida, type FaturaCalculada } from './src/lib/regras/faturas';
 import { normalizaMac, estadoDeRede, type ListaDeRede } from './src/lib/regras/rede';
+import { consumoDasLeituras, valorDoConsumo } from './src/lib/regras/consumo';
 
 // Garantir prioridade IPv4 em containers Docker / Node 20 (evita TypeError: fetch failed por IPv6)
 dns.setDefaultResultOrder('ipv4first');
@@ -2158,33 +2159,110 @@ app.post('/api/consumo/tarifas', limitePorIp('consumo-tarifa', 30, 15 * 60 * 100
     return res.status(201).json({ success: true, tariffId: data.id });
 });
 
-// Consumo do mes a partir das leituras acumuladas. Acumulado que diminui
-// (medidor trocado ou zerado) vira novo ponto de partida.
-function consumoDasLeituras(leituras: number[]): number {
-    let total = 0;
-    for (let i = 1; i < leituras.length; i++) {
-        total += leituras[i] >= leituras[i - 1] ? leituras[i] - leituras[i - 1] : leituras[i];
+// --- CONSUMO: FECHAMENTO, AGENTE E ITENS NA FATURA (US-072, US-074, US-075) ---
+
+const IOT_AGENT_TOKEN = process.env.IOT_AGENT_TOKEN || '';
+const exigeAgenteIot: express.RequestHandler = (req, res, next) => {
+    if (!IOT_AGENT_TOKEN) return res.status(503).json({ success: false, error: 'Agente de medicao nao configurado.' });
+    if (!tokenDoAgenteValido(req, IOT_AGENT_TOKEN)) return res.status(401).json({ success: false, error: 'Nao autorizado.' });
+    next();
+};
+
+// Recalcula o consumo diario de um ponto a partir das leituras dos dias informados
+async function recalculaConsumoDiario(pointId: string, dias: string[]) {
+    for (const dia of dias) {
+        const inicio = `${dia}T00:00:00-03:00`;
+        const fim = `${somaDias(dia, 1)}T00:00:00-03:00`;
+        const { data: anterior } = await supabase.from('iot_readings').select('read_at, acumulado')
+            .eq('point_id', pointId).lt('read_at', inicio).order('read_at', { ascending: false }).limit(1).maybeSingle();
+        const { data: doDia } = await supabase.from('iot_readings').select('read_at, acumulado')
+            .eq('point_id', pointId).gte('read_at', inicio).lt('read_at', fim).order('read_at', { ascending: true });
+        const serie = [...(anterior ? [anterior] : []), ...(doDia || [])].map((l: any) => ({ lidoEm: l.read_at, acumulado: Number(l.acumulado) }));
+        const consumo = serie.length >= 2 ? consumoDasLeituras(serie.map((l) => l.acumulado)) : 0;
+        await supabase.from('iot_consumo_diario').upsert({ point_id: pointId, dia, consumo }, { onConflict: 'point_id,dia' });
     }
-    return Math.round(total * 1000) / 1000;
 }
 
-// Fechamento manual de um mes (AAAA-MM). Idempotente: ponto ja fechado e pulado.
-app.post('/api/consumo/fechamento', limitePorIp('consumo-fechamento', 10, 15 * 60 * 1000), exigeLogin, exigeAdmin, async (req, res) => {
-    const mes = String(req.body?.mes || '');
-    if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(mes)) {
-        return res.status(400).json({ success: false, error: 'mes deve ser AAAA-MM.' });
+// O agente envia as leituras acumuladas. Repetir a mesma leitura (ponto + horario) nao duplica.
+app.post('/api/iot/leituras', limitePorIp('iot-leituras', 300, 60 * 1000), exigeAgenteIot, async (req, res) => {
+    const leituras = Array.isArray(req.body?.leituras) ? req.body.leituras.slice(0, 500) : null;
+    if (!leituras) return res.status(400).json({ success: false, error: 'Campo leituras obrigatorio.' });
+
+    const diasPorPonto = new Map<string, Set<string>>();
+    let gravadas = 0;
+    const rejeitadas: Array<{ indice: number; motivo: string }> = [];
+    for (let i = 0; i < leituras.length; i++) {
+        const l = leituras[i] || {};
+        const quando = new Date(l.lidoEm);
+        const acumulado = Number(l.acumulado);
+        if (!l.pointId || Number.isNaN(quando.getTime()) || !Number.isFinite(acumulado) || acumulado < 0) {
+            rejeitadas.push({ indice: i, motivo: 'pointId, lidoEm e acumulado (>= 0) sao obrigatorios' });
+            continue;
+        }
+        if (quando.getTime() > Date.now() + 5 * 60 * 1000) {
+            rejeitadas.push({ indice: i, motivo: 'leitura no futuro' });
+            continue;
+        }
+        const { data, error } = await supabase.from('iot_readings')
+            .upsert({ point_id: String(l.pointId), read_at: quando.toISOString(), acumulado }, { onConflict: 'point_id,read_at', ignoreDuplicates: true })
+            .select('id');
+        if (error) {
+            if (error.code === '23503') { rejeitadas.push({ indice: i, motivo: 'ponto desconhecido' }); continue; }
+            return erroDeMigracao(res, error, /iot_readings/, '20261202_09_consumo_tarifas_fechamentos');
+        }
+        if ((data || []).length > 0) {
+            gravadas++;
+            const dia = quando.toLocaleDateString('en-CA', { timeZone: 'America/Sao_Paulo' });
+            if (!diasPorPonto.has(String(l.pointId))) diasPorPonto.set(String(l.pointId), new Set());
+            diasPorPonto.get(String(l.pointId))!.add(dia);
+        }
     }
+    for (const [pointId, dias] of diasPorPonto) await recalculaConsumoDiario(pointId, Array.from(dias)).catch((e) => console.warn('consumo diario:', e?.message));
+
+    if (req.body?.dispositivo) {
+        await supabase.from('iot_devices').update({ last_seen_at: new Date().toISOString(), firmware: req.body?.firmware ? String(req.body.firmware).slice(0, 40) : undefined })
+            .eq('device_key', String(req.body.dispositivo).slice(0, 80));
+    }
+    return res.status(rejeitadas.length === leituras.length && leituras.length > 0 ? 400 : 201).json({ success: gravadas > 0 || rejeitadas.length === 0, gravadas, repetidas: leituras.length - gravadas - rejeitadas.length, rejeitadas });
+});
+
+// O agente pergunta o que medir e se ha comando pendente (leitura imediata)
+app.get('/api/iot/comandos', limitePorIp('iot-comandos', 120, 60 * 1000), exigeAgenteIot, async (_req, res) => {
+    res.setHeader('Cache-Control', 'no-store');
+    const [pontos, comandos] = await Promise.all([
+        supabase.from('iot_meter_points').select('id, kind, label, unit, room_id').eq('active', true),
+        supabase.from('iot_commands').select('id, point_id, action, created_at').eq('status', 'pendente').order('created_at', { ascending: true }).limit(100)
+    ]);
+    if (pontos.error) return erroDeMigracao(res, pontos.error, /iot_meter_points/, '20261202_09_consumo_tarifas_fechamentos');
+    // Sem a migracao 15 ainda nao ha fila de comandos: devolve so os pontos
+    return res.json({ success: true, pontos: pontos.data || [], comandos: comandos.error ? [] : (comandos.data || []) });
+});
+
+app.post('/api/iot/comandos/:id/ack', limitePorIp('iot-ack', 300, 60 * 1000), exigeAgenteIot, async (req, res) => {
+    const { data, error } = await supabase.from('iot_commands')
+        .update({ status: 'concluido', done_at: new Date().toISOString() }).eq('id', String(req.params.id || '')).eq('status', 'pendente').select('id').maybeSingle();
+    if (error) return erroDeMigracao(res, error, /iot_commands/, '20261202_15_consumo_agente');
+    return res.json({ success: true, atualizado: !!data });
+});
+
+// O administrador pede uma leitura imediata de um ponto
+app.post('/api/iot/comandos', limitePorIp('iot-comando', 30, 15 * 60 * 1000), exigeLogin, exigeAdmin, async (req, res) => {
+    const { data, error } = await supabase.from('iot_commands').insert({ point_id: String(req.body?.pointId || ''), action: 'ler_agora' }).select('id').single();
+    if (error) return erroDeMigracao(res, error, /iot_commands/, '20261202_15_consumo_agente');
+    return res.status(201).json({ success: true, commandId: data.id });
+});
+
+// Fecha um mes (AAAA-MM). Idempotente: ponto ja fechado e pulado. Usada pela rota manual e pela rotina.
+async function fechaConsumoDoMes(mes: string): Promise<{ fechados: number; pulados: Array<{ pointId: string; motivo: string }> }> {
     const inicio = `${mes}-01`;
     const proximo = new Date(`${inicio}T00:00:00Z`);
     proximo.setUTCMonth(proximo.getUTCMonth() + 1);
     const fim = proximo.toISOString().slice(0, 10);
     const ultimoDia = somaDias(fim, -1);
-    if (ultimoDia >= hoje()) {
-        return res.status(409).json({ success: false, error: 'O mes ainda nao terminou.' });
-    }
+    if (ultimoDia >= hoje()) throw Object.assign(new Error('O mes ainda nao terminou.'), { status: 409 });
 
     const { data: pontos, error: pontosError } = await supabase.from('iot_meter_points').select('id, kind, room_id, label').eq('active', true);
-    if (pontosError) return erroDeMigracao(res, pontosError, /iot_meter_points/, '20261202_09_consumo_tarifas_fechamentos');
+    if (pontosError) throw Object.assign(new Error(pontosError.message), { status: pontosError.code === '42P01' ? 503 : 500, migracao: pontosError.code === '42P01' });
 
     const fechados: string[] = [];
     const pulados: Array<{ pointId: string; motivo: string }> = [];
@@ -2224,13 +2302,71 @@ app.post('/api/consumo/fechamento', limitePorIp('consumo-fechamento', 10, 15 * 6
             estimado,
             tarifa_id: tarifa.id,
             tarifa_usada: valorTarifa,
-            valor: Math.round(consumo * valorTarifa * 100) / 100
+            valor: valorDoConsumo(consumo, valorTarifa)
         });
         if (error) { pulados.push({ pointId: ponto.id, motivo: error.message }); continue; }
         fechados.push(ponto.id);
     }
-    await gravaAuditoria((req as AuthenticatedRequest).authResident?.auth_id, 'consumo_fechado', 'utility_closings', null, { mes, fechados: fechados.length, pulados: pulados.length });
-    return res.json({ success: true, mes, fechados: fechados.length, pulados });
+    return { fechados: fechados.length, pulados };
+}
+
+// US-075: copia os fechamentos do mes para a fatura mensal da unidade (so enquanto e rascunho).
+// Cada fechamento gera um item so (indice unico); repetir nao duplica. Pontos de area comum
+// ficam de fora: o rateio das areas (US-076) depende de P-10.
+async function anexaConsumoAFatura(invoiceId: string, roomId: string, mesDeReferencia: string): Promise<number> {
+    const { data: fatura } = await supabase.from('invoices').select('id, status').eq('id', invoiceId).maybeSingle();
+    if (!fatura || fatura.status !== 'rascunho') return 0;
+    const { data: pontos, error } = await supabase.from('iot_meter_points').select('id, kind, label, unit').eq('room_id', roomId);
+    if (error || !pontos || pontos.length === 0) return 0;
+    const { data: fechamentos } = await supabase.from('utility_closings').select('*')
+        .in('point_id', pontos.map((p: any) => p.id)).eq('reference_month', primeiroDiaDoMes(mesDeReferencia));
+    let novos = 0;
+    for (const f of fechamentos || []) {
+        const ponto = pontos.find((p: any) => p.id === f.point_id)!;
+        const { error: itemError } = await supabase.from('invoice_items').insert({
+            invoice_id: invoiceId,
+            tipo: ponto.kind,
+            descricao: `${ponto.kind === 'energia' ? 'Energia' : 'Agua'} ${ponto.label} (${String(f.reference_month).slice(0, 7)})${f.estimado ? ' - estimado' : ''}`,
+            quantidade: Number(f.consumo),
+            valor_unitario: Number(f.tarifa_usada),
+            valor: Number(f.valor),
+            utility_closing_id: f.id,
+            detalhes: { leitura_inicial: f.leitura_inicial, leitura_final: f.leitura_final, consumo: Number(f.consumo), unidade: ponto.unit, tarifa: Number(f.tarifa_usada), estimado: f.estimado }
+        });
+        if (!itemError) novos++;
+        else if (itemError.code !== '23505') console.warn('Item de consumo nao anexado:', itemError.message);
+    }
+    if (novos > 0) {
+        const { data: itens } = await supabase.from('invoice_items').select('valor').eq('invoice_id', invoiceId);
+        const total = (itens || []).reduce((soma: number, i: any) => soma + Number(i.valor), 0);
+        await supabase.from('invoices').update({ total: Math.max(0, Math.round(total * 100) / 100) }).eq('id', invoiceId);
+    }
+    return novos;
+}
+
+// Depois de fechar um mes, os rascunhos do mes seguinte recebem os itens de consumo
+async function anexaConsumoAosRascunhos(mes: string): Promise<number> {
+    const { data: rascunhos } = await supabase.from('invoices').select('id, room_id')
+        .eq('kind', 'mensal').eq('status', 'rascunho').eq('reference_month', primeiroDiaDoMes(mesSeguinte(`${mes}-01`)));
+    let total = 0;
+    for (const r of rascunhos || []) total += await anexaConsumoAFatura(r.id, r.room_id, `${mes}-01`);
+    return total;
+}
+
+// Fechamento manual de um mes (AAAA-MM). Idempotente. Depois de fechar, os rascunhos do mes seguinte recebem os itens.
+app.post('/api/consumo/fechamento', limitePorIp('consumo-fechamento', 10, 15 * 60 * 1000), exigeLogin, exigeAdmin, async (req, res) => {
+    const mes = String(req.body?.mes || '');
+    if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(mes)) {
+        return res.status(400).json({ success: false, error: 'mes deve ser AAAA-MM.' });
+    }
+    try {
+        const resultado = await fechaConsumoDoMes(mes);
+        const itensAnexados = await anexaConsumoAosRascunhos(mes);
+        await gravaAuditoria((req as AuthenticatedRequest).authResident?.auth_id, 'consumo_fechado', 'utility_closings', null, { mes, fechados: resultado.fechados, pulados: resultado.pulados.length, itensAnexados });
+        return res.json({ success: true, mes, fechados: resultado.fechados, pulados: resultado.pulados, itensAnexados });
+    } catch (err: any) {
+        return res.status(err?.status || 500).json({ success: false, error: err?.migracao ? 'Migracao 20261202_09_consumo_tarifas_fechamentos ainda nao aplicada.' : err?.message });
+    }
 });
 
 // --- UTILITÁRIOS ---
