@@ -1812,12 +1812,14 @@ async function montaListaDeRede(lista: ListaDeRede): Promise<string[]> {
 
     const [devicesResult, residentsResult] = await Promise.all([
         supabase.from('devices').select('resident_id, mac_address, status').limit(5000),
-        supabase.from('residents').select('id, role, habilitado, internet_active, mac_address').limit(5000)
+        supabase.from('residents').select('id, role, habilitado, internet_active, mac_address, room_id').limit(5000)
     ]);
     if (devicesResult.error) throw new Error(`devices: ${devicesResult.error.message}`);
     if (residentsResult.error) throw new Error(`residents: ${residentsResult.error.message}`);
 
-    const moradores = new Map<string, any>((residentsResult.data || []).map((r: any) => [r.id, r]));
+    // RF-21: unidade com a fatura de entrada em aberto nao navega ate o pagamento
+    const entradaPendente = await unidadesComEntradaPendente();
+    const moradores = new Map<string, any>((residentsResult.data || []).map((r: any) => [r.id, { ...r, internet_active: r.internet_active && !entradaPendente.has(r.room_id) }]));
     // O mesmo MAC pode aparecer em mais de uma fonte: vale o estado mais restritivo
     const peso: Record<string, number> = { liberados: 1, suspensos: 2, bloqueados: 3 };
     const estadoPorMac = new Map<string, ListaDeRede>();
@@ -2464,7 +2466,9 @@ app.get('/api/seguranca/pessoas.json', limitePorIp('seguranca-pessoas', 60, 60 *
         .not('biometria_foto_path', 'is', null).limit(2000);
     if (error) return res.status(500).json({ success: false, error: error.message });
 
-    const pessoas: Array<Record<string, unknown>> = (moradores || []).map((m: any) => ({
+    // RF-21: a biometria so ativa quando a fatura de entrada da unidade esta paga
+    const entradaPendente = await unidadesComEntradaPendente();
+    const pessoas: Array<Record<string, unknown>> = (moradores || []).filter((m: any) => !entradaPendente.has(m.room_id)).map((m: any) => ({
         id: m.id, tipo: 'morador', nome: m.name, unidade: m.room_id, papel: m.unit_role,
         atualizadoEm: m.biometria_atualizada_em, foto: `/api/seguranca/fotos/${m.id}`
     }));
@@ -2486,9 +2490,9 @@ app.get('/api/seguranca/pessoas.json', limitePorIp('seguranca-pessoas', 60, 60 *
 // Imagem de uma pessoa, so para o agente. O id do morador ou do visitante basta: nao ha colisao entre uuids.
 app.get('/api/seguranca/fotos/:id', limitePorIp('seguranca-fotos', 300, 60 * 1000), exigeAgenteDeSeguranca, async (req, res) => {
     const id = String(req.params.id || '');
-    const { data: morador } = await supabase.from('residents').select('biometria_foto_path, biometria_status, status').eq('id', id).maybeSingle();
+    const { data: morador } = await supabase.from('residents').select('biometria_foto_path, biometria_status, status, room_id').eq('id', id).maybeSingle();
     let caminho: string | null = null;
-    if (morador && morador.biometria_status === 'aprovada' && morador.status === 'Ativo') caminho = morador.biometria_foto_path;
+    if (morador && morador.biometria_status === 'aprovada' && morador.status === 'Ativo' && !(await unidadesComEntradaPendente()).has(morador.room_id)) caminho = morador.biometria_foto_path;
     if (!caminho) {
         const { data: visitante } = await supabase.from('visitors').select('photo_path, status').eq('id', id).maybeSingle();
         if (visitante && visitante.status === 'ativo') caminho = visitante.photo_path;
