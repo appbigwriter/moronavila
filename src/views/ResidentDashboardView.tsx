@@ -34,12 +34,6 @@ export function ResidentDashboardView({
     onRefresh,
     onOpenRules
 }: ResidentDashboardViewProps) {
-    const pixKeyFormatted = '(21) 983245000';
-    const pixRaw = '21983245000';
-    const pixBeneficiary = 'Sergio Oswaldo de Castro';
-
-    const [copiedPix, setCopiedPix] = useState(false);
-
     // Modais internos de ação rápida
     const [isRepairModalOpen, setIsRepairModalOpen] = useState(false);
     const [repairTitle, setRepairTitle] = useState('');
@@ -84,12 +78,6 @@ export function ResidentDashboardView({
 
     // 5. Avisos recentes da casa
     const recentNotices = notices.slice(0, 3);
-
-    const handleCopyPix = () => {
-        navigator.clipboard.writeText(pixRaw);
-        setCopiedPix(true);
-        setTimeout(() => setCopiedPix(false), 3000);
-    };
 
     const handleWhatsAppPayment = () => {
         const text = encodeURIComponent(
@@ -267,20 +255,12 @@ export function ResidentDashboardView({
                         </div>
 
                         <div className="flex flex-wrap items-center gap-2 text-xs text-slate-400 pt-1">
-                            <span>Chave PIX: <strong className="text-white">{pixKeyFormatted}</strong></span>
-                            <span>• Favorecido: <strong className="text-slate-300">{pixBeneficiary}</strong></span>
+                            <span>Pagamento por PIX gerado pelo sistema, na aba Pagamentos.</span>
                         </div>
                     </div>
 
                     {/* Ações do Aluguel */}
                     <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 shrink-0">
-                        <button
-                            onClick={handleCopyPix}
-                            className="px-5 py-3.5 rounded-2xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-xs uppercase tracking-wider transition-all flex items-center justify-center gap-2 shadow-lg shadow-amber-950/40 cursor-pointer"
-                        >
-                            {copiedPix ? <Check size={16} /> : <Copy size={16} />}
-                            <span>{copiedPix ? 'Chave Copiada!' : 'Copiar Chave PIX'}</span>
-                        </button>
 
                         <button
                             onClick={handleWhatsAppPayment}
