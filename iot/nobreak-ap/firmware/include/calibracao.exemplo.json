@@ -1,0 +1,22 @@
+{
+  "_como_usar": "Copie para calibracao.json, deixe só as chaves que mudam e rode: python scripts/gerar_calibracao.py",
+  "_unidades": "tensões em V, correntes em A, tempos em s, temperaturas em C, capacidade em Wh",
+
+  "v_corte": 11.6,
+  "v_religa": 12.8,
+  "t_confirma_s": 5.0,
+
+  "v_presente": 13.0,
+  "v_ausente": 12.0,
+  "t_volta_s": 2.0,
+
+  "capacidade_wh": 38.4,
+  "reserva_frac": 0.10,
+  "v_cheia": 14.0,
+  "i_fim_carga_a": 0.10,
+  "t_fim_carga_s": 60.0,
+
+  "t_min_carga": 0.0,
+  "t_max_carga": 45.0,
+  "t_alerta": 50.0
+}

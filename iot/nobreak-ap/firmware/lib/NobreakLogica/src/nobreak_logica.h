@@ -8,35 +8,37 @@
 #include <stddef.h>
 #include <stdint.h>
 
+#include "nobreak_calibracao.h"
+
 namespace nobreak {
 
 // ------------------------------------------------------------ parâmetros
 struct ParamsBateria {
-  float capacidade_wh = 38.4f;    // 4S2P LiFePO4: 12,8 V x 3 Ah
-  float reserva_frac = 0.10f;     // energia que sobra no corte a 11,6 V
+  float capacidade_wh = NOBREAK_CAL_CAPACIDADE_WH;    // 4S2P LiFePO4: 12,8 V x 3 Ah
+  float reserva_frac = NOBREAK_CAL_RESERVA_FRAC;     // energia que sobra no corte a 11,6 V
   float eficiencia_carga = 0.96f; // Wh que entram no pacote x eficiência
-  float v_cheia = 14.0f;          // BQ24650 regula em 14,22 V (pior caso baixo ~14,1 V)
-  float i_fim_carga_a = 0.10f;    // C/10: o BQ24650 termina abaixo disso
-  float t_fim_carga_s = 60.0f;    // condição de cheia mantida por esse tempo
+  float v_cheia = NOBREAK_CAL_V_CHEIA;          // BQ24650 regula em 14,22 V (pior caso baixo ~14,1 V)
+  float i_fim_carga_a = NOBREAK_CAL_I_FIM_CARGA_A;    // C/10: o BQ24650 termina abaixo disso
+  float t_fim_carga_s = NOBREAK_CAL_T_FIM_CARGA_S;    // condição de cheia mantida por esse tempo
 };
 
 struct LimitesSaida {
-  float v_corte = 11.6f;      // corta a saída (antes do BMS)
-  float v_religa = 12.8f;     // religa só com rede presente e bateria acima disso
-  float t_confirma_s = 5.0f;  // tensão abaixo do corte por esse tempo (ignora picos)
+  float v_corte = NOBREAK_CAL_V_CORTE;      // corta a saída (antes do BMS)
+  float v_religa = NOBREAK_CAL_V_RELIGA;     // religa só com rede presente e bateria acima disso
+  float t_confirma_s = NOBREAK_CAL_T_CONFIRMA_S;  // tensão abaixo do corte por esse tempo (ignora picos)
 };
 
 struct LimitesRede {
-  float v_presente = 13.0f;   // VIN acima disso por t_volta_s = rede voltou
-  float v_ausente = 12.0f;    // VIN abaixo disso = queda (sem espera)
-  float t_volta_s = 2.0f;
+  float v_presente = NOBREAK_CAL_V_PRESENTE;   // VIN acima disso por t_volta_s = rede voltou
+  float v_ausente = NOBREAK_CAL_V_AUSENTE;    // VIN abaixo disso = queda (sem espera)
+  float t_volta_s = NOBREAK_CAL_T_VOLTA_S;
 };
 
 struct LimitesTemperatura {
-  float t_min_carga = 0.0f;
-  float t_max_carga = 45.0f;
+  float t_min_carga = NOBREAK_CAL_T_MIN_CARGA;
+  float t_max_carga = NOBREAK_CAL_T_MAX_CARGA;
   float histerese = 2.0f;
-  float t_alerta = 50.0f;
+  float t_alerta = NOBREAK_CAL_T_ALERTA;
   float t_sensor_min = -30.0f;  // fora disso = NTC aberto/em curto
   float t_sensor_max = 100.0f;
 };
