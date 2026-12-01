@@ -205,3 +205,9 @@ Base: [PRD.md](PRD.md) e [pendencias.md](pendencias.md) (a numeração entre par
 - Aceite: documentos coerentes com o firmware e o contrato MQTT.
 - Dependências: US-05.
 - Status: done. `130bc55`
+
+### US-33 Cenários de regressão encadeados da lógica de segurança
+- Descrição: 4 testes que juntam detector de rede, chave de saída, contador e modo economia: queda longa corta uma vez e entra em economia; rede volta com bateria baixa não religa; rede ausente sob corte nunca religa; falha do medidor no teste de autonomia devolve a carga ao buck.
+- Aceite: 58 de 58 testes (MSVC), sem avisos.
+- Dependências: US-28.
+- Status: done. `683113a`

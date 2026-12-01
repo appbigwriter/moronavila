@@ -55,3 +55,5 @@ Só `supabase/migrations/20261201_iot_nobreak-ap.sql`. O arquivo `iot/_comum/BRI
 - `scripts/validar_telemetria.py` (telemetria contra o contrato MQTT) e `scripts/validar_backlog.py`.
 - `guia-instalacao.md` e `troubleshooting-faq.md`, em rascunho.
 - Continua parado, por depender do usuário, da bancada ou do Freerouting: roteamento, revisão visual, Gerber, LCSC, medições de potência e de autonomia, decisões de religamento e de deep sleep, migration, agente local, credenciais e gcc.
+
+- Testes da lógica: 58 casos, com 4 cenários encadeados de regressão (US-33). Passam no MSVC, sem avisos.
