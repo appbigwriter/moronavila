@@ -4,7 +4,7 @@ import express from 'express';
 import { exec } from 'child_process';
 import { promisify } from 'util';
 import path from 'path';
-import { timingSafeEqual } from 'crypto';
+import { createHmac, timingSafeEqual } from 'crypto';
 import { fileURLToPath } from 'url';
 import { createClient } from '@supabase/supabase-js';
 import dotenv from 'dotenv';
@@ -1557,6 +1557,126 @@ for (const nomeDaLista of LISTAS_DE_REDE) {
         }
     });
 }
+
+// --- AUTOCADASTRO, TELEMETRIA E ALERTAS DE REDE (US-037, US-038, US-039, US-041, US-042) ---
+
+const NETWORK_PORTAL_KEY = process.env.NETWORK_PORTAL_KEY || '';
+const LIMITE_APARELHOS = 3;
+const TIPOS_DE_APARELHO = ['Celular', 'Computador', 'Tablet', 'TV', 'Console', 'Outro'];
+
+// O portal cativo do roteador monta o link /rede/cadastrar?mac=..&ts=..&sig=..
+// com sig = HMAC-SHA256(NETWORK_PORTAL_KEY, "<mac>.<ts>") em hexadecimal e ts em segundos.
+function assinaturaDoPortal(mac: string, ts: number): string {
+    return createHmac('sha256', NETWORK_PORTAL_KEY).update(`${mac}.${ts}`).digest('hex');
+}
+
+function linkDoPortalValido(mac: string, ts: number, sig: unknown): boolean {
+    if (!NETWORK_PORTAL_KEY || !Number.isFinite(ts) || typeof sig !== 'string') return false;
+    const agora = Math.floor(Date.now() / 1000);
+    if (ts > agora + 60 || agora - ts > 10 * 60) return false;
+    return segredoIgual(sig.toLowerCase(), assinaturaDoPortal(mac, ts));
+}
+
+// Morador logado libera o aparelho que abriu o portal (US-037)
+app.post('/api/network/autocadastro', limitePorIp('rede-autocadastro', 30, 15 * 60 * 1000), exigeLogin, async (req, res) => {
+    if (!NETWORK_PORTAL_KEY) {
+        return res.status(503).json({ success: false, error: 'Autocadastro de rede indisponivel.' });
+    }
+    const mac = normalizaMac(req.body?.mac);
+    const ts = Number(req.body?.ts);
+    if (!mac || !linkDoPortalValido(mac, ts, req.body?.sig)) {
+        return res.status(400).json({ success: false, error: 'Link invalido ou vencido. Reconecte ao Wi-Fi e tente de novo.' });
+    }
+
+    const morador = (req as AuthenticatedRequest).authResident;
+    if (!morador || morador.role !== 'Morador' || morador.status !== 'Ativo' || morador.habilitado === false) {
+        return res.status(403).json({ success: false, error: 'Apenas moradores ativos liberam aparelhos.' });
+    }
+    if (morador.autocadastro_rede === false) {
+        return res.status(403).json({ success: false, error: 'O autocadastro de aparelhos esta desligado para voce. Fale com a administracao.' });
+    }
+
+    const tipo = TIPOS_DE_APARELHO.includes(req.body?.deviceType) ? req.body.deviceType : 'Celular';
+
+    const { data: existente } = await supabase.from('devices').select('id, resident_id').eq('mac_address', mac).maybeSingle();
+    if (existente) {
+        return res.status(409).json({
+            success: false,
+            error: existente.resident_id === morador.id ? 'Este aparelho ja esta cadastrado.' : 'Este aparelho ja pertence a outro cadastro.'
+        });
+    }
+    const { count } = await supabase.from('devices').select('id', { count: 'exact', head: true }).eq('resident_id', morador.id);
+    if ((count || 0) >= LIMITE_APARELHOS) {
+        return res.status(409).json({ success: false, error: `Limite de ${LIMITE_APARELHOS} aparelhos atingido. Remova um para cadastrar outro.` });
+    }
+
+    const { data, error } = await supabase
+        .from('devices')
+        .insert({ resident_id: morador.id, mac_address: mac, device_type: tipo, status: 'Ativo', origem: 'autocadastro' })
+        .select('id, mac_address, device_type, status')
+        .single();
+    if (error) {
+        const faltaMigracao = /origem|autocadastro/.test(error.message);
+        return res.status(faltaMigracao ? 503 : 500).json({
+            success: false,
+            error: faltaMigracao ? 'Migracao 20261202_04_rede_autocadastro ainda nao aplicada.' : error.message
+        });
+    }
+    return res.status(201).json({ success: true, device: data });
+});
+
+// Telemetria do roteador a cada 5 minutos (US-041)
+app.post('/api/network/telemetria', limitePorIp('rede-telemetria', 120, 60 * 1000), async (req, res) => {
+    if (!NETWORK_SYNC_TOKEN) return res.status(503).json({ success: false, error: 'Telemetria indisponivel.' });
+    if (!tokenDeRedeValido(req)) return res.status(401).json({ success: false, error: 'Nao autorizado.' });
+
+    const aparelhos = Array.isArray(req.body?.aparelhos) ? req.body.aparelhos.slice(0, 2000) : null;
+    if (!aparelhos) return res.status(400).json({ success: false, error: 'Campo aparelhos obrigatorio.' });
+
+    const agora = new Date().toISOString();
+    let atualizados = 0;
+    let desconhecidos = 0;
+    for (const item of aparelhos) {
+        const mac = normalizaMac(item?.mac);
+        if (!mac) continue;
+        const bytes = Math.max(0, Math.trunc(Number(item?.bytes_mes) || 0));
+        const ip = typeof item?.ip === 'string' ? item.ip.slice(0, 45) : null;
+        const { data: aparelho, error } = await supabase
+            .from('devices')
+            .update({ ip_address: ip, bytes_mes: bytes, ultimo_contato: agora })
+            .eq('mac_address', mac)
+            .select('id')
+            .maybeSingle();
+        if (error) {
+            console.error('Erro na telemetria de rede:', error.message);
+            return res.status(500).json({ success: false, error: 'Falha ao gravar a telemetria.' });
+        }
+        if (!aparelho) { desconhecidos++; continue; }
+        atualizados++;
+        await supabase.from('network_sessions').insert({ device_id: aparelho.id, ip_address: ip, bytes_mes: bytes, recorded_at: agora });
+    }
+    return res.json({ success: true, atualizados, desconhecidos });
+});
+
+// Queda e retorno de link: e-mail ao administrador (US-042)
+app.post('/api/network/alerta', limitePorIp('rede-alerta', 30, 60 * 1000), async (req, res) => {
+    if (!NETWORK_SYNC_TOKEN) return res.status(503).json({ success: false, error: 'Alertas indisponiveis.' });
+    if (!tokenDeRedeValido(req)) return res.status(401).json({ success: false, error: 'Nao autorizado.' });
+
+    const tipo = req.body?.tipo === 'retorno' ? 'retorno' : req.body?.tipo === 'queda' ? 'queda' : null;
+    const link = String(req.body?.link || '').replace(/[<>&"]/g, '').slice(0, 60);
+    if (!tipo || !link) return res.status(400).json({ success: false, error: 'tipo (queda ou retorno) e link obrigatorios.' });
+
+    const destino = process.env.NETWORK_ALERT_EMAIL || SENDER_EMAIL;
+    const quando = new Date().toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo' });
+    const resultado = await sendMailWithFallback({
+        from: FROM_HEADER,
+        to: destino,
+        subject: tipo === 'queda' ? `Link ${link} fora do ar` : `Link ${link} voltou`,
+        html: `<p>O link <strong>${link}</strong> ${tipo === 'queda' ? 'caiu' : 'voltou'} em ${quando}.</p>`
+    });
+    return res.status(resultado.sent ? 200 : 502).json({ success: resultado.sent, error: resultado.error });
+});
 
 // --- UTILITÁRIOS ---
 
