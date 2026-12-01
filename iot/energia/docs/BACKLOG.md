@@ -142,6 +142,12 @@ Base: [PRD.md](PRD.md) e [pendencias.md](pendencias.md) (a numeração entre par
 - Dependências: US-26.
 - Status: done. `SHA_US28`
 
+### US-29 Views de consumo diário, mensal e situação das placas
+- Descrição: migration incremental `20261202_iot_consumo_diario.sql` (`iot_consumo_diario`, `iot_consumo_mensal`, `iot_dispositivos_status`, todas com `security_invoker`), mais cenário de teste em `testes-sql/`. Não aplicada.
+- Aceite: roda duas vezes no Postgres 16 descartável; cenário com reset de total e virada de dia em Brasília dá os valores esperados.
+- Dependências: US-14.
+- Status: done (não aplicada no Supabase). `SHA_US29`
+
 ### US-27 Guia de instalação e solução de problemas
 - Descrição: `guia-instalacao.md`, roteiro por aparelho e tabela de sintomas, só com o que já estava documentado.
 - Aceite: guia escrito; itens de bancada marcados "a confirmar".
