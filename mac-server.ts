@@ -652,6 +652,11 @@ app.post('/api/register-candidate', limitePorIp('cadastro', 5, 60 * 60 * 1000), 
             ? await registrarAceite(data.id, req.body?.rules_version, req)
             : { ok: false, error: 'cadastro sem id' };
 
+        // Convite do segundo morador (US-030): o codigo vem do link do e-mail
+        const convite = req.body?.convite_codigo
+            ? await aceitaConvite(String(req.body.convite_codigo), cleanEmail)
+            : null;
+
         // Envia e-mail de confirmação do cadastro e aguarda confirmação SMTP
         const mailResult = await sendRegistrationConfirmationEmail(cleanEmail, name.trim());
 
@@ -661,6 +666,8 @@ app.post('/api/register-candidate', limitePorIp('cadastro', 5, 60 * 60 * 1000), 
             auth_id: authUserId || data?.auth_id || null,
             rulesAccepted: aceite.ok,
             rulesError: aceite.ok ? undefined : aceite.error,
+            conviteAceito: convite ? convite.ok : undefined,
+            conviteError: convite && !convite.ok ? convite.error : undefined,
             emailSent: mailResult.sent,
             emailError: mailResult.error
         });
@@ -768,6 +775,16 @@ app.post('/api/send-approval-email', exigeLogin, exigeAdmin, async (req, res) =>
             return res.status(404).json({ success: false, error: 'E-mail do morador não localizado.' });
         }
 
+        // Convidado como segundo morador: a aprovacao liga o cadastro a unidade de quem convidou
+        let conviteVinculado: Record<string, unknown> | null = null;
+        if (updatedResident?.id && updatedResident.role === 'Morador' && !updatedResident.room_id && updatedResident.email) {
+            conviteVinculado = await vinculaConviteAceito(updatedResident.id, updatedResident.email);
+            if (conviteVinculado.ok) {
+                updatedResident.room_id = conviteVinculado.roomId;
+                updatedResident.unit_role = 'segundo';
+            }
+        }
+
         // Principal aprovado vira cliente de cobranca. Falha aqui nao desfaz a aprovacao.
         let asaasCustomerId: string | null = null;
         let asaasError: string | undefined;
@@ -794,6 +811,8 @@ app.post('/api/send-approval-email', exigeLogin, exigeAdmin, async (req, res) =>
             success: true,
             asaasCustomerId,
             asaasError,
+            conviteVinculado,
+            faturaEntrada,
             emailSent: mailResult.sent,
             emailError: mailResult.error,
             message: mailResult.sent
@@ -2027,6 +2046,50 @@ app.post('/api/units/:id/convites', limitePorIp('unidade-convite', 20, 15 * 60 *
     return res.status(201).json({ success: true, expiresAt: expiraEm, emailSent: envio.sent });
 });
 
+// Convite pelo codigo do link (US-030). O hash do codigo e o unico que fica no banco.
+function hashDoConvite(codigo: string): string {
+    return createHash('sha256').update(codigo).digest('hex');
+}
+
+// A tela de cadastro mostra a unidade e o e-mail convidado antes de preencher
+app.get('/api/convites/:codigo', limitePorIp('convite-consulta', 30, 15 * 60 * 1000), async (req, res) => {
+    const { data: convite, error } = await supabase.from('unit_invites')
+        .select('email, status, expires_at, rooms(name)').eq('token_hash', hashDoConvite(String(req.params.codigo || ''))).maybeSingle();
+    if (error) return res.status(error.code === '42P01' ? 503 : 500).json({ success: false, error: 'Convites indisponiveis.' });
+    if (!convite || convite.status !== 'pendente' || new Date(convite.expires_at).getTime() < Date.now()) {
+        return res.status(404).json({ success: false, error: 'Convite invalido ou vencido.' });
+    }
+    return res.json({ success: true, email: convite.email, unidade: (convite as any).rooms?.name || null, expiraEm: convite.expires_at });
+});
+
+// Marca o convite como aceito quando o cadastro usa o mesmo e-mail convidado
+async function aceitaConvite(codigo: string, email: string): Promise<{ ok: boolean; error?: string }> {
+    const { data: convite, error } = await supabase.from('unit_invites')
+        .select('id, email, status, expires_at').eq('token_hash', hashDoConvite(codigo)).maybeSingle();
+    if (error) return { ok: false, error: 'Convites indisponiveis.' };
+    if (!convite || convite.status !== 'pendente' || new Date(convite.expires_at).getTime() < Date.now()) {
+        return { ok: false, error: 'Convite invalido ou vencido.' };
+    }
+    if (String(convite.email).trim().toLowerCase() !== email.trim().toLowerCase()) {
+        return { ok: false, error: 'O cadastro precisa usar o e-mail que recebeu o convite.' };
+    }
+    const { error: gravaError } = await supabase.from('unit_invites')
+        .update({ status: 'aceito', accepted_at: new Date().toISOString() }).eq('id', convite.id).eq('status', 'pendente');
+    return gravaError ? { ok: false, error: gravaError.message } : { ok: true };
+}
+
+// Na aprovacao, o convidado entra na unidade como segundo morador. O banco recusa
+// se a unidade ja tem 2 ativos ou nao tem principal.
+async function vinculaConviteAceito(residentId: string, email: string): Promise<{ ok: boolean; roomId?: string; error?: string }> {
+    const { data: convite } = await supabase.from('unit_invites')
+        .select('room_id').eq('status', 'aceito').ilike('email', email.trim()).order('accepted_at', { ascending: false }).limit(1).maybeSingle();
+    if (!convite) return { ok: false, error: 'Sem convite aceito para este e-mail.' };
+    const { error } = await supabase.from('residents').update({ room_id: convite.room_id, unit_role: 'segundo' }).eq('id', residentId);
+    if (error) return { ok: false, error: error.message };
+    await gravaAuditoria(null, 'segundo_morador_vinculado', 'residents', residentId, { room_id: convite.room_id });
+    return { ok: true, roomId: convite.room_id };
+}
+
 // Troca de principal: o segundo assume sem janela com 2 principais (US-031).
 // Chamada depois que o principal que saiu deixou de ocupar vaga.
 async function promoveSegundoAPrincipal(roomId: string): Promise<string | null> {
@@ -2036,8 +2099,14 @@ async function promoveSegundoAPrincipal(roomId: string): Promise<string | null> 
     if (!segundo || STATUS_SEM_VAGA.includes(segundo.status)) return null;
     const { error } = await supabase.from('residents').update({ unit_role: 'principal' }).eq('id', segundo.id);
     if (error) throw new Error(error.message);
-    // O cliente de cobranca passa a ser o novo principal
-    await sincronizaClienteAsaas(segundo.id).catch((e) => console.warn('Troca de principal sem cliente Asaas:', e?.message));
+    // O cliente de cobranca passa a ser o novo principal; faturas ainda em rascunho mudam de titular
+    const sync = await sincronizaClienteAsaas(segundo.id).catch((e) => ({ status: 502, body: { error: e?.message } as Record<string, unknown> }));
+    await supabase.from('invoices').update({ resident_id: segundo.id }).eq('room_id', roomId).eq('status', 'rascunho');
+    await gravaAuditoria(null, 'troca_de_principal', 'rooms', roomId, {
+        novo_principal: segundo.id,
+        cliente_asaas: (sync.body as any)?.customerId || null,
+        cliente_asaas_erro: (sync.body as any)?.error || null
+    });
     return segundo.id;
 }
 
@@ -2135,6 +2204,69 @@ app.post('/api/units/:id/visitantes', limitePorIp('visitante', 30, 15 * 60 * 100
     if (error) return respondeErroDeBanco(res, error, 'visitors');
     await gravaAuditoria(solicitante.auth_id, 'visitante_cadastrado', 'visitors', data.id, { room_id: roomId });
     return res.status(201).json({ success: true, visitor: data });
+});
+
+// Foto do visitante: o principal envia, com o consentimento de quem aparece na imagem (US-045)
+app.post('/api/units/:id/visitantes/:visitorId/foto', limitePorIp('visitante-foto', 20, 15 * 60 * 1000), exigeLogin, async (req, res) => {
+    const solicitante = (req as AuthenticatedRequest).authResident;
+    const roomId = String(req.params.id || '');
+    if (!ehPrincipalDaUnidade(solicitante, roomId)) {
+        return res.status(403).json({ success: false, error: 'Somente o morador principal envia a foto do visitante.' });
+    }
+    const foto = decodificaFoto(req.body?.imagem);
+    if (!foto) return res.status(400).json({ success: false, error: 'Envie uma foto jpeg ou png de ate 3 MB.' });
+    if (req.body?.consentimento !== true) {
+        return res.status(400).json({ success: false, error: 'E preciso confirmar o consentimento do visitante para o reconhecimento facial.' });
+    }
+    const { data: visitante, error: leituraError } = await supabase.from('visitors')
+        .select('id, photo_path').eq('id', String(req.params.visitorId || '')).eq('room_id', roomId).eq('status', 'ativo').maybeSingle();
+    if (leituraError) return respondeErroDeBanco(res, leituraError, 'visitors');
+    if (!visitante) return res.status(404).json({ success: false, error: 'Visitante nao encontrado nesta unidade.' });
+
+    const caminho = `visitantes/${visitante.id}/${Date.now()}.${foto.extensao}`;
+    const { error: uploadError } = await supabase.storage.from(BUCKET_BIOMETRIA).upload(caminho, foto.buffer, { contentType: foto.tipo });
+    if (uploadError) return res.status(500).json({ success: false, error: uploadError.message });
+    const { error } = await supabase.from('visitors').update({ photo_path: caminho }).eq('id', visitante.id);
+    if (error) {
+        await supabase.storage.from(BUCKET_BIOMETRIA).remove([caminho]);
+        return respondeErroDeBanco(res, error, 'visitors');
+    }
+    if (visitante.photo_path) await supabase.storage.from(BUCKET_BIOMETRIA).remove([visitante.photo_path]);
+    await gravaAuditoria(solicitante.auth_id, 'visitante_foto_enviada', 'visitors', visitante.id, { room_id: roomId });
+    return res.status(201).json({ success: true });
+});
+
+// Aparelho do visitante (US-048): o MAC de um morador nunca vira aparelho de visitante,
+// na rota e no banco (trigger mv_devices_visitante_nao_morador).
+app.post('/api/units/:id/visitantes/:visitorId/aparelhos', limitePorIp('visitante-aparelho', 30, 15 * 60 * 1000), exigeLogin, async (req, res) => {
+    const solicitante = (req as AuthenticatedRequest).authResident;
+    const roomId = String(req.params.id || '');
+    if (!ehPrincipalDaUnidade(solicitante, roomId)) {
+        return res.status(403).json({ success: false, error: 'Somente o morador principal cadastra aparelhos de visitantes.' });
+    }
+    const mac = normalizaMac(req.body?.mac);
+    if (!mac) return res.status(400).json({ success: false, error: 'MAC invalido.' });
+    const tipo = TIPOS_DE_APARELHO.includes(req.body?.deviceType) ? req.body.deviceType : 'Celular';
+
+    const { data: visitante, error: leituraError } = await supabase.from('visitors')
+        .select('id').eq('id', String(req.params.visitorId || '')).eq('room_id', roomId).eq('status', 'ativo').maybeSingle();
+    if (leituraError) return respondeErroDeBanco(res, leituraError, 'visitors');
+    if (!visitante) return res.status(404).json({ success: false, error: 'Visitante nao encontrado nesta unidade.' });
+
+    const { data: moradores } = await supabase.from('residents').select('mac_address, mac_address_pc').eq('role', 'Morador').limit(5000);
+    const ehDeMorador = (moradores || []).some((m: any) => normalizaMac(m.mac_address) === mac || normalizaMac(m.mac_address_pc) === mac);
+    const { data: existente } = await supabase.from('devices').select('id, resident_id').eq('mac_address', mac).maybeSingle();
+    if (ehDeMorador || existente?.resident_id) {
+        return res.status(409).json({ success: false, error: 'Este aparelho pertence a um morador e nao pode ser de visitante.' });
+    }
+    if (existente) return res.status(409).json({ success: false, error: 'Este aparelho ja esta cadastrado.' });
+
+    const { data, error } = await supabase.from('devices')
+        .insert({ visitor_id: visitante.id, mac_address: mac, device_type: tipo, status: 'Ativo', origem: 'visitante' })
+        .select('id, mac_address, device_type').single();
+    if (error) return respondeErroDeBanco(res, error, 'devices|visitor_id|origem');
+    await gravaAuditoria(solicitante.auth_id, 'aparelho_visitante_cadastrado', 'devices', data.id, { room_id: roomId });
+    return res.status(201).json({ success: true, device: data });
 });
 
 // Agenda a visita de um dia (1 visitante por dia, 2 dias por semana, impostos pelo banco)

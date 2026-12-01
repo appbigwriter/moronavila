@@ -1125,6 +1125,12 @@ function tagsNoIdioma(valor: RemoteTags | undefined, lang: Language): string[] {
     return valor[lang] || valor.pt || [];
 }
 
+// Codigo do convite do segundo morador: link /#convite=CODIGO enviado por e-mail (US-030)
+function conviteDoLink(): string | null {
+    const m = /convite=([A-Za-z0-9_-]{20,})/.exec(window.location.hash || '');
+    return m ? m[1] : null;
+}
+
 export function RulesAcceptanceView({ onBack, currentUser }: RulesAcceptanceViewProps) {
     const googleFormsUrl = 'https://forms.gle/nQnbXWZgQesmoUmm6';
 
@@ -1236,6 +1242,22 @@ export function RulesAcceptanceView({ onBack, currentUser }: RulesAcceptanceView
         desired_room_type: 'Quarto Individual',
         entry_date: ''
     });
+
+    // Convite do segundo morador (link /#convite=CODIGO): mostra a unidade e fixa o e-mail convidado
+    const [convite, setConvite] = useState<{ email: string; unidade: string | null } | null>(null);
+    const [conviteInvalido, setConviteInvalido] = useState(false);
+    useEffect(() => {
+        const codigo = conviteDoLink();
+        if (!codigo) return;
+        fetch(`/api/convites/${encodeURIComponent(codigo)}`)
+            .then(async (r) => {
+                const dados = await r.json().catch(() => ({}));
+                if (!r.ok || !dados.success) { setConviteInvalido(true); return; }
+                setConvite({ email: dados.email, unidade: dados.unidade });
+                setFormData((anterior) => ({ ...anterior, email: dados.email }));
+            })
+            .catch(() => setConviteInvalido(true));
+    }, []);
 
     // Upload de Imagens de Documentos de Identidade
     const [docFrontFile, setDocFrontFile] = useState<File | null>(null);
@@ -1517,6 +1539,7 @@ export function RulesAcceptanceView({ onBack, currentUser }: RulesAcceptanceView
                 document_urls: [docFrontUrl, docBackUrl].filter(Boolean),
                 entry_date: formData.entry_date || new Date().toISOString().split('T')[0],
                 rules_version: rulesVersion,
+                convite_codigo: conviteDoLink(),
                 status: 'Candidato',
                 role: UserRole.RESIDENT,
                 habilitado: false,
@@ -2075,6 +2098,16 @@ export function RulesAcceptanceView({ onBack, currentUser }: RulesAcceptanceView
                                     </div>
                                 )}
 
+                                {convite && (
+                                    <div className="mb-5 p-4 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 text-sm font-bold">
+                                        Você foi convidado para dividir {convite.unidade ? `a unidade ${convite.unidade}` : 'uma unidade'} da MoronaVila. Use o e-mail {convite.email} no cadastro. A administração aprova depois das regras e da foto.
+                                    </div>
+                                )}
+                                {conviteInvalido && (
+                                    <div className="mb-5 p-4 rounded-2xl bg-amber-500/10 border border-amber-500/30 text-amber-300 text-sm font-bold">
+                                        Este convite venceu ou já foi usado. Peça ao morador principal um convite novo.
+                                    </div>
+                                )}
                                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
                                     {/* Nome Completo */}
                                     <div className="space-y-2">
@@ -2100,6 +2133,7 @@ export function RulesAcceptanceView({ onBack, currentUser }: RulesAcceptanceView
                                             type="email"
                                             required
                                             value={formData.email}
+                                            readOnly={!!convite}
                                             onChange={e => setFormData({ ...formData, email: e.target.value })}
                                             placeholder={rvt.placeholderEmail}
                                             className="w-full px-4 py-3 rounded-2xl bg-slate-950 border border-slate-800 focus:border-rose-500 focus:outline-none text-sm text-white placeholder-slate-600"
